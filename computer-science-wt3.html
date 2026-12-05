@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diksha's Computer Quest — Class IV WT-III Revision</title>
+  <meta name="author" content="Rakesh Kumar" />
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="sync.js"></script>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & BASE STYLES (100% Offline, Zero CDNs)
+    ========================================================= */
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F3F0EA;
+      --border: #E5E0D8;
+      --text: #1E293B;
+      --text-muted: #526075;
+      --indigo: #4F46E5;
+      --indigo-dark: #3730A3;
+      --indigo-soft: #EEF2FF;
+      --teal: #0D9488;
+      --teal-soft: #CCFBF1;
+      --amber: #D97706;
+      --amber-bright: #F59E0B;
+      --amber-soft: #FEF3C7;
+      --emerald: #059669;
+      --emerald-soft: #D1FAE5;
+      --rose: #E11D48;
+      --rose-soft: #FFE4E6;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --font-sans: "Nunito", "Quicksand", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px 56px;
+    }
+
+    /* =========================================================
+       TOP HEADER & GAMIFICATION HUD
+    ========================================================= */
+    .hero-header {
+      background: linear-gradient(135deg, #4F46E5 0%, #6366F1 52%, #0D9488 100%);
+      color: #FFFFFF;
+      padding: 18px 16px 22px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+    }
+
+    .hero-inner { max-width: 1100px; margin: 0 auto; }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title h1 {
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title p { font-size: 0.9rem; opacity: 0.92; margin-top: 2px; }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #FFFFFF;
+    }
+
+    .btn-parent-sync {
+      background: rgba(15, 23, 42, 0.28);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-parent-sync:hover { background: rgba(15, 23, 42, 0.45); }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34D399;
+      display: inline-block;
+    }
+
+    .readiness-box {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+
+    .readiness-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FDE047, #F59E0B, #34D399);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.78);
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+    }
+
+    .badge-chip.unlocked {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1.5px solid #F59E0B;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    /* =========================================================
+       NAVIGATION TABS
+    ========================================================= */
+    .nav-wrap { max-width: 1100px; margin: 0 auto 20px; padding: 0 16px; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-align: center;
+      min-height: 58px;
+    }
+
+    .nav-btn .nav-ico { font-size: 1.25rem; line-height: 1; }
+    .nav-btn:hover { background: var(--surface-soft); color: var(--text); }
+    .nav-btn.active { background: var(--indigo); color: #FFFFFF; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.32); }
+
+    @media (max-width: 760px) {
+      .nav-tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* =========================================================
+       PANELS & COMMON CARDS
+    ========================================================= */
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-header h2 { font-size: 1.45rem; font-weight: 800; color: var(--text); }
+    .section-header p { color: var(--text-muted); font-size: 0.95rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .btn-primary:hover { background: var(--indigo-dark); }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-teal:hover { background: #0F766E; }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--indigo);
+      border: 2px solid var(--indigo);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-outline:hover { background: var(--indigo-soft); }
+
+    .pill-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 6px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .pill-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .pill-btn.active { background: var(--indigo); color: #FFFFFF; box-shadow: var(--shadow-sm); }
+
+    /* =========================================================
+       TAB 1: WEEKEND PLAN
+    ========================================================= */
+    .day-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      font-weight: 800;
+    }
+    .day-banner.sat { background: var(--indigo-soft); color: var(--indigo-dark); border-left: 6px solid var(--indigo); }
+    .day-banner.sun { background: var(--teal-soft); color: #115E59; border-left: 6px solid var(--teal); }
+
+    .mission-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .mission-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+    }
+
+    .mission-item.done { background: #F0FDF4; border-color: #86EFAC; }
+    .mission-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; }
+
+    .mission-check {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 8px;
+      border: 2px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 2px;
+      background: #FFFFFF;
+    }
+    .mission-item.done .mission-check { background: var(--emerald); border-color: var(--emerald); }
+    .mission-title { font-weight: 800; font-size: 0.96rem; color: var(--text); }
+    .mission-item.done .mission-title { text-decoration: line-through; color: var(--text-muted); }
+    .mission-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+
+    .btn-go {
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    .btn-go:hover { background: var(--indigo); color: #FFFFFF; }
+
+    /* =========================================================
+       TAB 2: SMART NOTES
+    ========================================================= */
+    .note-box { background: var(--surface-soft); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 12px; }
+    .note-box strong { color: var(--indigo-dark); }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .compare-table th { background: var(--indigo); color: #FFFFFF; padding: 12px; text-align: left; font-size: 0.95rem; }
+    .compare-table th:nth-child(2) { background: var(--teal); }
+    .compare-table td { padding: 12px; border-bottom: 1px solid var(--border); background: var(--surface); vertical-align: top; font-size: 0.93rem; }
+
+    .shortcut-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+    .kbd-card { background: var(--indigo-soft); border: 1.5px solid #C7D2FE; border-radius: var(--radius-md); padding: 14px; text-align: center; }
+    .kbd-key { display: inline-block; background: #FFFFFF; border: 2px solid var(--indigo); border-bottom-width: 4px; border-radius: 8px; padding: 4px 12px; font-weight: 900; font-size: 0.96rem; color: var(--indigo-dark); margin-bottom: 6px; }
+    .kbd-desc { font-weight: 700; font-size: 0.88rem; color: var(--text); }
+
+    .cheat-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .cheat-list li { background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.92rem; }
+
+    .req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .req-card { background: var(--teal-soft); border: 1.5px solid #99F6E4; border-radius: var(--radius-md); padding: 14px; }
+    .req-num { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: #FFFFFF; font-weight: 800; align-items: center; justify-content: center; margin-bottom: 6px; }
+
+    .browser-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+    .browser-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 16px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .browser-card svg { width: 56px; height: 56px; }
+    .browser-name { font-weight: 800; font-size: 0.98rem; }
+    .browser-note { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* =========================================================
+       TAB 3: FLASHCARDS (3D FLIP)
+    ========================================================= */
+    .flashcard-stage { max-width: 580px; margin: 0 auto; }
+    .fc-meta-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 800; font-size: 0.92rem; color: var(--text-muted); }
+
+    .fc-scene { perspective: 1000px; width: 100%; height: 300px; cursor: pointer; margin-bottom: 18px; }
+    .fc-card { width: 100%; height: 100%; position: relative; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
+    .fc-card.flipped { transform: rotateY(180deg); }
+
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      border: 2px solid var(--border);
+    }
+    .fc-front { background: linear-gradient(145deg, #FFFFFF, #EEF2FF); border-color: #C7D2FE; }
+    .fc-back { background: linear-gradient(145deg, #FFFFFF, #CCFBF1); border-color: #5EEAD4; transform: rotateY(180deg); }
+    .fc-tag { position: absolute; top: 14px; left: 16px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; background: var(--indigo-soft); color: var(--indigo-dark); }
+    .fc-back .fc-tag { background: var(--teal-soft); color: #115E59; }
+    .fc-master-badge { position: absolute; top: 14px; right: 16px; font-size: 0.8rem; font-weight: 800; color: var(--amber); }
+    .fc-content { font-size: clamp(1.1rem, 2.5vw, 1.35rem); font-weight: 800; color: var(--text); }
+    .fc-hint { position: absolute; bottom: 14px; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
+
+    .fc-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .btn-learning { background: var(--amber-soft); color: #92400E; border: 2px solid #F59E0B; padding: 10px 16px; border-radius: var(--radius-md); font-weight: 800; font-size: 0.92rem; }
+    .btn-mastered { background: var(--emerald); color: #FFFFFF; padding: 10px 16px; border-radius: var(--radius-md); font-weight: 800; font-size: 0.92rem; }
+
+    /* =========================================================
+       TAB 4: QUIZ ARENA
+    ========================================================= */
+    .quiz-mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .mode-card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; box-shadow: var(--shadow-sm); }
+    .mode-card.boss { border-color: #F59E0B; background: linear-gradient(160deg, #FFFFFF, #FFFBEB); }
+    .mode-score { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; background: var(--surface-soft); color: var(--text-muted); }
+
+    .quiz-box { max-width: 740px; margin: 0 auto; }
+    .quiz-progress-bar { width: 100%; height: 10px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+    .quiz-progress-fill { height: 100%; background: var(--indigo); width: 0%; transition: width 0.3s ease; }
+    .q-type-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: var(--indigo-soft); color: var(--indigo-dark); margin-bottom: 10px; }
+    .q-text { font-size: 1.18rem; font-weight: 800; margin-bottom: 16px; line-height: 1.45; }
+
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn { width: 100%; text-align: left; padding: 14px 16px; border-radius: var(--radius-md); border: 2px solid var(--border); background: var(--surface); font-size: 0.98rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 12px; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+    .opt-btn.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #065F46; }
+    .opt-btn.wrong { background: var(--rose-soft); border-color: var(--rose); color: #9F1239; }
+
+    .chip-bank { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .word-chip { padding: 9px 15px; border-radius: 999px; border: 2px solid #C7D2FE; background: var(--indigo-soft); color: var(--indigo-dark); font-weight: 800; font-size: 0.92rem; }
+    .word-chip:hover:not(:disabled) { background: var(--indigo); color: #FFFFFF; }
+
+    .text-input-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .quiz-input { flex: 1; min-width: 200px; padding: 11px 14px; border-radius: var(--radius-md); border: 2px solid var(--border); font-size: 0.98rem; font-family: inherit; font-weight: 700; }
+    .quiz-input:focus { outline: none; border-color: var(--indigo); }
+
+    .feedback-box { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-md); font-weight: 700; font-size: 0.94rem; display: none; }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: var(--emerald-soft); color: #065F46; border: 1.5px solid var(--emerald); }
+    .feedback-box.err { background: var(--rose-soft); color: #9F1239; border: 1.5px solid var(--rose); }
+
+    .browser-quiz-visual { display: flex; justify-content: center; margin: 10px 0 18px; }
+    .browser-quiz-visual svg { width: 84px; height: 84px; }
+
+    /* =========================================================
+       TAB 5: WRITTEN Q&A TRAINER
+    ========================================================= */
+    .qa-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow-sm); }
+    .qa-card.mastered { border-color: #86EFAC; background: #F0FDF4; }
+    .qa-card.review { border-color: #FCD34D; background: #FFFBEB; }
+    .qa-q { font-size: 1.05rem; font-weight: 800; margin-bottom: 12px; color: var(--text); }
+    .qa-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .qa-toggle { padding: 8px 13px; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 800; background: var(--surface-soft); color: var(--text); }
+    .qa-toggle:hover { background: var(--indigo-soft); color: var(--indigo-dark); }
+    .qa-panel { display: none; margin-top: 10px; padding: 12px 14px; border-radius: var(--radius-md); font-size: 0.94rem; }
+    .qa-panel.open { display: block; }
+    .qa-hint-panel { background: var(--amber-soft); border: 1px solid #FCD34D; color: #78350F; }
+    .qa-ans-panel { background: var(--indigo-soft); border: 1px solid #C7D2FE; color: var(--text); }
+    .kw-pill { display: inline-block; background: #FFFFFF; color: var(--indigo-dark); border: 1px solid #A5B4FC; padding: 1px 8px; border-radius: 999px; font-weight: 800; font-size: 0.88em; margin: 0 2px; }
+
+    /* =========================================================
+       TAB 6: WORD PRACTICAL
+    ========================================================= */
+    .practical-ribbon { display: none; background: linear-gradient(135deg, #F59E0B, #F97316); color: #FFFFFF; padding: 18px 20px; border-radius: var(--radius-lg); text-align: center; font-weight: 800; font-size: 1.08rem; margin-bottom: 16px; box-shadow: var(--shadow-md); }
+    .practical-ribbon.unlocked { display: block; }
+
+    /* =========================================================
+       PARENT SYNC MODAL & INSPECTOR
+    ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val { font-size: 1.35rem; font-weight: 900; color: var(--indigo-dark); }
+    .stat-lbl { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-row-top { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 800; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--indigo); border-radius: 999px; }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+    .data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    .data-table th { background: var(--surface-soft); font-weight: 800; }
+
+    .status-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .status-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: var(--radius-sm); background: var(--surface-soft); font-size: 0.84rem; font-weight: 700; }
+    .pill-ok { background: var(--emerald-soft); color: #065F46; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .pill-warn { background: var(--amber-soft); color: #92400E; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+
+    .form-row { margin-bottom: 10px; }
+    .form-row label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
+    .form-input { width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); font-family: inherit; font-size: 0.9rem; font-weight: 700; }
+
+    .code-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 220px;
+      white-space: pre;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-md);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1100;
+      max-width: 340px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .mode-card.fix { border-color: #FDA4AF; background: linear-gradient(160deg, #FFFFFF, #FFF1F2); }
+    button:disabled { cursor: default; }
+    .btn-primary:disabled { opacity: 0.45; box-shadow: none; }
+    .word-chip.chip-wrong { background: var(--rose-soft); border-color: var(--rose); color: #9F1239; text-decoration: line-through; }
+    .word-chip.chip-right { background: var(--emerald-soft); border-color: var(--emerald); color: #065F46; }
+    .opt-btn.wrong:disabled { opacity: 0.85; }
+
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1200; }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Header & Gamification HUD -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div class="brand-title">
+          <h1>🚀 Diksha's Computer Quest</h1>
+          <p>Modern Delhi International School • Class IV • Computer Science WT-III (2026–2027)</p>
+        </div>
+        <div class="hud-actions">
+          <div class="hud-pill" title="Explorer Level">🏅 Lvl <span id="level-display">1</span></div>
+          <div class="hud-pill" title="Total XP">⭐ <span id="xp-display">0</span> XP</div>
+          <div class="hud-pill" title="Active Study Timer (auto-pauses when tab is hidden)">⏱️ <span id="timer-display">00:00</span></div>
+          <div class="hud-pill" title="WT-III test date">📅 <span id="countdown-display"></span></div>
+          <button class="btn-parent-sync" id="open-parent-btn" title="Parent Report">
+            <span>👨‍👩‍👧 Parent Report</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="readiness-box">
+        <div class="readiness-label">
+          <span>🎯 Exam Readiness Score</span>
+          <span id="readiness-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="readiness-bar"></div>
+        </div>
+      </div>
+
+      <div class="badges-row" id="badges-row"></div>
+    </div>
+  </header>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="nav-wrap" aria-label="Main Navigation">
+    <div class="nav-tabs">
+      <button class="nav-btn active" data-tab="plan"><span class="nav-ico">🗓️</span><span>Weekend Plan</span></button>
+      <button class="nav-btn" data-tab="notes"><span class="nav-ico">📘</span><span>Smart Notes</span></button>
+      <button class="nav-btn" data-tab="flashcards"><span class="nav-ico">🃏</span><span>Flashcards</span></button>
+      <button class="nav-btn" data-tab="quiz"><span class="nav-ico">🏆</span><span>Quiz Arena</span></button>
+      <button class="nav-btn" data-tab="qa"><span class="nav-ico">✍️</span><span>Written Q&A</span></button>
+      <button class="nav-btn" data-tab="practical"><span class="nav-ico">💻</span><span>Word Practical</span></button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: WEEKEND PLAN -->
+    <section id="tab-plan" class="tab-panel active">
+      <div class="section-header">
+        <div>
+          <h2>🗓️ 2-Day Weekend Quest Plan</h2>
+          <p>Complete Saturday & Sunday missions step-by-step to become a WT-III Champion!</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="day-banner sat">
+            <span>🌟 Day 1 — Saturday: Word 2019 Focus</span>
+            <span id="sat-count">0/5</span>
+          </div>
+          <div class="mission-list" id="sat-missions"></div>
+        </div>
+        <div class="card">
+          <div class="day-banner sun">
+            <span>🌐 Day 2 — Sunday: Internet + Final Boss</span>
+            <span id="sun-count">0/5</span>
+          </div>
+          <div class="mission-list" id="sun-missions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SMART NOTES -->
+    <section id="tab-notes" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>📘 Smart Notes & Cheat Sheets</h2>
+          <p>Quick, colorful summaries of everything in your WT-III syllabus.</p>
+        </div>
+      </div>
+
+      <div class="pill-tabs">
+        <button class="pill-btn active" id="notes-btn-word" onclick="switchNotesChapter('word')">Ch-4/6: Document Editing in Word 2019</button>
+        <button class="pill-btn" id="notes-btn-internet" onclick="switchNotesChapter('internet')">Ch-7/8: Working with Internet</button>
+      </div>
+
+      <!-- Word 2019 Notes -->
+      <div id="notes-word">
+        <div class="card">
+          <div class="card-title">📝 What is MS Word 2019?</div>
+          <div class="note-box">
+            <strong>MS Word 2019</strong> is a <strong>word processing software</strong> used to <strong>create, edit, and format</strong> text-based documents (letters, stories, and school projects).
+          </div>
+          <div class="grid-2">
+            <div class="note-box">
+              <strong>↩️ Word Wrapping:</strong> Shifting of the cursor automatically to the next line when reaching the end of the current line.
+            </div>
+            <div class="note-box">
+              <strong>🖱️ Selecting Text:</strong> Needed <em>before</em> editing or formatting text.<br>
+              • <strong>Double-click</strong> = Select 1 word<br>
+              • <strong>Triple-click</strong> = Select a whole paragraph
+            </div>
+            <div class="note-box">
+              <strong>✂️ Editing:</strong> Making changes in a document to make it neat and accurate. Features: <em>Deleting, Copying, Moving, Inserting, Find & Replace, Spell Check, Undo/Redo</em>.
+            </div>
+            <div class="note-box">
+              <strong>🔍 Spell Check:</strong> Helps identify misspelled words using a <strong>built-in dictionary</strong>. A <span style="color:#E11D48; text-decoration: wavy underline #E11D48; font-weight:800;">red wavy line</span> under a word means it may be misspelled!
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚖️ Copying vs. Moving Text</div>
+          <table class="compare-table">
+            <thead>
+              <tr><th>📋 Copying Text</th><th>🚚 Moving Text</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Creates a <strong>duplicate copy</strong> of the selected text.</td>
+                <td>1. <strong>Removes the original text</strong> and places it in a new location.</td>
+              </tr>
+              <tr>
+                <td>2. Combination of <strong>Copy and Paste</strong> (Ctrl+C, Ctrl+V).</td>
+                <td>2. Combination of <strong>Cut and Paste</strong> (Ctrl+X, Ctrl+V).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⌨️ Must-Know Keyboard Shortcuts & Mouse Clicks</div>
+          <div class="shortcut-grid">
+            <div class="kbd-card"><div class="kbd-key">Ctrl + C</div><div class="kbd-desc">Copy</div></div>
+            <div class="kbd-card"><div class="kbd-key">Ctrl + X</div><div class="kbd-desc">Cut</div></div>
+            <div class="kbd-card"><div class="kbd-key">Ctrl + V</div><div class="kbd-desc">Paste</div></div>
+            <div class="kbd-card"><div class="kbd-key">Ctrl + Z</div><div class="kbd-desc">Undo</div></div>
+            <div class="kbd-card"><div class="kbd-key">Ctrl + F</div><div class="kbd-desc">Find</div></div>
+            <div class="kbd-card"><div class="kbd-key">Ctrl + S</div><div class="kbd-desc">Save</div></div>
+            <div class="kbd-card"><div class="kbd-key">2× Click</div><div class="kbd-desc">Select Word</div></div>
+            <div class="kbd-card"><div class="kbd-key">3× Click</div><div class="kbd-desc">Select Paragraph</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">💡 Word Window & Find Options Cheat Box</div>
+          <ul class="cheat-list">
+            <li><strong>Cursor:</strong> Blinking vertical line showing where the next character will appear while typing.</li>
+            <li><strong>Status Bar:</strong> Bottom bar of Word window showing <em>page number</em> and <em>word count</em>.</li>
+            <li><strong>Zoom Slider:</strong> Used to zoom in or zoom out of a document on screen.</li>
+            <li><strong>Vertical Scroll Bar:</strong> Moves the document <strong>UP & DOWN</strong> (NOT left to right!).</li>
+            <li><strong>Quick Access Toolbar:</strong> <strong>CAN</strong> be customized to add or remove commands.</li>
+            <li><strong>Formatting Combo:</strong> Bold, Italic, and Underline <strong>can all be applied together</strong> to the same text!</li>
+            <li><strong>Find whole words only:</strong> Searches for an exact word, not the same letters inside another word.</li>
+            <li><strong>Match Case:</strong> Makes Find search <em>case-sensitive</em> (e.g., finding "School" with capital S).</li>
+          </ul>
+        </div>
+
+        <div style="text-align:center; margin-top: 10px;">
+          <button class="btn-primary" id="btn-read-word" onclick="markNotesRead('word')">✅ I've Read Word 2019 Notes! (+25 XP)</button>
+        </div>
+      </div>
+
+      <!-- Internet Notes -->
+      <div id="notes-internet" style="display:none;">
+        <div class="card">
+          <div class="card-title">🌐 Internet & World Wide Web (WWW)</div>
+          <div class="grid-2">
+            <div class="note-box">
+              <strong>🌍 Internet:</strong> The world's largest network of computing devices, which connects many smaller networks together.
+            </div>
+            <div class="note-box">
+              <strong>🕸️ World Wide Web (WWW):</strong> An information system on the Internet that gives us access to information in the form of <strong>websites and webpages</strong>.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚖️ Webpage vs. Website</div>
+          <table class="compare-table">
+            <thead>
+              <tr><th>📄 Webpage</th><th>🏢 Website</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. A <strong>single page</strong> on a website.</td>
+                <td>1. A <strong>collection of related webpages</strong> linked together.</td>
+              </tr>
+              <tr>
+                <td>2. Each webpage has its own <strong>unique URL</strong> (web address).</td>
+                <td>2. A website has <strong>one domain name</strong>.</td>
+              </tr>
+              <tr>
+                <td>3. Example: A single Wikipedia article or "Contact Us" page.</td>
+                <td>3. Example: Wikipedia (www.wikipedia.org).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🔌 4 Requirements to Connect to the Internet</div>
+          <div class="req-grid">
+            <div class="req-card"><div class="req-num">1</div><div><strong>Computing Device</strong><br>A computer, laptop, tablet, or smartphone.</div></div>
+            <div class="req-card"><div class="req-num">2</div><div><strong>Modem / Router</strong><br>Connects the computing device to the communication network.</div></div>
+            <div class="req-card"><div class="req-num">3</div><div><strong>ISP</strong><br>Internet Service Provider — provides Internet access.</div></div>
+            <div class="req-card"><div class="req-num">4</div><div><strong>Internet Connection</strong><br>Broadband, Wi-Fi, or mobile network.</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🔑 Key Internet Terms</div>
+          <ul class="cheat-list">
+            <li><strong>Net Surfing:</strong> Browsing required info by moving from one webpage to another using hyperlinks.</li>
+            <li><strong>Hyperlink:</strong> Clickable text or image taking you to another webpage (displayed in <strong>blue</strong> by default).</li>
+            <li><strong>Home Page:</strong> The main page of a website.</li>
+            <li><strong>URL:</strong> <em>Uniform Resource Locator</em> (unique web address).</li>
+            <li><strong>Tabs:</strong> Feature in Google Chrome to open and switch between webpages.</li>
+            <li><strong>Refresh Button:</strong> Reloads the currently open webpage.</li>
+            <li><strong>E-mails:</strong> Electronic messages sent over the Internet.</li>
+            <li><strong>Wi-Fi:</strong> Stands for <em>Wireless Fidelity</em>.</li>
+            <li><strong>Bluetooth:</strong> Connects nearby devices (phones, headphones) wirelessly.</li>
+            <li><strong>Downloading:</strong> Transferring a file from the Internet to your device.</li>
+            <li><strong>Video Call:</strong> Seeing and talking to someone live over the Internet.</li>
+            <li><strong>Online Communication:</strong> Communicating and interacting with others using the Internet.</li>
+            <li><strong>Modem:</strong> Device connecting computing devices with the communication network.</li>
+            <li><strong>Search Engine:</strong> Software program that finds info on the Internet by matching keywords/phrases (e.g., <em>Google, Yahoo, Microsoft Bing</em>).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🧭 Web Browsers Gallery (Remember: Browsers are SOFTWARE, not hardware!)</div>
+          <div class="browser-grid" id="browser-gallery"></div>
+        </div>
+
+        <div style="text-align:center; margin-top: 10px;">
+          <button class="btn-teal" id="btn-read-internet" onclick="markNotesRead('internet')">✅ I've Read Internet Notes! (+25 XP)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>🃏 Flashcards — Flip & Master</h2>
+          <p>Tap any card to flip it. Mark cards as "Got It!" once you know them by heart.</p>
+        </div>
+      </div>
+
+      <div class="pill-tabs">
+        <button class="pill-btn active" data-fc-filter="all" onclick="setFlashcardFilter('all')">All (26)</button>
+        <button class="pill-btn" data-fc-filter="word" onclick="setFlashcardFilter('word')">Word 2019</button>
+        <button class="pill-btn" data-fc-filter="internet" onclick="setFlashcardFilter('internet')">Working with Internet</button>
+        <button class="pill-btn" data-fc-filter="browsers" onclick="setFlashcardFilter('browsers')">Browser Icons</button>
+      </div>
+
+      <div class="flashcard-stage">
+        <div class="fc-meta-bar">
+          <span id="fc-counter">Card 1 of 26</span>
+          <span id="fc-mastered-count">⭐ Mastered: 0 / 26</span>
+        </div>
+
+        <div class="fc-scene" onclick="flipFlashcard()">
+          <div class="fc-card" id="fc-card">
+            <div class="fc-face fc-front">
+              <span class="fc-tag" id="fc-front-tag">Word 2019</span>
+              <span class="fc-master-badge" id="fc-master-flag"></span>
+              <div class="fc-content" id="fc-front-content"></div>
+              <span class="fc-hint">👆 Tap card to see answer</span>
+            </div>
+            <div class="fc-face fc-back">
+              <span class="fc-tag">Answer</span>
+              <div class="fc-content" id="fc-back-content"></div>
+              <span class="fc-hint">👆 Tap to flip back</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-controls">
+          <button class="btn-outline" onclick="prevFlashcard()">← Prev</button>
+          <button class="btn-learning" onclick="markFlashcard(false)">Review Again 🔄</button>
+          <button class="btn-mastered" onclick="markFlashcard(true)">Got It! ⭐</button>
+          <button class="btn-outline" onclick="nextFlashcard()">Next →</button>
+          <button class="btn-outline" onclick="shuffleFlashcards()">🔀 Shuffle</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUIZ ARENA -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>🏆 Quiz Arena</h2>
+          <p>Practice all 40 worksheet questions + Visual Browser Detective, fix your mistakes, then conquer the 20-Q Final Boss!</p>
+        </div>
+      </div>
+
+      <div id="quiz-menu" class="quiz-mode-grid">
+        <div class="mode-card">
+          <div>
+            <h3>📝 Word 2019 Practice</h3>
+            <p style="color:var(--text-muted); margin:6px 0 12px;">20 exact syllabus questions: MCQs, Fill-in-the-blanks, True/False & One-Word.</p>
+            <span class="mode-score" id="best-word">Best Score: Not played</span>
+          </div>
+          <button class="btn-primary" onclick="startQuiz('word')">Start Word Quiz →</button>
+        </div>
+
+        <div class="mode-card">
+          <div>
+            <h3>🌐 Working with Internet</h3>
+            <p style="color:var(--text-muted); margin:6px 0 12px;">20 exact syllabus questions: MCQs, Fill-in-the-blanks, True/False & One-Word.</p>
+            <span class="mode-score" id="best-internet">Best Score: Not played</span>
+          </div>
+          <button class="btn-teal" onclick="startQuiz('internet')">Start Internet Quiz →</button>
+        </div>
+
+        <div class="mode-card">
+          <div>
+            <h3>🕵️‍♀️ Visual Browser Detective</h3>
+            <p style="color:var(--text-muted); margin:6px 0 12px;">Identify all 5 syllabus web browsers from their icons (Safari, Opera, Firefox, Edge, Chrome).</p>
+            <span class="mode-score" id="best-browsers">Best Score: Not played</span>
+          </div>
+          <button class="btn-primary" style="background:#0284C7;" onclick="startQuiz('browsers')">Start Detective Mode →</button>
+        </div>
+
+        <div class="mode-card fix">
+          <div>
+            <h3>🛠️ Fix My Mistakes</h3>
+            <p style="color:var(--text-muted); margin:6px 0 12px;">Every question you missed waits here. Get it right on the first try to clear it!</p>
+            <span class="mode-score" id="fix-count">No mistakes to fix 🌟</span>
+          </div>
+          <button class="btn-primary" id="btn-fix" style="background:var(--rose);" onclick="startQuiz('fix')">Fix Them Now 🔧</button>
+        </div>
+
+        <div class="mode-card boss">
+          <div>
+            <h3>👑 WT-III Final Boss Mock Test</h3>
+            <p style="color:var(--text-muted); margin:6px 0 12px;">20 mixed questions from both chapters. Only ONE try per question, just like the real test. Score 80%+ to unlock WT-III Champion!</p>
+            <span class="mode-score" id="best-mock">Best Score: Not played</span>
+          </div>
+          <button class="btn-primary" style="background:#D97706;" onclick="startQuiz('mock')">Challenge Final Boss ⚔️</button>
+        </div>
+      </div>
+
+      <div id="quiz-runner" class="quiz-box" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <strong id="quiz-title-label">Quiz</strong>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span id="quiz-timer-label" style="font-weight:800; color:var(--text-muted); font-size:0.9rem;">⏱️ 00:00</span>
+              <span id="quiz-q-counter" style="font-weight:800; color:var(--indigo);">1 / 20</span>
+            </div>
+          </div>
+          <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+          <span class="q-type-badge" id="q-type-badge">MCQ</span>
+          <div class="q-text" id="q-text"></div>
+          <div id="q-visual" class="browser-quiz-visual" style="display:none;"></div>
+          <div id="q-interaction"></div>
+          <div id="q-feedback" class="feedback-box"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
+            <button class="btn-outline" onclick="exitQuiz()">← Back to Modes</button>
+            <button class="btn-primary" id="q-next-btn" style="display:none;" onclick="nextQuestion()">Next Question →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-summary" class="quiz-box" style="display:none;">
+        <div class="card" style="text-align:center; padding:32px 20px;">
+          <div id="summary-emoji" style="font-size:3.5rem; margin-bottom:8px;">🎉</div>
+          <h2 id="summary-title" style="margin-bottom:6px;">Awesome Job, Diksha!</h2>
+          <p id="summary-score-text" style="font-size:1.25rem; font-weight:800; color:var(--indigo); margin-bottom:6px;"></p>
+          <p id="summary-time-text" style="font-size:0.9rem; font-weight:700; color:var(--text-muted); margin-bottom:10px;"></p>
+          <p id="summary-msg" style="color:var(--text-muted); margin-bottom:22px;"></p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <button class="btn-primary" id="btn-retry-missed" style="display:none;" onclick="retryMissed()">🔄 Retry Missed Questions</button>
+            <button class="btn-teal" onclick="restartCurrentQuiz()">Play Again</button>
+            <button class="btn-outline" onclick="exitQuiz()">Back to Quiz Arena</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: WRITTEN Q&A TRAINER -->
+    <section id="tab-qa" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>✍️ Written Q&A Exam Trainer</h2>
+          <p>Practice all 14 notebook & assignment answers. Highlighted pills are the key scoring words!</p>
+        </div>
+      </div>
+
+      <div class="pill-tabs">
+        <button class="pill-btn active" id="qa-btn-word" onclick="renderQA('word')">Word 2019 (7 Q&As)</button>
+        <button class="pill-btn" id="qa-btn-internet" onclick="renderQA('internet')">Working with Internet (7 Q&As)</button>
+      </div>
+
+      <div id="qa-list"></div>
+    </section>
+
+    <!-- TAB 6: WORD PRACTICAL -->
+    <section id="tab-practical" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>💻 MS Word 2019 Hands-On Practical</h2>
+          <p>Subject Enrichment Assessment — Try these 7 quick tasks on a laptop in MS Word 2019!</p>
+        </div>
+      </div>
+
+      <div class="practical-ribbon" id="practical-ribbon">
+        🏅 AMAZING! You unlocked the MS Word 2019 Practical Star Ribbon! You are 100% ready for your practical!
+      </div>
+
+      <div class="card">
+        <div class="mission-list" id="practical-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="syncRow" style="display:none; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin:0 auto 28px;">
+    <button id="syncCodeLabel" style="text-decoration:underline; color:var(--text-muted); font-weight:800;"></button>
+    <button id="syncChangeBtn" class="btn-outline" style="padding:5px 10px; font-size:0.8rem;">Change code</button>
+  </div>
+
+  <!-- PARENT SYNC & TELEMETRY INSPECTOR MODAL -->
+  <div class="modal-backdrop" id="parent-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.25rem; font-weight:900;">👨‍👩‍👧 Parent Report</h3>
+          <p style="font-size:0.84rem; color:var(--text-muted);" id="pm-sync-line"></p>
+        </div>
+        <button class="modal-close" onclick="closeParentModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div id="parent-modal-body">
+        <div class="stat-grid" id="pm-stat-grid"></div>
+
+        <div style="margin-bottom:16px;">
+          <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:8px;">📈 Topic Accuracy (first-try answers)</h4>
+          <div id="pm-topic-bars"></div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:6px;">🎯 Open Mistakes (cleared when she gets them right on the first try)</h4>
+          <div id="pm-weak-spots"></div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:6px;">🕒 Recent Quiz Attempts</h4>
+          <div style="overflow-x:auto;" id="pm-attempts-wrap"></div>
+        </div>
+
+        <div style="padding-top:10px; border-top:1px solid var(--border); text-align:right;">
+          <button class="btn-outline" style="border-color:var(--rose); color:var(--rose);" onclick="openResetConfirm()">↺ Reset Child Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (no native dialogs) -->
+  <div class="modal-backdrop" id="reset-modal">
+    <div class="modal-box" style="max-width:400px; text-align:center;">
+      <h3 style="margin-bottom:8px;">Reset All Progress?</h3>
+      <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:12px;">This clears XP, badges, study time, flashcards, quiz attempts and mistakes, here and on the Parents' Dashboard. Type <strong>RESET</strong> to confirm.</p>
+      <input type="text" id="reset-word" class="form-input" style="text-align:center; margin-bottom:6px;" placeholder="RESET" autocomplete="off">
+      <p id="reset-error" style="color:var(--rose); font-size:0.82rem; font-weight:800; min-height:1.2em; margin-bottom:10px;"></p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn-outline" onclick="closeResetModal()">Cancel</button>
+        <button class="btn-primary" style="background:var(--rose);" onclick="confirmReset()">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =====================================================================
+       1. MODULE CONSTANTS
+       STORAGE_KEY must stay a top-level const with a quoted literal value:
+       parent-dashboard.html finds this quest by scanning for it.
+    ===================================================================== */
+    const STORAGE_KEY = "diksha_cs_wt3_v1";
+    const TEST_DATE = "2026-12-07";
+    const TEST_LABEL = "Mon 7 Dec";
+    const DAY_LOCALE = "en-CA";
+    const MAX_ATTEMPTS = 30;
+    const IDLE_LIMIT_MS = 90000;
+
+    /* =====================================================================
+       2. INLINE SVG BROWSER ICONS (100% Offline, Crisp Vector Art)
+    ===================================================================== */
+    const BROWSER_SVGS = {
+      chrome: `<svg viewBox="0 0 64 64" aria-label="Google Chrome">
+        <circle cx="32" cy="32" r="28" fill="#EA4335"/>
+        <path d="M32 32 L56.2 18 A28 28 0 0 1 32 60 Z" fill="#FBBC05"/>
+        <path d="M32 32 L32 60 A28 28 0 0 1 7.8 18 Z" fill="#34A853"/>
+        <circle cx="32" cy="32" r="13" fill="#FFFFFF"/>
+        <circle cx="32" cy="32" r="10" fill="#4285F4"/>
+      </svg>`,
+      edge: `<svg viewBox="0 0 64 64" aria-label="Microsoft Edge">
+        <defs><linearGradient id="edgeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#10B981"/></linearGradient></defs>
+        <circle cx="32" cy="32" r="28" fill="url(#edgeG)"/>
+        <path d="M18 35 C18 22, 46 20, 48 34 C49 41, 41 44, 34 44 C26 44, 24 38, 28 35 L46 35" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M22 47 C29 53, 44 52, 51 44" fill="none" stroke="#1E3A8A" stroke-width="5.5" stroke-linecap="round"/>
+      </svg>`,
+      firefox: `<svg viewBox="0 0 64 64" aria-label="Mozilla Firefox">
+        <circle cx="32" cy="32" r="27" fill="#2563EB"/>
+        <path d="M48 16 C56 26, 54 44, 40 53 C25 61, 10 50, 10 34 C10 22, 18 13, 28 11 C22 18, 22 28, 30 33 C36 37, 45 34, 46 26 C47 22, 46 19, 48 16 Z" fill="#F97316"/>
+        <path d="M44 18 C49 25, 48 36, 40 43 C32 49, 21 46, 18 38 C23 41, 31 41, 36 36 C41 31, 43 24, 44 18 Z" fill="#FACC15"/>
+      </svg>`,
+      safari: `<svg viewBox="0 0 64 64" aria-label="Safari">
+        <circle cx="32" cy="32" r="28" fill="#0284C7" stroke="#E0F2FE" stroke-width="3"/>
+        <circle cx="32" cy="32" r="23" fill="none" stroke="#BAE6FD" stroke-width="1.5" stroke-dasharray="2 4"/>
+        <polygon points="32,12 37,32 27,32" fill="#EF4444" transform="rotate(42 32 32)"/>
+        <polygon points="32,52 37,32 27,32" fill="#FFFFFF" transform="rotate(42 32 32)"/>
+        <circle cx="32" cy="32" r="3" fill="#CBD5E1"/>
+      </svg>`,
+      opera: `<svg viewBox="0 0 64 64" aria-label="Opera">
+        <circle cx="32" cy="32" r="27" fill="#EF4444"/>
+        <ellipse cx="32" cy="32" rx="11" ry="18" fill="#FFFFFF"/>
+      </svg>`
+    };
+
+    const BROWSERS_INFO = [
+      { id: "safari", name: "Safari", note: "Apple's built-in web browser." },
+      { id: "opera", name: "Opera", note: "Lightweight red 'O' web browser." },
+      { id: "firefox", name: "Mozilla Firefox", note: "Fast, privacy-friendly browser." },
+      { id: "edge", name: "Microsoft Edge", note: "Modern web browser by Microsoft." },
+      { id: "chrome", name: "Google Chrome", note: "Developed by Google (USA). Popular & fast!" }
+    ];
+
+    /* =====================================================================
+       3. CURRICULUM DATA (EXACT CLASS IV WT-III SYLLABUS)
+    ===================================================================== */
+    const MISSIONS = [
+      { id: "sat1", day: "sat", title: "Read Smart Notes (Word 2019)", time: "15 mins", action: () => { switchTab("notes"); switchNotesChapter("word"); } },
+      { id: "sat2", day: "sat", title: "Master Word 2019 Flashcards", time: "10 mins", action: () => { switchTab("flashcards"); setFlashcardFilter("word"); } },
+      { id: "sat3", day: "sat", title: "Score 80%+ on Word 2019 Quiz", time: "15 mins", action: () => { switchTab("quiz"); startQuiz("word"); } },
+      { id: "sat4", day: "sat", title: "Practice Written Q&As (Word 2019)", time: "15 mins", action: () => { switchTab("qa"); renderQA("word"); } },
+      { id: "sat5", day: "sat", title: "Complete MS Word 2019 Practical Steps", time: "10 mins", action: () => { switchTab("practical"); } },
+      { id: "sun1", day: "sun", title: "Read Smart Notes (Internet + Browser Gallery)", time: "15 mins", action: () => { switchTab("notes"); switchNotesChapter("internet"); } },
+      { id: "sun2", day: "sun", title: "Master Internet & Browser Flashcards", time: "10 mins", action: () => { switchTab("flashcards"); setFlashcardFilter("internet"); } },
+      { id: "sun3", day: "sun", title: "Score 80%+ on Internet Quiz", time: "15 mins", action: () => { switchTab("quiz"); startQuiz("internet"); } },
+      { id: "sun4", day: "sun", title: "Practice Written Q&As (Internet)", time: "15 mins", action: () => { switchTab("qa"); renderQA("internet"); } },
+      { id: "sun5", day: "sun", title: "Conquer the 20-Question Final Boss Mock Test", time: "15 mins", action: () => { switchTab("quiz"); startQuiz("mock"); } }
+    ];
+
+    const FLASHCARDS = [
+      { id: "fc1", cat: "word", front: "What is MS Word 2019?", back: "A word processing software used to create, edit, and format text-based documents." },
+      { id: "fc2", cat: "word", front: "What is Word Wrapping?", back: "Shifting of the cursor automatically to the next line when reaching the end of the line." },
+      { id: "fc3", cat: "word", front: "Shortcut Key: Ctrl + C", back: "Copy selected text or object." },
+      { id: "fc4", cat: "word", front: "Shortcut Key: Ctrl + X", back: "Cut selected text (used for moving text)." },
+      { id: "fc5", cat: "word", front: "Shortcut Key: Ctrl + V", back: "Paste copied or cut text." },
+      { id: "fc6", cat: "word", front: "Shortcut Key: Ctrl + Z", back: "Undo the last action." },
+      { id: "fc7", cat: "word", front: "Shortcut Key: Ctrl + F", back: "Open the Find command to search text." },
+      { id: "fc8", cat: "word", front: "Shortcut Key: Ctrl + S", back: "Save the document." },
+      { id: "fc9", cat: "word", front: "Double-click vs. Triple-click in Word", back: "Double-click selects 1 word. Triple-click selects a whole paragraph." },
+      { id: "fc10", cat: "word", front: "What does a Red Wavy Line mean?", back: "The word may be misspelled (detected by Spell Check)." },
+      { id: "fc11", cat: "word", front: "What is the blinking vertical line in Word called?", back: "Cursor — it shows where the next character will appear." },
+      { id: "fc12", cat: "word", front: "What does the Status Bar show?", back: "Bottom bar of Word showing Page Number and Word Count." },
+      { id: "fc13", cat: "word", front: "Find whole words only vs. Match Case", back: "'Find whole words only' finds exact words. 'Match Case' makes search case-sensitive (e.g., 'School')." },
+      { id: "fc14", cat: "internet", front: "Full Form of URL", back: "Uniform Resource Locator (unique address of a webpage)." },
+      { id: "fc15", cat: "internet", front: "Full Form of WWW", back: "World Wide Web — information system on the Internet for websites & webpages." },
+      { id: "fc16", cat: "internet", front: "Full Form of Wi-Fi", back: "Wireless Fidelity." },
+      { id: "fc17", cat: "internet", front: "Full Form of ISP", back: "Internet Service Provider — provides Internet connection." },
+      { id: "fc18", cat: "internet", front: "What is a Hyperlink?", back: "Clickable text or image (blue by default) that takes you to another webpage." },
+      { id: "fc19", cat: "internet", front: "What is Net Surfing?", back: "Browsing required information by moving from one webpage to another using hyperlinks." },
+      { id: "fc20", cat: "internet", front: "What is a Home Page?", back: "The main page of a website." },
+      { id: "fc21", cat: "internet", front: "What is Downloading?", back: "Transferring a file from the Internet to your device." },
+      { id: "fc22", cat: "internet", isBrowser: true, front: "Identify this Web Browser:", visual: "chrome", back: "Google Chrome (developed by Google in USA)." },
+      { id: "fc23", cat: "internet", isBrowser: true, front: "Identify this Web Browser:", visual: "edge", back: "Microsoft Edge." },
+      { id: "fc24", cat: "internet", isBrowser: true, front: "Identify this Web Browser:", visual: "firefox", back: "Mozilla Firefox." },
+      { id: "fc25", cat: "internet", isBrowser: true, front: "Identify this Web Browser:", visual: "safari", back: "Safari." },
+      { id: "fc26", cat: "internet", isBrowser: true, front: "Identify this Web Browser:", visual: "opera", back: "Opera." }
+    ];
+
+    const WORD_QUESTIONS = [
+      { id: "w1", topic: "word_2019", type: "mcq", q: 'Meera wants to change every occurrence of the word "computer" to "laptop" in a 15-page document. Which feature is most suitable?', options: ["Find and Replace", "Spell Check", "Copy and Paste", "Word Count"], answer: "Find and Replace", exp: "Find and Replace quickly changes every occurrence of a word across the whole document." },
+      { id: "w2", topic: "word_2019", type: "mcq", q: 'Read: "The garden has many beutiful flowers." The word "beutiful" has a red wavy line under it. What does it indicate?', options: ["The word may be misspelled.", "The word is written in the wrong font.", "The word is a heading.", "The word is highlighted."], answer: "The word may be misspelled.", exp: "Spell Check puts a red wavy underline beneath words that may be misspelled." },
+      { id: "w3", topic: "word_2019", type: "mcq", q: "Aarav is preparing a school project and wants the main heading to stand out from the rest of the text. Which formatting option should he use?", options: ["Copy", "Bold", "Undo", "Paste"], answer: "Bold", exp: "Bold makes text darker and thicker so headings stand out clearly." },
+      { id: "w4", topic: "word_2019", type: "mcq", q: 'Which option in Microsoft Word can be used to make a duplicate of the text "Welcome to School"?', options: ["Copy and Paste", "Cut and Paste", "Find and Replace", "Undo and Redo"], answer: "Copy and Paste", exp: "Copy and Paste creates a duplicate copy while keeping the original text." },
+      { id: "w5", topic: "word_2019", type: "mcq", q: "Which of the following is the correct pair of shortcut keys and their functions?", options: ["Ctrl + C → Paste", "Ctrl + X → Save", "Ctrl + V → Copy", "Ctrl + Z → Undo"], answer: "Ctrl + Z → Undo", exp: "Ctrl + Z is Undo! (Ctrl+C is Copy, Ctrl+X is Cut, Ctrl+V is Paste)." },
+      { id: "w6", topic: "word_2019", type: "fill", q: "Before applying formatting to a particular text in a document, we must first ________ the text.", chips: ["select", "delete", "save", "print"], answer: ["select"], exp: "You must always select text before editing or formatting it." },
+      { id: "w7", topic: "word_2019", type: "fill", q: "The ________ option in the Find and Replace dialog box helps you search for an exact word, not the same letters within another word.", chips: ["Find whole words only", "Match Case", "Spell Check", "Word Wrap"], answer: ["find whole words only", "find whole word only"], exp: "'Find whole words only' matches only the complete exact word." },
+      { id: "w8", topic: "word_2019", type: "fill", q: "To change the appearance of letters from Arial to Times New Roman, we need to change the ________.", chips: ["font", "margin", "cursor", "zoom"], answer: ["font"], exp: "Arial and Times New Roman are font styles." },
+      { id: "w9", topic: "word_2019", type: "fill", q: "To select a whole paragraph, we use a ________ click.", chips: ["triple", "double", "single", "right"], answer: ["triple"], exp: "Double-click selects 1 word; Triple-click selects a whole paragraph!" },
+      { id: "w10", topic: "word_2019", type: "fill", q: "The ________ component in Microsoft Word is used to zoom in or zoom out of a document on the screen.", chips: ["Zoom Slider", "Status Bar", "Title Bar", "Ribbon"], answer: ["zoom slider"], exp: "The Zoom Slider at the bottom-right zooms in and out." },
+      { id: "w11", topic: "word_2019", type: "tf", q: "The Cut and Paste commands move selected content to a new location in a document.", answer: "True", exp: "True! Moving text is a combination of Cut and Paste." },
+      { id: "w12", topic: "word_2019", type: "tf", q: "We can apply bold, italic, and underline formatting to the same text at the same time.", answer: "True", exp: "True! You can combine Bold, Italic, and Underline together." },
+      { id: "w13", topic: "word_2019", type: "tf", q: "A word in a document can be selected by double clicking it.", answer: "True", exp: "True! Double-clicking selects a single word." },
+      { id: "w14", topic: "word_2019", type: "tf", q: "The vertical scroll bar is used to move the document from left to right.", answer: "False", exp: "False! The vertical scroll bar moves the document UP and DOWN." },
+      { id: "w15", topic: "word_2019", type: "tf", q: "The Quick Access Toolbar cannot be customized to add or remove commands.", answer: "False", exp: "False! The Quick Access Toolbar CAN be customized to add or remove commands." },
+      { id: "w16", topic: "word_2019", type: "oneword", q: "The blinking vertical line indicates where the next character will appear while typing. What is this indicator called?", chips: ["Cursor", "Pointer", "Ribbon", "Tab"], answer: ["cursor"], exp: "It is called the Cursor." },
+      { id: "w17", topic: "word_2019", type: "oneword", q: "What is the keyboard shortcut to run the Find command?", chips: ["Ctrl+F", "Ctrl+S", "Ctrl+C", "Ctrl+Z"], answer: ["ctrl+f", "ctrl + f"], exp: "Ctrl+F opens the Find command." },
+      { id: "w18", topic: "word_2019", type: "oneword", q: 'Riya wants to search for "School" with a capital S and lowercase letters (case-sensitive). Which Find option should she select?', chips: ["Match Case", "Find whole words only", "Replace All", "Spell Check"], answer: ["match case"], exp: "Match Case makes the search case-sensitive." },
+      { id: "w19", topic: "word_2019", type: "oneword", q: "Which shortcut key is used to save a document?", chips: ["Ctrl+S", "Ctrl+F", "Ctrl+V", "Ctrl+X"], answer: ["ctrl+s", "ctrl + s"], exp: "Ctrl+S saves your document." },
+      { id: "w20", topic: "word_2019", type: "oneword", q: "Which component at the bottom of the MS Word window shows information such as page number and word count?", chips: ["Status Bar", "Title Bar", "Zoom Slider", "Scroll Bar"], answer: ["status bar"], exp: "The Status Bar at the bottom displays page number and word count." }
+    ];
+
+    const INTERNET_QUESTIONS = [
+      { id: "i1", topic: "internet", type: "mcq", q: "Riyansh opens Google Chrome and types www.wikipedia.org in the address bar. What are Google Chrome and www.wikipedia.org called?", options: ["Google Chrome is a web browser and www.wikipedia.org is a website address.", "Google Chrome is a website and www.wikipedia.org is a search engine.", "Google Chrome is an ISP and www.wikipedia.org is a web browser.", "Google Chrome is a web page and www.wikipedia.org is a search engine."], answer: "Google Chrome is a web browser and www.wikipedia.org is a website address.", exp: "Google Chrome is a web browser software, and www.wikipedia.org is a website address." },
+      { id: "i2", topic: "internet", type: "mcq", q: "Which feature in Google Chrome allows us to open and switch between different web pages?", options: ["Tabs", "Address Bar", "Back button", "Refresh button"], answer: "Tabs", exp: "Tabs let you keep multiple webpages open and switch between them easily." },
+      { id: "i3", topic: "internet", type: "mcq", q: "Which of the following is an example of a web browser?", options: ["Google Chrome and Edge", "Wikipedia and Google", "Gmail and Firefox", "YouTube and Bing"], answer: "Google Chrome and Edge", exp: "Both Google Chrome and Microsoft Edge are web browsers." },
+      { id: "i4", topic: "internet", type: "mcq", q: "What does URL stand for?", options: ["Uniform Resource Locator", "Uniform Reading Link", "Uniform Reading Location", "Uniform Resource Link"], answer: "Uniform Resource Locator", exp: "URL stands for Uniform Resource Locator." },
+      { id: "i5", topic: "internet", type: "mcq", q: "Which of the following is a use of the Internet?", options: ["To search for information", "To attend online classes", "To communicate with others", "All of these"], answer: "All of these", exp: "We use the Internet for searching info, online classes, communication, and much more!" },
+      { id: "i6", topic: "internet", type: "fill", q: "A clickable text or image that takes you to another web page is called a ________.", chips: ["Hyperlink", "Modem", "Browser", "Cursor"], answer: ["hyperlink", "link"], exp: "A hyperlink (usually blue) connects you to another webpage when clicked." },
+      { id: "i7", topic: "internet", type: "fill", q: "Electronic messages sent over the Internet are called ________.", chips: ["E-mails", "Webpages", "Tabs", "Modems"], answer: ["e-mails", "emails", "e-mail", "email"], exp: "E-mail stands for Electronic Mail." },
+      { id: "i8", topic: "internet", type: "fill", q: "The main page of a website is called the ________ page.", chips: ["Home", "First", "Web", "Search"], answer: ["home"], exp: "The main landing page of any website is called its Home page." },
+      { id: "i9", topic: "internet", type: "fill", q: "Wi-Fi stands for ________.", chips: ["Wireless Fidelity", "Wide Finder", "Web Fiber", "Wireless File"], answer: ["wireless fidelity"], exp: "Wi-Fi stands for Wireless Fidelity." },
+      { id: "i10", topic: "internet", type: "fill", q: "________ allows nearby devices, such as phones and headphones, to connect wirelessly.", chips: ["Bluetooth", "Modem", "ISP", "URL"], answer: ["bluetooth"], exp: "Bluetooth connects nearby devices wirelessly over short distances." },
+      { id: "i11", topic: "internet", type: "tf", q: "The ability to communicate and interact with others using the Internet is called online communication.", answer: "True", exp: "True! E-mails, chats, and video calls are forms of online communication." },
+      { id: "i12", topic: "internet", type: "tf", q: "We can use the Internet to watch educational videos.", answer: "True", exp: "True! The Internet is a great source of educational videos." },
+      { id: "i13", topic: "internet", type: "tf", q: "By default, hyperlinks on a web page are displayed in blue colour.", answer: "True", exp: "True! Hyperlinks appear in blue by default." },
+      { id: "i14", topic: "internet", type: "tf", q: "A web browser is a type of computer hardware.", answer: "False", exp: "False! A web browser (like Chrome or Edge) is SOFTWARE, not hardware." },
+      { id: "i15", topic: "internet", type: "tf", q: "Google Chrome is a popular and efficient web browsing software developed by Google, a company based in USA.", answer: "True", exp: "True! Google Chrome is developed by Google, based in the USA." },
+      { id: "i16", topic: "internet", type: "oneword", q: "What is transferring a file from the Internet to your device called?", chips: ["Downloading", "Uploading", "Surfing", "Refreshing"], answer: ["downloading"], exp: "Downloading transfers files from the Internet to your device." },
+      { id: "i17", topic: "internet", type: "oneword", q: "Meera uses her phone to see and talk to her grandmother live over the Internet. What type of communication is this?", chips: ["Video Call", "E-mail", "Downloading", "Browsing"], answer: ["video call"], exp: "Seeing and talking live over the Internet is a Video Call." },
+      { id: "i18", topic: "internet", type: "oneword", q: "Which button allows you to reload the currently open web page in Google Chrome?", chips: ["Refresh", "Back", "Home", "Tabs"], answer: ["refresh", "reload"], exp: "The Refresh button reloads the current webpage." },
+      { id: "i19", topic: "internet", type: "oneword", q: 'What do the letters "www" commonly stand for in a website address?', chips: ["World Wide Web", "Web World Window", "Wide Web Work", "World Web Wire"], answer: ["world wide web"], exp: "www stands for World Wide Web." },
+      { id: "i20", topic: "internet", type: "visual", q: "Identify this popular web browser icon:", visual: "chrome", options: ["Google Chrome", "Safari", "Opera", "Microsoft Edge"], answer: "Google Chrome", exp: "Google Chrome has the red, yellow, green ring with a blue center!" }
+    ];
+
+    const BROWSER_DETECTIVE_QUESTIONS = [
+      { id: "b1", topic: "internet", type: "visual", q: "Browser Detective #1: Identify this web browser icon!", visual: "safari", options: ["Safari", "Google Chrome", "Microsoft Edge", "Opera"], answer: "Safari", exp: "Safari is Apple's compass-style web browser." },
+      { id: "b2", topic: "internet", type: "visual", q: "Browser Detective #2: Identify this web browser icon!", visual: "opera", options: ["Opera", "Mozilla Firefox", "Safari", "Google Chrome"], answer: "Opera", exp: "Opera has the classic red 'O' icon." },
+      { id: "b3", topic: "internet", type: "visual", q: "Browser Detective #3: Identify this web browser icon!", visual: "firefox", options: ["Mozilla Firefox", "Opera", "Microsoft Edge", "Safari"], answer: "Mozilla Firefox", exp: "Mozilla Firefox features the orange fox wrapping around a blue globe." },
+      { id: "b4", topic: "internet", type: "visual", q: "Browser Detective #4: Identify this web browser icon!", visual: "edge", options: ["Microsoft Edge", "Safari", "Google Chrome", "Mozilla Firefox"], answer: "Microsoft Edge", exp: "Microsoft Edge has the blue-to-green wave 'e' icon." },
+      { id: "b5", topic: "internet", type: "visual", q: "Browser Detective #5: Identify this web browser icon!", visual: "chrome", options: ["Google Chrome", "Microsoft Edge", "Opera", "Mozilla Firefox"], answer: "Google Chrome", exp: "Google Chrome is developed by Google (USA)." }
+    ];
+
+    const ALL_UNIQUE_QUESTIONS = [...WORD_QUESTIONS, ...INTERNET_QUESTIONS, ...BROWSER_DETECTIVE_QUESTIONS];
+
+    const WRITTEN_QA = {
+      word: [
+        { id: "qa_w1", topic: "word_2019", q: "1. What is the use of Word 2019?", hint: "word processing software • create • edit • format • text-based documents", ans: "Word 2019 is a <span class='kw-pill'>word processing software</span> which is used to <span class='kw-pill'>create</span>, <span class='kw-pill'>edit</span>, or <span class='kw-pill'>format</span> <span class='kw-pill'>text-based documents</span>." },
+        { id: "qa_w2", topic: "word_2019", q: "2. What do you understand by the term Word Wrapping?", hint: "shifting of cursor • next line • automatically • end of the line", ans: "<span class='kw-pill'>Shifting of the cursor</span> to the <span class='kw-pill'>next line</span> automatically while reaching at the <span class='kw-pill'>end of the line</span> is called <span class='kw-pill'>Word Wrapping</span>." },
+        { id: "qa_w3", topic: "word_2019", q: "3. Why is it important to select the text?", hint: "perform editing • formatting functions • particular piece of text", ans: "Text selection helps to perform <span class='kw-pill'>editing</span> and <span class='kw-pill'>formatting functions</span> on a <span class='kw-pill'>particular piece of text</span>." },
+        { id: "qa_w4", topic: "word_2019", q: "4. What is the difference between Copying and Moving?", hint: "Copying: duplicate copy, Copy + Paste | Moving: removes original, new location, Cut + Paste", ans: "<strong>Copying:</strong> (i) Creates a <span class='kw-pill'>duplicate copy</span> of text. (ii) Combination of <span class='kw-pill'>Copy and Paste</span>.<br><strong>Moving:</strong> (i) <span class='kw-pill'>Removes original text</span> and places it in a <span class='kw-pill'>new location</span>. (ii) Combination of <span class='kw-pill'>Cut and Paste</span>." },
+        { id: "qa_w5", topic: "word_2019", q: "5. What is the use of Spell Check feature in Word 2019?", hint: "identify misspelled words • document • built-in dictionary", ans: "The Spell Check feature helps to <span class='kw-pill'>identify misspelled words</span> in a document with the help of a <span class='kw-pill'>built-in dictionary</span>." },
+        { id: "qa_w6", topic: "word_2019", q: "6. Write any two uses of MS Word 2019.", hint: "1) create and edit text-based documents • 2) format text (font, size, color, alignment)", ans: "1. To <span class='kw-pill'>create and edit</span> text-based documents.<br>2. To <span class='kw-pill'>format the text</span> in a document by changing its <span class='kw-pill'>font, size, color, and alignment</span>." },
+        { id: "qa_w7", topic: "word_2019", q: "7. What is editing? Write the names of any two editing features.", hint: "making changes • neat and accurate • Deleting, Copying, Moving, Find & Replace, Spell Check", ans: "Editing means <span class='kw-pill'>making changes</span> in a document as per needs to make it <span class='kw-pill'>neat and accurate</span>.<br>Two editing features: <span class='kw-pill'>Deleting text</span> and <span class='kw-pill'>Copying text</span> (also Moving, Inserting, Find & Replace, Spell Check)." }
+      ],
+      internet: [
+        { id: "qa_i1", topic: "internet", q: "1. What is the Internet?", hint: "world's largest network • computing devices • connects smaller networks", ans: "The Internet is the <span class='kw-pill'>world's largest network</span> of <span class='kw-pill'>computing devices</span>, which connects many <span class='kw-pill'>smaller networks</span>." },
+        { id: "qa_i2", topic: "internet", q: "2. What is World Wide Web?", hint: "information system • on the Internet • access to websites and webpages", ans: "The World Wide Web (WWW) is an <span class='kw-pill'>information system</span> on the Internet that gives us <span class='kw-pill'>access to information</span> in the form of <span class='kw-pill'>websites and webpages</span>." },
+        { id: "qa_i3", topic: "internet", q: "3. What is the difference between Webpage and Website?", hint: "Webpage: single page, unique URL | Website: collection of related webpages, one domain name", ans: "<strong>Webpage:</strong> (1) A <span class='kw-pill'>single page</span> on a website. (2) Has its own <span class='kw-pill'>unique URL</span>. (3) E.g., single Wikipedia article / Contact Us page.<br><strong>Website:</strong> (1) A <span class='kw-pill'>collection of related webpages</span> linked together. (2) Has <span class='kw-pill'>one domain name</span>. (3) E.g., wikipedia.org." },
+        { id: "qa_i4", topic: "internet", q: "4. What are the requirements for connecting to the Internet?", hint: "1) Computing Device • 2) Modem/Router • 3) ISP • 4) Internet Connection", ans: "1. <span class='kw-pill'>Computing Device</span> (computer, laptop, phone)<br>2. <span class='kw-pill'>Modem / Router</span> (connects device to network)<br>3. <span class='kw-pill'>ISP</span> (Internet Service Provider)<br>4. <span class='kw-pill'>Internet Connection</span> (broadband, Wi-Fi, or mobile network)" },
+        { id: "qa_i5", topic: "internet", q: "5. What is Net Surfing?", hint: "process of browsing • moving from one webpage to another • hyperlinks", ans: "Net surfing is the process of <span class='kw-pill'>browsing required information</span> by moving from <span class='kw-pill'>one webpage to another</span> using <span class='kw-pill'>hyperlinks</span>." },
+        { id: "qa_i6", topic: "internet", q: "6. What is a Modem?", hint: "device • connects computing devices • communication network", ans: "A Modem is a <span class='kw-pill'>device</span> which allows us to <span class='kw-pill'>connect computing devices</span> with the <span class='kw-pill'>communication network</span>." },
+        { id: "qa_i7", topic: "internet", q: "7. What is a Search Engine? Write the names of any two search engines.", hint: "software program • find information • matching keywords/phrases • Google, Yahoo, Bing", ans: "A search engine is a <span class='kw-pill'>software program</span> that helps users <span class='kw-pill'>find information</span> on the Internet by <span class='kw-pill'>matching keywords or search phrases</span>.<br>Examples: <span class='kw-pill'>Google</span>, <span class='kw-pill'>Yahoo</span>, <span class='kw-pill'>Microsoft Bing</span>." }
+      ]
+    };
+
+    const PRACTICAL_STEPS = [
+      { id: "p1", title: "Step 1: Open Word 2019 & Type a Paragraph", desc: "Open MS Word 2019 and type a 3-sentence paragraph about your favorite hobby. Watch Word Wrapping shift the cursor automatically!" },
+      { id: "p2", title: "Step 2: Style Heading (Bold, Italic, Underline) & Change Font", desc: "Type a title, apply Bold, Italic, and Underline together, and change your paragraph font from Arial to Times New Roman." },
+      { id: "p3", title: "Step 3: Mouse Selection (Double-Click & Triple-Click)", desc: "Double-click any single word to select it, then Triple-click to select the entire paragraph." },
+      { id: "p4", title: "Step 4: Copy & Paste vs. Cut & Paste", desc: "Duplicate a sentence with Copy & Paste (Ctrl+C, Ctrl+V), then move a line with Cut & Paste (Ctrl+X, Ctrl+V). Test Undo (Ctrl+Z)." },
+      { id: "p5", title: "Step 5: Run Find & Replace (Ctrl+F)", desc: "Press Ctrl+F to find a word, and test 'Match Case' and 'Find whole words only' in Find & Replace." },
+      { id: "p6", title: "Step 6: Spell Check a Misspelled Word", desc: 'Type "beutiful", spot the red wavy underline, and correct it using the Spell Check feature.' },
+      { id: "p7", title: "Step 7: Zoom Slider, Status Bar & Save (Ctrl+S)", desc: "Slide the Zoom Slider in and out, check your word count on the Status Bar, and save your document with Ctrl+S." }
+    ];
+
+    /* =====================================================================
+       4. STATE
+       Field names match what parent-dashboard.html reads:
+       xp (points), streak + days (streak), lastDay + t (last active),
+       mist (open mistakes, deleted once fixed), boss.a {got,max} (mock).
+    ===================================================================== */
+    function dayKey(d) { return (d || new Date()).toLocaleDateString(DAY_LOCALE); }
+    function yesterdayKey() { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); }
+
+    const DEFAULT_STATE = {
+      xp: 0,
+      streak: 0,
+      days: {},                 // { "YYYY-MM-DD": actions that day }
+      lastDay: "",
+      t: 0,                     // epoch ms of last save (sync merge uses it)
+      studySeconds: 0,
+      completedMissions: [],
+      notesRead: { word: false, internet: false },
+      masteredFlashcards: [],
+      xpClaimed: [],            // one-time XP keys, so un-tick/re-tick cannot farm XP
+      quizBest: { word: null, internet: null, browsers: null, mock: null },
+      boss: {},                 // { a: { got, max } } best Final Boss run
+      answeredUnique: {},       // { qId: { correct: firstTryBool, topic } }
+      topicStats: {
+        word_2019: { attempts: 0, correct: 0 },
+        internet: { attempts: 0, correct: 0 }
+      },
+      mist: {},                 // { qId: { n, t, topic, q, last, ans } }
+      attempts: [],             // last MAX_ATTEMPTS quiz runs
+      qaStatus: {},
+      practicalSteps: []
+    };
+
+    function freshState() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+
+    function normalizeState(raw) {
+      const s = freshState();
+      if (!raw || typeof raw !== "object") return s;
+      Object.keys(s).forEach(k => {
+        const v = raw[k];
+        if (v === undefined || v === null) return;
+        if (Array.isArray(s[k])) {
+          if (Array.isArray(v)) s[k] = v;
+        } else if (typeof s[k] === "object") {
+          if (typeof v === "object" && !Array.isArray(v)) s[k] = Object.assign(s[k], v);
+        } else if (typeof v === typeof s[k]) {
+          s[k] = v;
+        }
+      });
+      ["word_2019", "internet"].forEach(tp => {
+        const ts = s.topicStats[tp];
+        if (!ts || typeof ts.attempts !== "number" || typeof ts.correct !== "number") {
+          s.topicStats[tp] = { attempts: 0, correct: 0 };
+        }
+      });
+      if (s.attempts.length > MAX_ATTEMPTS) s.attempts = s.attempts.slice(-MAX_ATTEMPTS);
+      return s;
+    }
+
+    function loadState() {
+      try { return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")); }
+      catch (e) { return freshState(); }
+    }
+
+    let state = loadState();
+
+    function pushRemote() {
+      if (typeof DikshaSync === "undefined") return;
+      try { DikshaSync.push(STORAGE_KEY, state); } catch (e) { /* offline or not configured */ }
+    }
+
+    function saveState() {
+      state.t = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* quota */ }
+      updateHUD();
+      pushRemote();
+    }
+
+    /* Real study actions only (never the timer), so the streak counts days she actually practised. */
+    function markActive() {
+      const today = dayKey();
+      if (state.lastDay !== today) {
+        state.streak = state.lastDay === yesterdayKey() ? state.streak + 1 : 1;
+        state.lastDay = today;
+      }
+      state.days[today] = (state.days[today] || 0) + 1;
+    }
+
+    function addXP(amount, msg) {
+      state.xp += amount;
+      markActive();
+      saveState();
+      showToast(`⭐ +${amount} XP! ${msg}`);
+    }
+
+    /* One-time reward per key: ticking, un-ticking and re-ticking pays only once. */
+    function claimXP(key, amount, msg) {
+      if (state.xpClaimed.includes(key)) { markActive(); saveState(); return; }
+      state.xpClaimed.push(key);
+      addXP(amount, msg);
+    }
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function buildSummary() {
+      const wPlanDone = state.completedMissions.length;
+      const fcMastered = state.masteredFlashcards.length;
+      const uniqueCorrect = Object.values(state.answeredUnique).filter(x => x && x.correct).length;
+      const qaTotal = WRITTEN_QA.word.length + WRITTEN_QA.internet.length;
+      const qaMastered = Object.values(state.qaStatus).filter(v => v === "mastered").length;
+      const pracDone = state.practicalSteps.length;
+      const ts = state.topicStats;
+      const totA = ts.word_2019.attempts + ts.internet.attempts;
+      const totC = ts.word_2019.correct + ts.internet.correct;
+      const overallAcc = totA > 0 ? Math.round((totC / totA) * 100) : 0;
+      const completionPercent = Math.round(
+        (wPlanDone / MISSIONS.length) * 25 +
+        (fcMastered / FLASHCARDS.length) * 20 +
+        (uniqueCorrect / ALL_UNIQUE_QUESTIONS.length) * 25 +
+        (qaMastered / qaTotal) * 20 +
+        (pracDone / PRACTICAL_STEPS.length) * 10
+      );
+      const bestMock = state.quizBest.mock || 0;
+      const examReadinessScore = Math.min(100, Math.round(completionPercent * 0.55 + overallAcc * 0.25 + bestMock * 0.20));
+      const acc = tp => ts[tp].attempts > 0 ? Math.round((ts[tp].correct / ts[tp].attempts) * 100) : 0;
+      const qaDone = ch => WRITTEN_QA[ch].filter(q => state.qaStatus[q.id] === "mastered").length;
+      return {
+        completionPercent,
+        examReadinessScore,
+        overallAcc,
+        level: Math.floor(state.xp / 100) + 1,
+        topics: {
+          word_2019: { accuracy: acc("word_2019"), qaMastered: qaDone("word"), qaTotal: WRITTEN_QA.word.length },
+          internet: { accuracy: acc("internet"), qaMastered: qaDone("internet"), qaTotal: WRITTEN_QA.internet.length },
+          practical: { done: pracDone, total: PRACTICAL_STEPS.length, percent: Math.round((pracDone / PRACTICAL_STEPS.length) * 100) }
+        },
+        mistakes: Object.keys(state.mist).map(id => Object.assign({ id }, state.mist[id])).sort((a, b) => (b.n || 0) - (a.n || 0)),
+        attempts: state.attempts
+      };
+    }
+
+    /* Same boot pattern as the other synced quests: pull, keep the newer copy, then arm pushes. */
+    function initSync() {
+      if (typeof DikshaSync === "undefined" || !DikshaSync.init()) return;
+      try { DikshaSync.attachUI(); } catch (e) { /* footer optional */ }
+      DikshaSync.pull(STORAGE_KEY).then(remote => {
+        if (remote && typeof remote === "object" && (remote.t || 0) > (state.t || 0)) {
+          state = normalizeState(remote);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* quota */ }
+          renderAll();
+        }
+        DikshaSync.arm();
+        if (state.t) pushRemote();
+      });
+    }
+
+    /* =====================================================================
+       6. ACTIVE STUDY TIMER
+       Counts only while the page is visible AND she tapped or typed in the
+       last 90 s, so a tablet left open on the desk does not inflate it.
+    ===================================================================== */
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    let lastInteractionAt = Date.now();
+    ["pointerdown", "keydown", "touchstart"].forEach(ev =>
+      document.addEventListener(ev, () => { lastInteractionAt = Date.now(); }, { passive: true }));
+
+    setInterval(() => {
+      if (document.hidden || Date.now() - lastInteractionAt > IDLE_LIMIT_MS) return;
+      state.studySeconds++;
+      document.getElementById("timer-display").textContent = formatMMSS(state.studySeconds);
+      if (state.studySeconds % 60 === 0) saveState();
+    }, 1000);
+
+    /* =====================================================================
+       7. HUD, BADGES & NAVIGATION
+    ===================================================================== */
+    function getBadgesStatus() {
+      const browserFCs = ["fc22", "fc23", "fc24", "fc25", "fc26"];
+      const browserMastered = browserFCs.every(id => state.masteredFlashcards.includes(id));
+      return [
+        { name: "Word Wizard", icon: "🪄", unlocked: state.notesRead.word && (state.quizBest.word || 0) >= 80 },
+        { name: "Shortcut Ninja", icon: "🥷", unlocked: state.masteredFlashcards.length >= 12 || (state.quizBest.word || 0) >= 80 },
+        { name: "Net Surfer", icon: "🏄‍♀️", unlocked: state.notesRead.internet && (state.quizBest.internet || 0) >= 80 },
+        { name: "Browser Detective", icon: "🕵️‍♀️", unlocked: browserMastered || (state.quizBest.browsers || 0) >= 80 },
+        { name: "WT-III Champion", icon: "👑", unlocked: (state.quizBest.mock || 0) >= 80 }
+      ];
+    }
+
+    function daysToTest() {
+      const a = new Date(dayKey() + "T00:00:00");
+      const b = new Date(TEST_DATE + "T00:00:00");
+      return Math.round((b - a) / 86400000);
+    }
+
+    function updateHUD() {
+      const sm = buildSummary();
+      document.getElementById("xp-display").textContent = state.xp;
+      document.getElementById("level-display").textContent = sm.level;
+      document.getElementById("timer-display").textContent = formatMMSS(state.studySeconds);
+      document.getElementById("readiness-pct").textContent = `${sm.examReadinessScore}%`;
+      document.getElementById("readiness-bar").style.width = `${sm.examReadinessScore}%`;
+
+      document.getElementById("badges-row").innerHTML = getBadgesStatus().map(b => `
+        <div class="badge-chip ${b.unlocked ? "unlocked" : ""}">
+          <span>${b.icon}</span><span>${b.name}</span>${b.unlocked ? "<span>✓</span>" : ""}
+        </div>
+      `).join("");
+
+      const btnW = document.getElementById("btn-read-word");
+      if (btnW) btnW.textContent = state.notesRead.word ? "⭐ Word 2019 Notes Completed!" : "✅ I've Read Word 2019 Notes! (+25 XP)";
+      const btnI = document.getElementById("btn-read-internet");
+      if (btnI) btnI.textContent = state.notesRead.internet ? "⭐ Internet Notes Completed!" : "✅ I've Read Internet Notes! (+25 XP)";
+
+      ["word", "internet", "browsers", "mock"].forEach(m => {
+        const el = document.getElementById(`best-${m}`);
+        if (el) el.textContent = state.quizBest[m] !== null ? `Best Score: ${state.quizBest[m]}%` : "Best Score: Not played";
+      });
+
+      const ribbon = document.getElementById("practical-ribbon");
+      if (ribbon) ribbon.classList.toggle("unlocked", state.practicalSteps.length === PRACTICAL_STEPS.length);
+
+      const dt = daysToTest();
+      document.getElementById("countdown-display").textContent =
+        dt > 1 ? `Test ${TEST_LABEL} · ${dt} days to go` :
+        dt === 1 ? `Test tomorrow (${TEST_LABEL})!` :
+        dt === 0 ? "Test day! You've got this" : `Test was ${TEST_LABEL}`;
+
+      const mc = Object.keys(state.mist).length;
+      const fc = document.getElementById("fix-count");
+      if (fc) fc.textContent = mc === 0 ? "No mistakes to fix 🌟" : `${mc} to fix`;
+      const fb = document.getElementById("btn-fix");
+      if (fb) fb.disabled = mc === 0;
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =====================================================================
+       8. TAB 1: WEEKEND PLAN
+    ===================================================================== */
+    function renderWeekendPlan() {
+      let satDone = 0, sunDone = 0;
+      const makeRow = (m) => {
+        const done = state.completedMissions.includes(m.id);
+        if (done && m.day === "sat") satDone++;
+        if (done && m.day === "sun") sunDone++;
+        return `
+          <div class="mission-item ${done ? "done" : ""}">
+            <div class="mission-left">
+              <button class="mission-check" onclick="toggleMission('${m.id}')" aria-label="Toggle mission">${done ? "✓" : ""}</button>
+              <div>
+                <div class="mission-title">${m.title}</div>
+                <div class="mission-meta">⏱️ ${m.time}</div>
+              </div>
+            </div>
+            <button class="btn-go" onclick="runMissionAction('${m.id}')">Go →</button>
+          </div>`;
+      };
+      document.getElementById("sat-missions").innerHTML = MISSIONS.filter(m => m.day === "sat").map(makeRow).join("");
+      document.getElementById("sun-missions").innerHTML = MISSIONS.filter(m => m.day === "sun").map(makeRow).join("");
+      document.getElementById("sat-count").textContent = `${satDone}/5`;
+      document.getElementById("sun-count").textContent = `${sunDone}/5`;
+    }
+
+    function toggleMission(id) {
+      const idx = state.completedMissions.indexOf(id);
+      if (idx === -1) {
+        state.completedMissions.push(id);
+        claimXP("m:" + id, 20, "Weekend mission completed!");
+      } else {
+        state.completedMissions.splice(idx, 1);
+        saveState("MISSION_UNCHECKED", { id });
+      }
+      renderWeekendPlan();
+    }
+
+    function autoCompleteMission(id) {
+      if (!state.completedMissions.includes(id)) {
+        state.completedMissions.push(id);
+        saveState("MISSION_AUTO_COMPLETE", { id });
+        renderWeekendPlan();
+      }
+    }
+
+    function runMissionAction(id) {
+      const m = MISSIONS.find(x => x.id === id);
+      if (m && m.action) m.action();
+    }
+
+    /* =====================================================================
+       9. TAB 2: SMART NOTES
+    ===================================================================== */
+    function switchNotesChapter(ch) {
+      document.getElementById("notes-word").style.display = ch === "word" ? "block" : "none";
+      document.getElementById("notes-internet").style.display = ch === "internet" ? "block" : "none";
+      document.getElementById("notes-btn-word").classList.toggle("active", ch === "word");
+      document.getElementById("notes-btn-internet").classList.toggle("active", ch === "internet");
+    }
+
+    function markNotesRead(ch) {
+      if (!state.notesRead[ch]) {
+        state.notesRead[ch] = true;
+        autoCompleteMission(ch === "word" ? "sat1" : "sun1");
+        addXP(25, ch === "word" ? "Word 2019 Notes completed!" : "Internet Notes completed!", "NOTES_READ");
+      } else {
+        showToast("Already earned XP for these notes! 🌟");
+      }
+    }
+
+    function renderBrowserGallery() {
+      document.getElementById("browser-gallery").innerHTML = BROWSERS_INFO.map(b => `
+        <div class="browser-card">
+          ${BROWSER_SVGS[b.id]}
+          <div class="browser-name">${b.name}</div>
+          <div class="browser-note">${b.note}</div>
+        </div>`).join("");
+    }
+
+    /* =====================================================================
+       10. TAB 3: FLASHCARDS
+    ===================================================================== */
+    let fcDeck = [...FLASHCARDS];
+    let fcIndex = 0;
+
+    function setFlashcardFilter(filter) {
+      document.querySelectorAll("[data-fc-filter]").forEach(b => b.classList.toggle("active", b.dataset.fcFilter === filter));
+      if (filter === "all") fcDeck = [...FLASHCARDS];
+      else if (filter === "browsers") fcDeck = FLASHCARDS.filter(c => c.isBrowser);
+      else fcDeck = FLASHCARDS.filter(c => c.cat === filter);
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const card = fcDeck[fcIndex];
+      if (!card) return;
+      document.getElementById("fc-card").classList.remove("flipped");
+      document.getElementById("fc-counter").textContent = `Card ${fcIndex + 1} of ${fcDeck.length}`;
+      const masteredInDeck = fcDeck.filter(c => state.masteredFlashcards.includes(c.id)).length;
+      document.getElementById("fc-mastered-count").textContent = `⭐ Mastered: ${masteredInDeck} / ${fcDeck.length}`;
+      document.getElementById("fc-front-tag").textContent = card.isBrowser ? "Browser Icon" : (card.cat === "word" ? "Word 2019" : "Working with Internet");
+      document.getElementById("fc-master-flag").textContent = state.masteredFlashcards.includes(card.id) ? "⭐ Got It" : "";
+
+      const frontEl = document.getElementById("fc-front-content");
+      if (card.visual) {
+        frontEl.innerHTML = `<div style="margin-bottom:10px;">${card.front}</div><div style="width:76px;height:76px;margin:0 auto;">${BROWSER_SVGS[card.visual]}</div>`;
+      } else {
+        frontEl.textContent = card.front;
+      }
+      document.getElementById("fc-back-content").textContent = card.back;
+    }
+
+    function flipFlashcard() { document.getElementById("fc-card").classList.toggle("flipped"); }
+    function nextFlashcard() { fcIndex = (fcIndex + 1) % fcDeck.length; renderFlashcard(); }
+    function prevFlashcard() { fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length; renderFlashcard(); }
+
+    function shuffleFlashcards() {
+      for (let i = fcDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+      }
+      fcIndex = 0;
+      renderFlashcard();
+      showToast("🔀 Flashcards shuffled!");
+    }
+
+    function markFlashcard(mastered) {
+      const card = fcDeck[fcIndex];
+      const idx = state.masteredFlashcards.indexOf(card.id);
+      if (mastered && idx === -1) {
+        state.masteredFlashcards.push(card.id);
+        claimXP("f:" + card.id, 10, "Flashcard mastered!");
+        const wordM = FLASHCARDS.filter(c => c.cat === "word" && state.masteredFlashcards.includes(c.id)).length;
+        const intM = FLASHCARDS.filter(c => c.cat === "internet" && state.masteredFlashcards.includes(c.id)).length;
+        if (wordM >= 10) autoCompleteMission("sat2");
+        if (intM >= 10) autoCompleteMission("sun2");
+      } else if (!mastered && idx !== -1) {
+        state.masteredFlashcards.splice(idx, 1);
+        saveState("FLASHCARD_REVIEW", { id: card.id });
+      }
+      nextFlashcard();
+    }
+
+    /* =====================================================================
+       11. TAB 4: QUIZ ARENA
+       - options and chips are shuffled every time (the bank lists the answer first)
+       - practice modes give a second try; the Final Boss and True/False give one
+       - only a first-try correct answer scores and clears a mistake
+    ===================================================================== */
+    let currentQuizMode = null;   // word | internet | browsers | mock | retry | fix
+    let baseQuizMode = "word";    // where "Play Again" goes after a retry
+    let quizQueue = [];
+    let quizIdx = 0;
+    let quizScore = 0;            // first-try correct answers
+    let missedQuestions = [];
+    let fixedThisRun = 0;
+    let answeredCurrent = false;
+    let triesLeft = 1;
+    let firstMissAnswer = null;
+    let curOptions = [];
+    let curChips = [];
+    let quizStartTime = 0;
+    let quizTimerInterval = null;
+
+    const FULL_MODES = ["word", "internet", "browsers", "mock"];
+    const QUIZ_TITLES = {
+      word: "📝 Word 2019 Practice",
+      internet: "🌐 Working with Internet Practice",
+      browsers: "🕵️‍♀️ Visual Browser Detective",
+      mock: "👑 WT-III Final Boss Mock Test",
+      retry: "🔄 Retry Missed Questions",
+      fix: "🛠️ Fix My Mistakes"
+    };
+    const TYPE_NAMES = { mcq: "Multiple Choice", fill: "Fill in the Blank", tf: "True or False", oneword: "One-Word Answer", visual: "Visual Browser Detective" };
+
+    function shuffled(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function findQuestion(id) { return ALL_UNIQUE_QUESTIONS.find(q => q.id === id); }
+
+    function normAns(v) {
+      return String(v).toLowerCase().replace(/\s*\+\s*/g, "+").replace(/\s+/g, " ").replace(/[.!]+$/, "").trim();
+    }
+    function squash(v) { return normAns(v).replace(/[\s-]/g, ""); }
+    function isTextCorrect(q, val) { return q.answer.some(a => squash(a) === squash(val)); }
+    function correctTextOf(q) {
+      if (!Array.isArray(q.answer)) return q.answer;
+      const hit = (q.chips || []).find(ch => isTextCorrect(q, ch));
+      return hit || q.answer[0];
+    }
+
+    function startQuiz(mode, customList) {
+      let list;
+      if (mode === "fix") {
+        list = shuffled(Object.keys(state.mist).map(findQuestion).filter(Boolean));
+        if (!list.length) { showToast("🌟 No mistakes to fix right now!"); return; }
+      } else if (mode === "retry") {
+        list = shuffled(customList || []);
+        if (!list.length) return;
+      } else {
+        baseQuizMode = mode;
+        if (mode === "word") list = shuffled(WORD_QUESTIONS);
+        else if (mode === "internet") list = shuffled(INTERNET_QUESTIONS);
+        else if (mode === "browsers") list = shuffled(BROWSER_DETECTIVE_QUESTIONS);
+        else {
+          const w = shuffled(WORD_QUESTIONS).slice(0, 10);
+          const i = shuffled([...INTERNET_QUESTIONS, ...BROWSER_DETECTIVE_QUESTIONS]).slice(0, 10);
+          list = shuffled([...w, ...i]);
+        }
+      }
+
+      currentQuizMode = mode;
+      quizQueue = list;
+      quizIdx = 0;
+      quizScore = 0;
+      missedQuestions = [];
+      fixedThisRun = 0;
+      quizStartTime = Date.now();
+      clearInterval(quizTimerInterval);
+      document.getElementById("quiz-timer-label").textContent = "⏱️ 00:00";
+      quizTimerInterval = setInterval(() => {
+        const sec = Math.floor((Date.now() - quizStartTime) / 1000);
+        document.getElementById("quiz-timer-label").textContent = `⏱️ ${formatMMSS(sec)}`;
+      }, 1000);
+
+      document.getElementById("quiz-menu").style.display = "none";
+      document.getElementById("quiz-summary").style.display = "none";
+      document.getElementById("quiz-runner").style.display = "block";
+      document.getElementById("quiz-title-label").textContent = QUIZ_TITLES[mode] || "Quiz";
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answeredCurrent = false;
+      firstMissAnswer = null;
+      const q = quizQueue[quizIdx];
+      triesLeft = (currentQuizMode === "mock" || q.type === "tf") ? 1 : 2;
+
+      document.getElementById("quiz-q-counter").textContent = `${quizIdx + 1} / ${quizQueue.length}`;
+      document.getElementById("quiz-progress-fill").style.width = `${(quizIdx / quizQueue.length) * 100}%`;
+      document.getElementById("q-type-badge").textContent =
+        (TYPE_NAMES[q.type] || "Question") + (currentQuizMode === "mock" ? " · one try" : "");
+      document.getElementById("q-text").textContent = q.q;
+
+      const visEl = document.getElementById("q-visual");
+      if (q.visual) {
+        visEl.innerHTML = BROWSER_SVGS[q.visual];
+        visEl.style.display = "flex";
+      } else {
+        visEl.innerHTML = "";
+        visEl.style.display = "none";
+      }
+
+      const fb = document.getElementById("q-feedback");
+      fb.className = "feedback-box";
+      fb.textContent = "";
+      document.getElementById("q-next-btn").style.display = "none";
+
+      const area = document.getElementById("q-interaction");
+      if (q.type === "mcq" || q.type === "visual") {
+        curOptions = shuffled(q.options);
+        area.innerHTML = `<div class="options-list">${curOptions.map((opt, idx) => `
+          <button class="opt-btn" onclick="submitChoice(this, ${idx})">
+            <span style="font-weight:900; color:var(--indigo);">${String.fromCharCode(65 + idx)}.</span>
+            <span>${esc(opt)}</span>
+          </button>`).join("")}</div>`;
+      } else if (q.type === "tf") {
+        area.innerHTML = `<div class="grid-2">
+          <button class="opt-btn" data-val="True" style="justify-content:center;" onclick="submitTF(this, 'True')">✅ True</button>
+          <button class="opt-btn" data-val="False" style="justify-content:center;" onclick="submitTF(this, 'False')">❌ False</button>
+        </div>`;
+      } else {
+        curChips = shuffled(q.chips);
+        area.innerHTML = `
+          <div style="font-size:0.86rem; color:var(--text-muted); font-weight:700; margin-bottom:8px;">Tap a word chip OR type your answer below:</div>
+          <div class="chip-bank">${curChips.map((ch, idx) => `<button class="word-chip" onclick="submitChip(this, ${idx})">${esc(ch)}</button>`).join("")}</div>
+          <div class="text-input-row">
+            <input type="text" id="quiz-text-input" class="quiz-input" placeholder="Type answer here..." autocomplete="off" onkeydown="if(event.key==='Enter') submitTypedAnswer()">
+            <button class="btn-primary" id="quiz-check-btn" onclick="submitTypedAnswer()">Check ✓</button>
+          </div>`;
+      }
+    }
+
+    /* "correct" | "retry" (one more go) | "wrong" (answer revealed) */
+    function judge(isCorrect, ans) {
+      if (isCorrect) return "correct";
+      if (firstMissAnswer === null) firstMissAnswer = ans;
+      triesLeft--;
+      return triesLeft > 0 ? "retry" : "wrong";
+    }
+
+    function showRetryHint() {
+      const fb = document.getElementById("q-feedback");
+      fb.className = "feedback-box show err";
+      fb.textContent = "🤔 Not quite. Think again and try one more time!";
+    }
+
+    function submitChoice(btn, idx) {
+      if (answeredCurrent) return;
+      const q = quizQueue[quizIdx];
+      const chosen = curOptions[idx];
+      const res = judge(chosen === q.answer, chosen);
+      if (res === "retry") {
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        showRetryHint();
+        return;
+      }
+      answeredCurrent = true;
+      document.querySelectorAll("#q-interaction .opt-btn").forEach((b, i) => {
+        b.disabled = true;
+        if (curOptions[i] === q.answer) b.classList.add("correct");
+      });
+      if (res === "wrong") btn.classList.add("wrong");
+      finishQuestionStep(q, res === "correct");
+    }
+
+    function submitTF(btn, val) {
+      if (answeredCurrent) return;
+      const q = quizQueue[quizIdx];
+      const res = judge(val === q.answer, val);
+      answeredCurrent = true;
+      document.querySelectorAll("#q-interaction .opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.val === q.answer) b.classList.add("correct");
+      });
+      if (res !== "correct") btn.classList.add("wrong");
+      finishQuestionStep(q, res === "correct");
+    }
+
+    function submitChip(btn, idx) { submitTextAnswer(curChips[idx], btn); }
+
+    function submitTypedAnswer() {
+      const inp = document.getElementById("quiz-text-input");
+      if (!inp || inp.disabled || !inp.value.trim()) return;
+      submitTextAnswer(inp.value.trim(), null);
+    }
+
+    function submitTextAnswer(val, chipBtn) {
+      if (answeredCurrent) return;
+      const q = quizQueue[quizIdx];
+      const res = judge(isTextCorrect(q, val), val);
+      const inp = document.getElementById("quiz-text-input");
+      if (res === "retry") {
+        if (chipBtn) { chipBtn.disabled = true; chipBtn.classList.add("chip-wrong"); }
+        if (inp) inp.value = "";
+        showRetryHint();
+        return;
+      }
+      answeredCurrent = true;
+      document.querySelectorAll("#q-interaction .word-chip").forEach(c => {
+        c.disabled = true;
+        if (isTextCorrect(q, c.textContent)) c.classList.add("chip-right");
+      });
+      if (chipBtn && res === "wrong") chipBtn.classList.add("chip-wrong");
+      if (inp) { inp.value = val; inp.disabled = true; }
+      const cb = document.getElementById("quiz-check-btn");
+      if (cb) cb.disabled = true;
+      finishQuestionStep(q, res === "correct");
+    }
+
+    function finishQuestionStep(q, correctNow) {
+      const firstTry = correctNow && firstMissAnswer === null;
+      const topic = q.topic || "word_2019";
+      const right = correctTextOf(q);
+
+      state.topicStats[topic].attempts++;
+      if (firstTry) state.topicStats[topic].correct++;
+      state.answeredUnique[q.id] = { correct: firstTry, topic };
+
+      const fb = document.getElementById("q-feedback");
+      if (firstTry) {
+        quizScore++;
+        if (state.mist[q.id]) { delete state.mist[q.id]; fixedThisRun++; }
+        fb.className = "feedback-box show ok";
+        fb.innerHTML = `🎉 Spot on! ${esc(q.exp)}`;
+      } else {
+        missedQuestions.push(q);
+        const prev = state.mist[q.id];
+        state.mist[q.id] = { n: (prev ? prev.n : 0) + 1, t: Date.now(), topic, q: q.q, last: firstMissAnswer, ans: right };
+        if (correctNow) {
+          fb.className = "feedback-box show ok";
+          fb.innerHTML = `👍 Got it on the second try! It goes into Fix My Mistakes so you can lock it in. ${esc(q.exp)}`;
+        } else {
+          fb.className = "feedback-box show err";
+          fb.innerHTML = `💡 The answer is <strong>${esc(right)}</strong>. ${esc(q.exp)}`;
+        }
+      }
+      markActive();
+      saveState();
+
+      const nb = document.getElementById("q-next-btn");
+      nb.style.display = "inline-flex";
+      nb.textContent = quizIdx === quizQueue.length - 1 ? "See Results 🏆" : "Next Question →";
+    }
+
+    function nextQuestion() {
+      if (!answeredCurrent) return;
+      quizIdx++;
+      if (quizIdx < quizQueue.length) renderQuestion();
+      else showQuizSummary();
+    }
+
+    function showQuizSummary() {
+      clearInterval(quizTimerInterval);
+      const durationSec = Math.max(1, Math.floor((Date.now() - quizStartTime) / 1000));
+      document.getElementById("quiz-runner").style.display = "none";
+      document.getElementById("quiz-summary").style.display = "block";
+
+      const total = quizQueue.length;
+      const pct = Math.round((quizScore / total) * 100);
+      const isFull = FULL_MODES.includes(currentQuizMode);
+      const passed = pct >= 80;
+      const allFixed = currentQuizMode === "fix" && fixedThisRun === total;
+      const happy = currentQuizMode === "fix" ? allFixed : passed;
+
+      document.getElementById("summary-score-text").textContent = `First-try score: ${quizScore} / ${total} (${pct}%)`;
+      document.getElementById("summary-time-text").textContent = `⏱️ Completed in ${formatMMSS(durationSec)}`;
+      document.getElementById("summary-emoji").textContent = happy ? "🏆" : "💪";
+      document.getElementById("summary-title").textContent = happy ? "Superstar Performance, Diksha!" : "Great Practice! Keep Going!";
+      let msg;
+      if (currentQuizMode === "fix") {
+        const left = Object.keys(state.mist).length;
+        msg = allFixed ? "Every mistake fixed! 🛠️" : `You fixed ${fixedThisRun} of ${total}. ${left} still waiting in Fix My Mistakes.`;
+      } else {
+        msg = passed ? "You scored 80% or higher! Amazing mastery of the syllabus." : "Missed ones are saved in Fix My Mistakes. Try again to hit 80%+!";
+      }
+      document.getElementById("summary-msg").textContent = msg;
+
+      state.attempts.push({
+        attemptId: "att_" + Date.now(),
+        timestamp: new Date().toISOString(),
+        mode: currentQuizMode,
+        score: quizScore,
+        total,
+        percent: pct,
+        durationSec,
+        missedIds: missedQuestions.map(m => m.id)
+      });
+      if (state.attempts.length > MAX_ATTEMPTS) state.attempts = state.attempts.slice(-MAX_ATTEMPTS);
+
+      if (isFull && (state.quizBest[currentQuizMode] === null || pct > state.quizBest[currentQuizMode])) {
+        state.quizBest[currentQuizMode] = pct;
+      }
+      if (currentQuizMode === "mock") {
+        const b = state.boss.a;
+        if (!b || quizScore > b.got) state.boss.a = { got: quizScore, max: total };
+      }
+
+      let xp = quizScore * 2 + (isFull && passed ? 30 : 0);
+      if (currentQuizMode === "fix") xp = fixedThisRun * 5;
+      if (xp > 0) addXP(xp, currentQuizMode === "fix" ? "Mistakes fixed!" : (passed ? "Quiz passed with 80%+!" : "Quiz completed!"));
+      else { markActive(); saveState(); }
+
+      if (isFull && passed) {
+        if (currentQuizMode === "word") autoCompleteMission("sat3");
+        if (currentQuizMode === "internet") autoCompleteMission("sun3");
+        if (currentQuizMode === "mock") autoCompleteMission("sun5");
+      }
+      if ((isFull && passed) || allFixed) launchConfetti();
+
+      document.getElementById("btn-retry-missed").style.display = missedQuestions.length > 0 ? "inline-flex" : "none";
+    }
+
+    function retryMissed() { startQuiz("retry", missedQuestions); }
+    function restartCurrentQuiz() { startQuiz(currentQuizMode === "fix" ? "fix" : baseQuizMode); }
+
+    function exitQuiz() {
+      clearInterval(quizTimerInterval);
+      document.getElementById("quiz-runner").style.display = "none";
+      document.getElementById("quiz-summary").style.display = "none";
+      document.getElementById("quiz-menu").style.display = "grid";
+      updateHUD();
+    }
+
+    /* =====================================================================
+       12. TAB 5: WRITTEN Q&A TRAINER
+    ===================================================================== */
+    let currentQAChapter = "word";
+
+    function renderQA(ch) {
+      currentQAChapter = ch;
+      document.getElementById("qa-btn-word").classList.toggle("active", ch === "word");
+      document.getElementById("qa-btn-internet").classList.toggle("active", ch === "internet");
+
+      document.getElementById("qa-list").innerHTML = WRITTEN_QA[ch].map(item => {
+        const st = state.qaStatus[item.id];
+        return `
+          <div class="qa-card ${st === "mastered" ? "mastered" : (st === "review" ? "review" : "")}">
+            <div class="qa-q">${item.q}</div>
+            <div class="qa-actions">
+              <button class="qa-toggle" onclick="toggleQAPanel('${item.id}-hint')">💡 Show Keyword Hints</button>
+              <button class="qa-toggle" onclick="toggleQAPanel('${item.id}-ans')">📖 Reveal Model Answer</button>
+              <button class="qa-toggle" style="background:${st === "mastered" ? "var(--emerald)" : "var(--indigo-soft)"}; color:${st === "mastered" ? "#fff" : "var(--indigo-dark)"};" onclick="setQAStatus('${item.id}', 'mastered')">
+                ${st === "mastered" ? "✅ Nailed It!" : "Nailed It ✅"}
+              </button>
+              <button class="qa-toggle" style="background:${st === "review" ? "var(--amber)" : "var(--surface-soft)"}; color:${st === "review" ? "#fff" : "var(--text)"};" onclick="setQAStatus('${item.id}', 'review')">
+                ${st === "review" ? "🔄 Needs Review" : "Needs Review 🔄"}
+              </button>
+            </div>
+            <div class="qa-panel qa-hint-panel" id="${item.id}-hint"><strong>Key words:</strong> ${item.hint}</div>
+            <div class="qa-panel qa-ans-panel" id="${item.id}-ans">${item.ans}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function toggleQAPanel(elId) { document.getElementById(elId).classList.toggle("open"); }
+
+    function setQAStatus(id, status) {
+      const prev = state.qaStatus[id];
+      state.qaStatus[id] = (prev === status) ? null : status;
+      if (state.qaStatus[id] === "mastered" && prev !== "mastered") {
+        claimXP("qa:" + id, 15, "Written Q&A mastered!");
+        const wDone = WRITTEN_QA.word.filter(q => state.qaStatus[q.id] === "mastered").length;
+        const iDone = WRITTEN_QA.internet.filter(q => state.qaStatus[q.id] === "mastered").length;
+        if (wDone >= 5) autoCompleteMission("sat4");
+        if (iDone >= 5) autoCompleteMission("sun4");
+      } else {
+        saveState("QA_STATUS_UPDATED", { id, status: state.qaStatus[id] });
+      }
+      renderQA(currentQAChapter);
+    }
+
+    /* =====================================================================
+       13. TAB 6: WORD PRACTICAL CHECKLIST
+    ===================================================================== */
+    function renderPractical() {
+      document.getElementById("practical-list").innerHTML = PRACTICAL_STEPS.map(s => {
+        const done = state.practicalSteps.includes(s.id);
+        return `
+          <div class="mission-item ${done ? "done" : ""}">
+            <div class="mission-left">
+              <button class="mission-check" onclick="togglePractical('${s.id}')" aria-label="Toggle step">${done ? "✓" : ""}</button>
+              <div>
+                <div class="mission-title">${s.title}</div>
+                <div class="mission-meta" style="font-size:0.9rem; margin-top:4px;">${s.desc}</div>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function togglePractical(id) {
+      const idx = state.practicalSteps.indexOf(id);
+      if (idx === -1) {
+        state.practicalSteps.push(id);
+        claimXP("p:" + id, 15, "Practical step completed!");
+        if (state.practicalSteps.length === PRACTICAL_STEPS.length) {
+          autoCompleteMission("sat5");
+          launchConfetti();
+        }
+      } else {
+        state.practicalSteps.splice(idx, 1);
+        saveState("PRACTICAL_UNCHECKED", { id });
+      }
+      renderPractical();
+    }
+
+    /* =====================================================================
+       14. PARENT REPORT (the Parents' Dashboard reads the synced state directly)
+    ===================================================================== */
+    document.getElementById("open-parent-btn").addEventListener("click", () => {
+      document.getElementById("parent-modal").classList.add("open");
+      renderParentModal();
+    });
+
+    function closeParentModal() { document.getElementById("parent-modal").classList.remove("open"); }
+
+    function renderParentModal() {
+      const sm = buildSummary();
+
+      const line = document.getElementById("pm-sync-line");
+      if (typeof DikshaSync !== "undefined" && DikshaSync.isReady()) {
+        line.innerHTML = `Synced to the Parents' Dashboard · sync code <strong>${esc(DikshaSync.getCode())}</strong>`;
+      } else {
+        line.textContent = "Not synced: open this from the Study Hub site to reach the Parents' Dashboard.";
+      }
+
+      document.getElementById("pm-stat-grid").innerHTML = `
+        <div class="stat-box"><div class="stat-val">${sm.examReadinessScore}%</div><div class="stat-lbl">Exam Readiness</div></div>
+        <div class="stat-box"><div class="stat-val">${sm.completionPercent}%</div><div class="stat-lbl">Completion</div></div>
+        <div class="stat-box"><div class="stat-val">${formatMMSS(state.studySeconds)}</div><div class="stat-lbl">Active Study Time</div></div>
+        <div class="stat-box"><div class="stat-val">${sm.overallAcc}%</div><div class="stat-lbl">First-try Accuracy</div></div>
+        <div class="stat-box"><div class="stat-val">${state.streak}</div><div class="stat-lbl">Day Streak</div></div>
+        <div class="stat-box"><div class="stat-val">${sm.mistakes.length}</div><div class="stat-lbl">Mistakes to Fix</div></div>
+      `;
+
+      const tp = sm.topics;
+      document.getElementById("pm-topic-bars").innerHTML = `
+        <div class="bar-row">
+          <div class="bar-row-top"><span>Word 2019 (Q&A: ${tp.word_2019.qaMastered}/${tp.word_2019.qaTotal})</span><span>${tp.word_2019.accuracy}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${tp.word_2019.accuracy}%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-top"><span>Working with Internet (Q&A: ${tp.internet.qaMastered}/${tp.internet.qaTotal})</span><span>${tp.internet.accuracy}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${tp.internet.accuracy}%; background:var(--teal);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-top"><span>MS Word Practical (${tp.practical.done}/${tp.practical.total} steps)</span><span>${tp.practical.percent}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${tp.practical.percent}%; background:var(--amber);"></div></div>
+        </div>
+      `;
+
+      const ws = sm.mistakes.slice(0, 8);
+      document.getElementById("pm-weak-spots").innerHTML = ws.length === 0
+        ? `<p style="font-size:0.86rem; color:var(--emerald); font-weight:700;">🌟 No open mistakes. Great going!</p>`
+        : ws.map(w => `
+          <div style="background:var(--rose-soft); border:1px solid #FDA4AF; border-radius:10px; padding:8px 12px; margin-bottom:6px; font-size:0.84rem;">
+            <strong>${esc(w.q)}</strong><br>
+            <span style="color:#9F1239;">Missed ${esc(w.n)}×</span> • Her answer: <em>${esc(w.last)}</em> • Correct: <strong>${esc(w.ans)}</strong>
+          </div>`).join("");
+
+      const atts = [...sm.attempts].reverse().slice(0, 8);
+      document.getElementById("pm-attempts-wrap").innerHTML = atts.length === 0
+        ? `<p style="font-size:0.86rem; color:var(--text-muted);">No quiz attempts recorded yet.</p>`
+        : `<table class="data-table">
+            <thead><tr><th>Mode</th><th>Score</th><th>%</th><th>Time</th><th>When</th></tr></thead>
+            <tbody>${atts.map(a => `
+              <tr>
+                <td style="text-transform:capitalize; font-weight:800;">${esc(a.mode)}</td>
+                <td>${esc(a.score)}/${esc(a.total)}</td>
+                <td><strong>${esc(a.percent)}%</strong></td>
+                <td>${formatMMSS(a.durationSec || 0)}</td>
+                <td>${esc(new Date(a.timestamp).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>`;
+    }
+
+    function openResetConfirm() {
+      document.getElementById("reset-word").value = "";
+      document.getElementById("reset-error").textContent = "";
+      document.getElementById("reset-modal").classList.add("open");
+    }
+    function closeResetModal() { document.getElementById("reset-modal").classList.remove("open"); }
+
+    function confirmReset() {
+      if (document.getElementById("reset-word").value.trim().toUpperCase() !== "RESET") {
+        document.getElementById("reset-error").textContent = "Type RESET to confirm.";
+        return;
+      }
+      state = freshState();
+      saveState();
+      exitQuiz();
+      renderAll();
+      closeResetModal();
+      closeParentModal();
+      showToast("Progress reset! Ready for a fresh quest 🚀");
+    }
+
+    /* =====================================================================
+       15. LIGHTWEIGHT CANVAS CONFETTI
+    ===================================================================== */
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#4F46E5", "#0D9488", "#F59E0B", "#E11D48", "#10B981", "#38BDF8"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.5,
+        w: 8 + Math.random() * 6,
+        h: 6 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+        });
+        if (++frames < 140) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    /* =====================================================================
+       16. INITIALIZE APP
+    ===================================================================== */
+    function renderAll() {
+      renderWeekendPlan();
+      renderFlashcard();
+      renderQA(currentQAChapter);
+      renderPractical();
+      updateHUD();
+    }
+
+    window.onload = function () {
+      renderBrowserGallery();
+      renderAll();
+      initSync();
+    };
+  </script>
+</body>
+</html>
