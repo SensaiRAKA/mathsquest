@@ -962,7 +962,7 @@
       <div class="section-header">
         <div>
           <h2>🏆 Quiz Arena</h2>
-          <p>Practice all 40 worksheet questions + Visual Browser Detective, fix your mistakes, then conquer the 20-Q Final Boss!</p>
+          <p>Practice all 40 worksheet questions + Visual Browser Detective, empty your Mistake Vault, then conquer the 20-Q Final Boss!</p>
         </div>
       </div>
 
@@ -996,7 +996,7 @@
 
         <div class="mode-card fix">
           <div>
-            <h3>🛠️ Fix My Mistakes</h3>
+            <h3>🛡️ Mistake Vault</h3>
             <p style="color:var(--text-muted); margin:6px 0 12px;">Every question you missed waits here. Get it right on the first try to clear it!</p>
             <span class="mode-score" id="fix-count">No mistakes to fix 🌟</span>
           </div>
@@ -1765,7 +1765,7 @@
       browsers: "🕵️‍♀️ Visual Browser Detective",
       mock: "👑 WT-III Final Boss Mock Test",
       retry: "🔄 Retry Missed Questions",
-      fix: "🛠️ Fix My Mistakes"
+      fix: "🛡️ Mistake Vault"
     };
     const TYPE_NAMES = { mcq: "Multiple Choice", fill: "Fill in the Blank", tf: "True or False", oneword: "One-Word Answer", visual: "Visual Browser Detective" };
 
@@ -1982,7 +1982,7 @@
         state.mist[q.id] = { n: (prev ? prev.n : 0) + 1, t: Date.now(), topic, q: q.q, last: firstMissAnswer, ans: right };
         if (correctNow) {
           fb.className = "feedback-box show ok";
-          fb.innerHTML = `👍 Got it on the second try! It goes into Fix My Mistakes so you can lock it in. ${esc(q.exp)}`;
+          fb.innerHTML = `👍 Got it on the second try! It goes into Mistake Vault so you can lock it in. ${esc(q.exp)}`;
         } else {
           fb.className = "feedback-box show err";
           fb.innerHTML = `💡 The answer is <strong>${esc(right)}</strong>. ${esc(q.exp)}`;
@@ -2023,9 +2023,9 @@
       let msg;
       if (currentQuizMode === "fix") {
         const left = Object.keys(state.mist).length;
-        msg = allFixed ? "Every mistake fixed! 🛠️" : `You fixed ${fixedThisRun} of ${total}. ${left} still waiting in Fix My Mistakes.`;
+        msg = allFixed ? "Every mistake fixed! 🛠️" : `You fixed ${fixedThisRun} of ${total}. ${left} still waiting in Mistake Vault.`;
       } else {
-        msg = passed ? "You scored 80% or higher! Amazing mastery of the syllabus." : "Missed ones are saved in Fix My Mistakes. Try again to hit 80%+!";
+        msg = passed ? "You scored 80% or higher! Amazing mastery of the syllabus." : "Missed ones are saved in Mistake Vault. Try again to hit 80%+!";
       }
       document.getElementById("summary-msg").textContent = msg;
 
