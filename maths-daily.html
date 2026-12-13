@@ -203,6 +203,8 @@ table.pvt td,table.pvt th{border:1px solid #4a6ea8;padding:5px 6px;min-width:30p
 table.pvt th{background:#2a4a7a;font-size:11px;color:#dbe7ff}
 table.pvt td{font-size:18px;font-weight:800}
 table.pvt td.hl{background:#ff7eb6;color:#3b0520}
+table.pvt.sm td{font-size:12.5px;font-weight:700;padding:5px 2px;min-width:0}
+table.pvt.sm th{font-size:10px;padding:4px 2px;min-width:0}
 table.pvt tr.per th{background:#3a2e63;color:var(--sun);font-size:11.5px}
 .rainbow{font-size:17px;line-height:1.9;text-align:center}
 .rainbow b{color:var(--sun)}
@@ -2080,6 +2082,467 @@ G.twin = function(){
 };
 
 /* =======================================================================
+   WT-3 ADDITIONS (13 Dec 2026): Ch 8 Measurement, Ch 10 Patterns and Symmetry
+   ======================================================================= */
+LS.m8unit = {ch:"Ch 8 Measurement", title:"&#128207; Which unit fits?", html:
+  '<p>Pick a unit that matches the <b>size</b> of the thing you measure.</p>'+
+  '<table class="pvt"><tr><th>Measures</th><th>Tiny</th><th>Small</th><th>Medium</th><th>Big</th></tr>'+
+  '<tr><td><b>Length</b></td><td>mm</td><td>cm</td><td>m</td><td>km</td></tr>'+
+  '<tr><td><b>Weight</b></td><td>mg</td><td>g</td><td colspan="2">kg</td></tr>'+
+  '<tr><td><b>Capacity</b></td><td>mL</td><td colspan="2">L</td><td>kL</td></tr></table>'+
+  '<ul><li>Pencil: <b>cm</b>. Classroom: <b>m</b>. Delhi to Agra: <b>km</b>. Stamp width: <b>mm</b>.</li>'+
+  '<li>Feather or tablet: <b>mg</b>. Egg or chocolate: <b>g</b>. Sack of potatoes: <b>kg</b>.</li>'+
+  '<li>Spoon of syrup: <b>mL</b>. Bucket: <b>L</b>. Swimming pool: <b>kL</b>.</li></ul>'};
+
+LS.m8ladder = {ch:"Ch 8 Measurement", title:"&#129689; The Metric Ladder", html:
+  '<p>Length, weight and capacity all use the <b>same ladder</b>. Each step is a <b>hop of 10</b>.</p>'+
+  '<table class="pvt sm"><tr><th></th><th>big</th><th></th><th></th><th>base</th><th></th><th></th><th>small</th></tr>'+
+  '<tr><td><b>Length</b></td><td>km</td><td>hm</td><td>dam</td><td>m</td><td>dm</td><td>cm</td><td>mm</td></tr>'+
+  '<tr><td><b>Weight</b></td><td>kg</td><td>hg</td><td>dag</td><td>g</td><td>dg</td><td>cg</td><td>mg</td></tr>'+
+  '<tr><td><b>Capacity</b></td><td>kL</td><td>hL</td><td>daL</td><td>L</td><td>dL</td><td>cL</td><td>mL</td></tr></table>'+
+  '<ul><li><b>Down</b> the ladder (to a smaller unit): &times; 10 for every hop.</li>'+
+  '<li><b>Up</b> the ladder (to a bigger unit): &divide; 10 for every hop.</li></ul>'+
+  '<div class="ex">dam &#8594; m &#8594; dm is <b>2 hops</b> down: &times; 100<br>18 dam = 18 &times; 100 = <b>1800 dm</b></div>'+
+  '<div class="ex">Remember: 1 km = 1000 m, 1 m = 100 cm, 1 kg = 1000 g, 1 L = 1000 mL</div>'};
+
+LS.m8comp = {ch:"Ch 8 Measurement", title:"&#128260; Joining and splitting units", html:
+  '<p><b>Big unit + small unit &#8594; all small:</b> change the big part, then add.</p>'+
+  '<div class="ex">18 km 75 m: 18 km = 18000 m, add 75 &#8594; <b>18075 m</b></div>'+
+  '<div class="oops">Not 1875 m! The metres need <b>3 places</b>, so 75 is written 075.</div>'+
+  '<p><b>All small &#8594; big + small:</b> cut off the last 3 digits (last 2 for m and cm, last 1 for cm and mm).</p>'+
+  '<div class="ex">42798 g &#8594; 42 | 798 &#8594; <b>42 kg 798 g</b></div>'+
+  '<div class="ex">2016 L &#8594; 2 | 016 &#8594; <b>2 kL 16 L</b></div>'};
+
+LS.m8cols = {ch:"Ch 8 Measurement", title:"&#127984; Comparing, adding and subtracting measures", html:
+  '<p><b>Compare:</b> change both sides to the <b>same small unit</b>, then compare the numbers.</p>'+
+  '<div class="ex">415 cm and 4 m &#8594; 4 m = 400 cm &#8594; 415 &gt; 400, so 415 cm <b>&gt;</b> 4 m</div>'+
+  '<p><b>Add:</b> small units first. If they reach 1000 (or 100), <b>carry</b> 1 to the big unit.</p>'+
+  '<div class="ex">49 km 326 m + 34 km 689 m: 326 + 689 = 1015 m = 1 km 15 m &#8594; km: 49 + 34 + 1 = 84 &#8594; <b>84 km 15 m</b></div>'+
+  '<p><b>Subtract:</b> if the small part is too small, <b>borrow</b> 1 big unit (= 1000 small).</p>'+
+  '<div class="ex">80 L &minus; 29 L 287 mL: 80 L = 79 L 1000 mL &#8594; 1000 &minus; 287 = 713, 79 &minus; 29 = 50 &#8594; <b>50 L 713 mL</b></div>'};
+
+LS.m8story = {ch:"Ch 8 Measurement", title:"&#128221; Measurement stories and fractions of units", html:
+  '<ul><li><b>In all, together, total</b> &#8594; add</li><li><b>Left, remains, how much more</b> &#8594; subtract</li>'+
+  '<li><b>Each day for many days</b> &#8594; multiply</li><li><b>How many fit in</b> &#8594; divide (same unit first!)</li></ul>'+
+  '<div class="ex">How many 500 mL packs make 2 L? 2 L = 2000 mL &#8594; 2000 &divide; 500 = <b>4</b></div>'+
+  '<p><b>Fraction of a unit:</b> turn the unit into the small unit, divide by the bottom, multiply by the top.</p>'+
+  '<div class="ex">3/4 of a litre: 1000 mL &divide; 4 = 250, &times; 3 = <b>750 mL</b></div>'+
+  '<div class="ex">Half of 2 L 500 mL: 2500 mL &divide; 2 = 1250 mL = <b>1 L 250 mL</b></div>'};
+
+LS.pat = {ch:"Ch 10 Patterns", title:"&#128302; Finding the rule", html:
+  '<p>Look at how each number changes. Test your rule on <b>every</b> step before you trust it.</p>'+
+  '<ul><li><b>Same add or subtract:</b> 5, 9, 13, 17 &#8594; +4</li><li><b>Same multiply:</b> 3, 9, 27, 81 &#8594; &times;3</li>'+
+  '<li><b>Two rules taking turns:</b> 17, 34, 35, 70, 71 &#8594; &times;2, +1, &times;2, +1 &#8594; next is 142</li>'+
+  '<li><b>Growing steps:</b> 2, 3, 5, 8, 12 &#8594; +1, +2, +3, +4 &#8594; next is +5 = 17</li>'+
+  '<li><b>Letters and numbers:</b> A9, B8, C7 &#8594; letters go forward, numbers go down</li></ul>'+
+  '<p><b>Number bubbles:</b> find what happens to the two numbers. (8, 3) &#8594; 29 and (9, 7) &#8594; 68: multiply, then add 5.</p>'+
+  '<p><b>Opposite wheel:</b> opposite slices follow one rule, like &times;4: 4 &#8596; 16, so 5 &#8596; 20.</p>'};
+
+LS.pyr = {ch:"Ch 10 Patterns", title:"&#9650; Number pyramids", html:
+  '<p>Each block is the <b>sum of the two blocks below it</b>.</p>'+
+  '<div class="ex">Base 3, 5, 2 &#8594; next row 8, 7 &#8594; top 15</div>'+
+  '<p><b>Missing block?</b> Work backwards with subtraction.</p>'+
+  '<div class="ex">If the block above two numbers is 12 and one of them is 5, the other is 12 &minus; 5 = <b>7</b></div>'};
+
+LS.sym = {ch:"Ch 10 Symmetry", title:"&#129438; Lines of symmetry", html:
+  '<p>A <b>line of symmetry</b> is a fold line: both halves match exactly.</p>'+
+  '<table class="pvt"><tr><th>Shape</th><th>Lines</th></tr>'+
+  '<tr><td>Square</td><td>4</td></tr><tr><td>Rectangle</td><td>2 (not the diagonals)</td></tr>'+
+  '<tr><td>Equilateral triangle</td><td>3</td></tr><tr><td>Isosceles triangle</td><td>1</td></tr>'+
+  '<tr><td>Scalene triangle</td><td>0</td></tr><tr><td>Circle</td><td>Infinite</td></tr></table>'+
+  '<div class="ex"><b>Block letters</b><br>2 lines: H, I, O, X<br>1 line: A B C D E K M T U V W Y<br>0 lines: F G J L N P Q R S Z</div>'+
+  '<p>So 10 letters of the alphabet have no line of symmetry.</p>'};
+
+/* ---------------- Ch 8 helpers ---------------- */
+var UL = {
+  len:{n:["km","hm","dam","m","dm","cm","mm"], noun:"length"},
+  wt:{n:["kg","hg","dag","g","dg","cg","mg"], noun:"weight"},
+  cap:{n:["kL","hL","daL","L","dL","cL","mL"], noun:"capacity"}
+};
+var CP = {
+  len:[["km","m",1000],["m","cm",100],["cm","mm",10]],
+  wt:[["kg","g",1000]],
+  cap:[["L","mL",1000],["kL","L",1000]]
+};
+var FAMS = ["len","wt","cap"];
+function mt(a, bg, b, sm){ return a+" "+bg+(b ? " "+b+" "+sm : ""); }
+function split2(T, F){ return [Math.floor(T/F), T%F]; }
+function twoBL(q, big, sm, ans, why, x){
+  x=x||{}; x.w=x.w||[3,3];
+  return BL(q, "[[0]] "+big+" &nbsp; [[1]] "+sm, ans, why, x);
+}
+function smallPart(F){ return F===1000 ? Math.random()<0.45 ? ri(1,99) : ri(100,999) : ri(1,F-1); }
+
+G.m8unit = function(){
+  var it=pick(UB), fam=it[2], u=it[1];
+  var far={km:"mm",m:"mm",cm:"km",mm:"km",kg:"mg",g:"mg",mg:"kg",kL:"mL",L:"kL",mL:"kL"};
+  var others={len:["cm","m","km"],wt:["g","kg","mg"],cap:["L","mL","kL"]};
+  var pool=[], k;
+  FAMS.forEach(function(f){ if(f!==fam) pool=pool.concat(others[f]); });
+  shuffle(pool);
+  var wrongs=[far[u], pool[0], pool[1]];
+  return MQ("Which unit is best to measure <b>"+it[0]+"</b>?", u, wrongs,
+    "That is a "+UL[fam].noun+" question, and the size matters. <b>"+u+"</b> fits best.",
+    {m:{op:"m8unit", obj:it[0], fam:fam, ans:u}, tag:"ch8"});
+};
+var UB = [
+  ["the length of a pencil","cm","len"],["the length of a classroom","m","len"],["the width of a postage stamp","mm","len"],
+  ["the distance from Delhi to Agra","km","len"],["the height of a door","m","len"],["the thickness of a coin","mm","len"],
+  ["the length of your maths book","cm","len"],["the length of a river","km","len"],["the height of a school building","m","len"],
+  ["the length of an ant","mm","len"],
+  ["a sack of potatoes","kg","wt"],["a feather","mg","wt"],["a chocolate bar","g","wt"],["a watermelon","kg","wt"],
+  ["an egg","g","wt"],["a tablet of medicine","mg","wt"],["your school bag","kg","wt"],
+  ["the water in a swimming pool","kL","cap"],["a spoonful of cough syrup","mL","cap"],["the water in a bucket","L","cap"],
+  ["the water in a big tank on a building","kL","cap"],["a drop of eye medicine","mL","cap"],["the petrol in a car tank","L","cap"],
+  ["the milk in a tea cup","mL","cap"]
+];
+
+G.m8ladder = function(){
+  var fam=pick(FAMS), N=UL[fam].n;
+  var hops=pick([1,1,2,2,3,4]), down=Math.random()<0.6;
+  var i=ri(0, 6-hops), j=i+hops, mult=pow10(hops);
+  var from, to, v, ans, seq=[], t;
+  if(down){ from=N[i]; to=N[j]; v=ri(2,60); ans=v*mult; for(t=i;t<=j;t++) seq.push(N[t]); }
+  else { from=N[j]; to=N[i]; var kk=ri(2,60); v=kk*mult; ans=kk; for(t=j;t>=i;t--) seq.push(N[t]); }
+  var path=seq.join(" &#8594; ");
+  var why = path+" is <b>"+hops+" hop"+(hops>1?"s":"")+"</b> "+(down?"down":"up")+" the ladder. Each hop is "+(down?"&times;":"&divide;")+" 10, so "+(down?"&times; ":"&divide; ")+mult+": "+v+" "+(down?"&times; ":"&divide; ")+mult+" = <b>"+ans+" "+to+"</b>.";
+  return NUM("Convert <b>"+v+" "+from+"</b> into <b>"+to+"</b>.", ans, why,
+    {post:" "+to, m:{op:"m8ladder", fam:fam, from:from, to:to, v:v, ans:ans}, tag:"ch8"});
+};
+
+G.m8small = function(){
+  var fam=pick(FAMS), p=pick(CP[fam]), F=p[2];
+  var a=ri(2,40), b=smallPart(F), ans=a*F+b;
+  var padNote = (F===1000 && b<100) ? " <b>Careful:</b> the "+p[1]+" part needs 3 places, so "+b+" is written "+(b<10?"00":"0")+b+"." : "";
+  return NUM("Convert <b>"+mt(a,p[0],b,p[1])+"</b> into <b>"+p[1]+"</b>.", ans,
+    "1 "+p[0]+" = "+F+" "+p[1]+", so "+a+" "+p[0]+" = "+(a*F)+" "+p[1]+". Add "+b+" "+p[1]+": <b>"+ans+" "+p[1]+"</b>."+padNote,
+    {post:" "+p[1], m:{op:"m8small", big:p[0], sm:p[1], F:F, a:a, b:b, ans:ans}, tag:"ch8"});
+};
+
+G.m8split = function(){
+  var fam=pick(FAMS), p=pick(CP[fam]), F=p[2];
+  var a=ri(2,40), b=smallPart(F), T=a*F+b;
+  var nd=String(F).length-1;
+  var why="1 "+p[0]+" = "+F+" "+p[1]+". The last "+nd+" digit"+(nd>1?"s":"")+" are the "+p[1]+": "+String(T).slice(0,-nd)+" | "+String(T).slice(-nd)+". So <b>"+a+" "+p[0]+" "+b+" "+p[1]+"</b>."+
+    (String(T).slice(-nd).charAt(0)==="0" ? " (A leading zero does not count: "+String(T).slice(-nd)+" is "+b+".)" : "");
+  return twoBL("Convert <b>"+T+" "+p[1]+"</b> into <b>"+p[0]+"</b> and <b>"+p[1]+"</b>.", p[0], p[1], [a,b], why,
+    {w:[2,3], m:{op:"m8split", big:p[0], sm:p[1], F:F, T:T, ans:[a,b]}, tag:"ch8"});
+};
+
+G.m8cmp = function(){
+  var kind=pick(["cs","ladder","sum"]), fam=pick(FAMS), L, R, lv, rv, small, why;
+  if(kind==="ladder"){
+    var N=UL[fam].n, hops=pick([1,2,3]), i=ri(0,6-hops), j=i+hops, mult=pow10(hops);
+    var x=ri(2,60), d=pick([0,0,ri(1,Math.max(1,mult/2)),-ri(1,Math.max(1,mult/2))]);
+    var y=x*mult+d;
+    L=x+" "+N[i]; R=y+" "+N[j]; lv=x*mult; rv=y; small=N[j];
+    why="Change both to "+N[j]+": "+x+" "+N[i]+" = "+x+" &times; "+mult+" = "+lv+" "+N[j]+". Compare "+lv+" and "+rv+".";
+    if(Math.random()<0.5){ var s0=L; L=R; R=s0; var t0=lv; lv=rv; rv=t0; }
+  } else {
+    var p=pick(CP[fam]), F=p[2], a=ri(2,40), b=smallPart(F), A=a*F+b, dd=Math.max(1, Math.floor(F/10));
+    if(kind==="cs"){
+      var r=A+pick([0,0,ri(1,dd),-ri(1,dd)]);
+      L=mt(a,p[0],b,p[1]); R=r+" "+p[1]; lv=A; rv=r; small=p[1];
+      why="Change to "+p[1]+": "+L+" = "+(a*F)+" + "+b+" = "+A+" "+p[1]+". Compare "+A+" and "+r+".";
+      if(Math.random()<0.5){ var s1=L; L=R; R=s1; var t1=lv; lv=rv; rv=t1; }
+    } else {
+      var a2=ri(1,20), b2=smallPart(F), a3=ri(1,20), b3=smallPart(F), S=a2*F+b2+a3*F+b3;
+      var X=S+pick([0,0,ri(1,dd),-ri(1,dd)]);
+      var xs=split2(X,F);
+      if(xs[1]===0){ X=X+1; xs=split2(X,F); }
+      L=mt(xs[0],p[0],xs[1],p[1]); R=mt(a2,p[0],b2,p[1])+" + "+mt(a3,p[0],b3,p[1]); lv=X; rv=S; small=p[1];
+      why="Work out the sum first, in "+p[1]+": "+(a2*F+b2)+" + "+(a3*F+b3)+" = "+S+" "+p[1]+". The other side is "+X+" "+p[1]+".";
+    }
+  }
+  var sign = lv>rv ? ">" : (lv<rv ? "<" : "=");
+  return SIGN("Compare: <b>"+L+" ___ "+R+"</b>", sign, why+" So the sign is <b>"+(sign===">"?"&gt;":(sign==="<"?"&lt;":"="))+"</b>.",
+    {m:{op:"m8cmp", kind:kind, fam:fam, L:L, R:R, lv:lv, rv:rv, ans:sign}, tag:"ch8"});
+};
+
+G.m8add = function(){
+  var fam=pick(FAMS), p=pick(CP[fam]), F=p[2];
+  return until(function(){
+    var a1=ri(5,60), b1=ri(5,60), a2=ri(1,F-1), b2=ri(1,F-1), carry=Math.random()<0.7;
+    if((a2+b2>=F)!==carry) return null;
+    var S=(a1*F+a2)+(b1*F+b2), sp=split2(S,F);
+    if(sp[1]===0) return null;
+    var why="Add the "+p[1]+" first: "+a2+" + "+b2+" = "+(a2+b2)+" "+p[1]+(carry?" = 1 "+p[0]+" "+(a2+b2-F)+" "+p[1]+". Carry 1 "+p[0]+".":". No carry needed.")+
+      " Then the "+p[0]+": "+a1+" + "+b1+(carry?" + 1":"")+" = "+sp[0]+". Answer: <b>"+sp[0]+" "+p[0]+" "+sp[1]+" "+p[1]+"</b>.";
+    return twoBL("Add: <b>"+mt(a1,p[0],a2,p[1])+" + "+mt(b1,p[0],b2,p[1])+"</b>", p[0], p[1], sp, why,
+      {nb:true, m:{op:"m8add", big:p[0], sm:p[1], F:F, A:[a1,a2], B:[b1,b2], ans:sp}, tag:"ch8"});
+  });
+};
+
+G.m8sub = function(){
+  var fam=pick(FAMS), p=pick(CP[fam]), F=p[2];
+  return until(function(){
+    var a1=ri(20,90), a2=Math.random()<0.2 ? 0 : ri(1,F-1), b1=ri(5,a1-1), b2=ri(1,F-1);
+    var borrow=Math.random()<0.7;
+    if((a2<b2)!==borrow) return null;
+    var D=(a1*F+a2)-(b1*F+b2);
+    if(D<=0) return null;
+    var sp=split2(D,F);
+    if(sp[1]===0) return null;
+    var why = borrow
+      ? "The "+p[1]+" part is too small, so borrow: "+a1+" "+p[0]+(a2?" "+a2+" "+p[1]:"")+" = "+(a1-1)+" "+p[0]+" "+(F+a2)+" "+p[1]+". Now "+(F+a2)+" &minus; "+b2+" = "+sp[1]+" "+p[1]+", and "+(a1-1)+" &minus; "+b1+" = "+sp[0]+" "+p[0]+"."
+      : "Subtract the "+p[1]+": "+a2+" &minus; "+b2+" = "+sp[1]+". Then the "+p[0]+": "+a1+" &minus; "+b1+" = "+sp[0]+".";
+    return twoBL("Subtract: <b>"+mt(a1,p[0],a2,p[1])+" &minus; "+mt(b1,p[0],b2,p[1])+"</b>", p[0], p[1], sp, why+" Answer: <b>"+sp[0]+" "+p[0]+" "+sp[1]+" "+p[1]+"</b>.",
+      {nb:true, m:{op:"m8sub", big:p[0], sm:p[1], F:F, A:[a1,a2], B:[b1,b2], ans:sp}, tag:"ch8"});
+  });
+};
+
+var STORYI = {len:["ribbon","rope","cloth"], wt:["rice","flour","sugar"], cap:["milk","juice","water"]};
+G.m8story = function(){
+  var kind=pick(["total","left","diff","room","times","fit"]), fam=pick(FAMS), p, F, nm=pick(NAMES), item=pick(STORYI[fam]), H=he(nm);
+  if(fam==="len") p=CP.len[1]; else p=CP[fam][0];
+  F=p[2];
+  var big=p[0], sm=p[1];
+  if(kind==="times" || kind==="fit"){
+    var q, ans, why;
+    if(kind==="times"){
+      var d=pick(fam==="len"?[12,15,25,35,45]:(fam==="wt"?[15,25,40,45,60]:[5,6,7,8,9,12])), days=ri(6,15);
+      var what = fam==="cap" ? nm+" takes "+d+" "+sm+" of syrup every day. How much syrup will "+H+" take in "+days+" days?"
+        : (fam==="wt" ? "One packet of biscuits weighs "+d+" "+sm+". What is the weight of "+days+" such packets?"
+        : "A piece of ribbon is "+d+" "+sm+" long. What is the total length of "+days+" such pieces?");
+      ans=d*days; why="Same amount each time, so multiply: "+d+" &times; "+days+" = <b>"+ans+" "+sm+"</b>.";
+      return NUM(q=what+" (in "+sm+")", ans, why, {post:" "+sm, m:{op:"m8story", kind:kind, d:d, n:days, sm:sm, ans:ans}, tag:"ch8"});
+    }
+    var size=pick(F===1000?[100,200,250,500]:[10,20,25,50]), k=ri(2,6), tot=k*F;
+    ans=tot/size;
+    var obj = fam==="cap" ? "bottles of "+size+" "+sm+" can be filled from "+k+" "+big+" of juice" : (fam==="wt" ? "packets of "+size+" "+sm+" can be made from "+k+" "+big+" of rice" : "pieces of "+size+" "+sm+" can be cut from a rope of "+k+" "+big);
+    return NUM("How many "+obj+"?", ans, k+" "+big+" = "+tot+" "+sm+". Then "+tot+" &divide; "+size+" = <b>"+ans+"</b>.",
+      {m:{op:"m8story", kind:kind, size:size, k:k, F:F, ans:ans}, tag:"ch8"});
+  }
+  return until(function(){
+    var A=[ri(5,60), ri(1,F-1)], B=[ri(2,40), ri(1,F-1)], av=A[0]*F+A[1], bv=B[0]*F+B[1], sp, q, why, extra={};
+    if(kind==="total"){
+      sp=split2(av+bv,F);
+      q=nm+" bought <b>"+mt(A[0],big,A[1],sm)+"</b> of "+item+" on Monday and <b>"+mt(B[0],big,B[1],sm)+"</b> on Tuesday. How much "+item+" did "+H+" buy in all?";
+      why="&#34;In all&#34; means add: "+(av)+" + "+(bv)+" = "+(av+bv)+" "+sm+" = "+sp[0]+" "+big+" "+sp[1]+" "+sm+".";
+    } else if(kind==="left"){
+      if(av<=bv) return null;
+      sp=split2(av-bv,F);
+      q=nm+" had <b>"+mt(A[0],big,A[1],sm)+"</b> of "+item+" and used <b>"+mt(B[0],big,B[1],sm)+"</b>. How much "+item+" is left?";
+      why="&#34;Left&#34; means subtract: "+av+" &minus; "+bv+" = "+(av-bv)+" "+sm+" = "+sp[0]+" "+big+" "+sp[1]+" "+sm+".";
+    } else if(kind==="diff"){
+      if(av<=bv) return null;
+      sp=split2(av-bv,F);
+      var cn = fam==="cap" ? "Tank" : (fam==="wt" ? "Bag" : "Roll");
+      q=cn+" A has <b>"+mt(A[0],big,A[1],sm)+"</b> of "+item+" and "+cn+" B has <b>"+mt(B[0],big,B[1],sm)+"</b>. How much more does "+cn+" A have than "+cn+" B?";
+      why="&#34;How much more&#34; means find the difference: "+av+" &minus; "+bv+" = "+(av-bv)+" "+sm+" = "+sp[0]+" "+big+" "+sp[1]+" "+sm+".";
+    } else {
+      var C=Math.max(A[0],B[0])*2+ri(3,20), cv=C*F, tv=av+bv;
+      if(tv>=cv) return null;
+      sp=split2(cv-tv,F);
+      q="A "+(fam==="cap"?"drum":(fam==="wt"?"cart":"reel"))+" can hold at most <b>"+C+" "+big+"</b>. It already has <b>"+mt(A[0],big,A[1],sm)+"</b> and <b>"+mt(B[0],big,B[1],sm)+"</b> of "+item+". How much more can be added?";
+      why="Two steps. Add what is inside: "+av+" + "+bv+" = "+tv+" "+sm+". Then subtract from "+C+" "+big+" = "+cv+" "+sm+": "+cv+" &minus; "+tv+" = "+(cv-tv)+" "+sm+" = "+sp[0]+" "+big+" "+sp[1]+" "+sm+".";
+      extra={C:C};
+    }
+    if(sp[1]===0) return null;
+    return twoBL(q, big, sm, sp, why, {nb:true, w:[3,3], m:{op:"m8story", kind:kind, big:big, sm:sm, F:F, A:A, B:B, C:extra.C||0, ans:sp}, tag:"ch8"});
+  });
+};
+
+G.m8frac = function(){
+  var variant=pick(["unit","unit","part"]);
+  if(variant==="unit"){
+    var p=pick([["L","mL",1000],["kg","g",1000],["m","cm",100],["km","m",1000]]), F=p[2];
+    var ds=F===1000 ? [2,4,5,8,10] : [2,4,5,10], d=pick(ds), n=ri(1,d-1), ans=F/d*n;
+    return NUM("Find <b>"+F_(n,d)+"</b> of 1 "+p[0]+" in "+p[1]+".", ans,
+      "1 "+p[0]+" = "+F+" "+p[1]+". "+F+" &divide; "+d+" = "+(F/d)+", then &times; "+n+" = <b>"+ans+" "+p[1]+"</b>.",
+      {post:" "+p[1], m:{op:"m8frac", variant:variant, n:n, d:d, F:F, ans:ans}, tag:"ch8"});
+  }
+  var fam2=pick(FAMS), p2=pick(CP[fam2]), F2=p2[2], k=pick([2,3,4,5]);
+  return until(function(){
+    var q=ri(F2+5, 6*F2), T=q*k, a=Math.floor(T/F2), b=T%F2, sp=split2(q,F2);
+    if(b===0 || sp[1]===0) return null;
+    var word = k===2 ? "half" : F_(1,k);
+    return twoBL("Find <b>"+word+"</b> of <b>"+mt(a,p2[0],b,p2[1])+"</b>.", p2[0], p2[1], sp,
+      mt(a,p2[0],b,p2[1])+" = "+T+" "+p2[1]+". "+T+" &divide; "+k+" = "+q+" "+p2[1]+" = <b>"+sp[0]+" "+p2[0]+" "+sp[1]+" "+p2[1]+"</b>.",
+      {nb:true, m:{op:"m8frac", variant:"part", k:k, F:F2, T:T, ans:sp}, tag:"ch8"});
+  });
+};
+function F_(n,d){ return F(n,d); }
+
+G.m8wrong = function(){
+  var fam=pick(FAMS), p=pick(CP[fam]), F=p[2];
+  var items=[], used={};
+  while(items.length<4){
+    var a=ri(1,9), b = F===1000 ? ri(10,99) : (F===100 ? ri(1,9) : ri(1,9)), key=a+"_"+b;
+    if(used[key]) continue; used[key]=1;
+    items.push({a:a,b:b});
+  }
+  var bad=ri(0,3), sts=[], badTxt="", badWhy="";
+  items.forEach(function(it,ix){
+    var tv=it.a*F+it.b, val=tv;
+    if(ix===bad){
+      var errs=[it.a*F+it.b*10, it.a*F/10+it.b, it.a*F*10+it.b].filter(function(v){ return v!==tv && v===Math.floor(v); });
+      val=pick(errs);
+      badTxt=mt(it.a,p[0],it.b,p[1])+" = "+val+" "+p[1];
+      badWhy=mt(it.a,p[0],it.b,p[1])+" = "+it.a*F+" + "+it.b+" = "+tv+" "+p[1]+", not "+val+".";
+    }
+    sts.push(mt(it.a,p[0],it.b,p[1])+" = "+val+" "+p[1]);
+  });
+  var opts=sts.slice();
+  return MK("Which of these is <b>INCORRECT</b>?", opts, bad,
+    "Check each one: big part &times; "+F+", then add the small part (keep the "+(String(F).length-1)+" places). "+badWhy,
+    {m:{op:"m8wrong", F:F, opts:opts, ans:bad}, tag:"ch8"});
+};
+
+/* ---------------- Ch 10 Patterns and Symmetry ---------------- */
+G.seq = function(){
+  var kind=pick(["add","sub","mul","alt","grow"]), s, terms=[], ans, why, a, b, i;
+  if(kind==="add"){
+    s=ri(2,40); a=ri(2,12); for(i=0;i<5;i++) terms.push(s+i*a); ans=s+5*a; why="Each number goes up by "+a+". "+terms[4]+" + "+a+" = <b>"+ans+"</b>.";
+  } else if(kind==="sub"){
+    a=ri(5,25); s=a*6+ri(5,60); for(i=0;i<5;i++) terms.push(s-i*a); ans=s-5*a; why="Each number goes down by "+a+". "+terms[4]+" &minus; "+a+" = <b>"+ans+"</b>.";
+  } else if(kind==="mul"){
+    s=ri(2,6); a=ri(2,4); for(i=0;i<4;i++) terms.push(s*Math.pow(a,i)); ans=s*Math.pow(a,4); why="Each number is multiplied by "+a+". "+terms[3]+" &times; "+a+" = <b>"+ans+"</b>.";
+  } else if(kind==="alt"){
+    s=ri(2,20); a=pick([2,3]); b=pick([1,2,3,5]); var cnt=pick([5,6]);
+    var cur=s; terms.push(cur);
+    for(i=1;i<cnt;i++){ cur = (i%2===1) ? cur*a : cur+b; terms.push(cur); }
+    ans = (cnt%2===1) ? cur*a : cur+b;
+    why="Two rules take turns: &times;"+a+", +"+b+", &times;"+a+", +"+b+"... "+terms[cnt-1]+(cnt%2===1?" &times; "+a:" + "+b)+" = <b>"+ans+"</b>.";
+  } else {
+    s=ri(1,12); a=ri(1,3); var cur2=s; terms.push(cur2);
+    for(i=0;i<4;i++){ cur2+=a+i; terms.push(cur2); }
+    ans=cur2+a+4; why="The jumps grow: +"+a+", +"+(a+1)+", +"+(a+2)+", +"+(a+3)+", so next is +"+(a+4)+". "+terms[4]+" + "+(a+4)+" = <b>"+ans+"</b>.";
+  }
+  return NUM("Find the next number: <b>"+terms.join(", ")+", ___</b>", ans, why,
+    {m:{op:"seq", kind:kind, terms:terms, a:a, b:b, ans:ans}, w:[5], tag:"ch10"});
+};
+
+G.letnum = function(){
+  return until(function(){
+    var ls=pick([1,1,2]), ns=pick([-1,-1,1,1,-2,2]), s=ri(0,25-6*ls), n0=ri(1,20);
+    if(ns<0) n0=ri(6*(-ns)+1,40);
+    var L=function(i){ return String.fromCharCode(65+s+i*ls); }, N=function(i){ return n0+i*ns; };
+    var shown=[]; for(var i=0;i<5;i++) shown.push(L(i)+N(i));
+    var ans=L(5)+N(5);
+    if(N(5)<1) return null;
+    var wrongs=[String.fromCharCode(65+s+5*ls+1)+N(5), String.fromCharCode(65+s+5*ls-1)+N(5), L(5)+(N(5)+1), L(5)+(N(5)-1), L(5)+(N(5)+(ns>0?-ns:-ns))];
+    wrongs=wrongs.filter(function(w){ return w!==ans && !/[^A-Z0-9]/.test(w) && +w.slice(1)>=1 && w.charCodeAt(0)<=90 && w.charCodeAt(0)>=65; });
+    var u=uniq(wrongs); if(u.length<3) return null;
+    return MQ("Find the next term: <b>"+shown.join(", ")+", ___</b>", ans, u.slice(0,3),
+      "Letters jump "+ls+" step"+(ls>1?"s":"")+" forward. Numbers go "+(ns>0?"up":"down")+" by "+Math.abs(ns)+". So the next term is <b>"+ans+"</b>.",
+      {m:{op:"letnum", s:s, ls:ls, n0:n0, ns:ns, ans:ans}, tag:"ch10"});
+  });
+};
+
+function pyrHtml(rows){
+  var h='<div style="margin:8px 0 4px;text-align:center">';
+  rows.forEach(function(r){
+    h+='<div style="display:flex;justify-content:center;gap:4px;margin-bottom:4px">';
+    r.forEach(function(c){ h+='<span style="min-width:46px;padding:6px 4px;border:2px solid #5b72b8;border-radius:8px;background:#23305a;font-weight:800">'+c+'</span>'; });
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+G.pyr = function(){
+  var kind=pick(["top","top","base"]);
+  if(kind==="top"){
+    var len=pick([3,4]), base=[]; for(var i=0;i<len;i++) base.push(ri(1,20));
+    var rowsV=[base], cur=base;
+    while(cur.length>1){ var nx=[]; for(var j=0;j<cur.length-1;j++) nx.push(cur[j]+cur[j+1]); rowsV.push(nx); cur=nx; }
+    var top=cur[0], shown=[];
+    for(var r=rowsV.length-1;r>=0;r--){ shown.push(r===0 ? rowsV[0].map(String) : rowsV[r].map(function(){ return "?"; })); }
+    var work=rowsV.slice(1).map(function(r){ return r.join(", "); }).join(" &#8594; ");
+    return NUM("Each block is the <b>sum of the two blocks below it</b>. What number goes in the <b>top</b> block?"+pyrHtml(shown), top,
+      "Add neighbours row by row: "+base.join(", ")+" &#8594; "+work+". The top block is <b>"+top+"</b>.",
+      {m:{op:"pyr", kind:kind, base:base, ans:top}, nb:true, tag:"ch10"});
+  }
+  var a=ri(2,15), b=ri(2,15), c=ri(2,15), x=a+b, y=b+c, T=x+y;
+  return NUM("Each block is the <b>sum of the two blocks below it</b>. Find the missing number in the bottom row."+pyrHtml([[String(T)],[String(x),String(y)],["?",String(b),String(c)]]), a,
+    "Work backwards. The block above ? and "+b+" is "+x+", so ? = "+x+" &minus; "+b+" = <b>"+a+"</b>. Check with the other side: "+b+" + "+c+" = "+y+" &#10004;.",
+    {m:{op:"pyr", kind:kind, x:x, y:y, T:T, b:b, c:c, ans:a}, tag:"ch10"});
+};
+
+G.bubble = function(){
+  return until(function(){
+    var type=pick(["mp","mm","st"]), c=ri(1,9), k=ri(2,6), pairs=[], seen={};
+    var f=function(x,y){ return type==="mp" ? x*y+c : (type==="mm" ? x*y-c : (x+y)*k); };
+    while(pairs.length<4){ var x=ri(2,9), y=ri(2,9), key=x+"_"+y; if(seen[key] || seen[y+"_"+x]) continue; seen[key]=1; pairs.push([x,y]); }
+    var ex=pairs.slice(0,3), qy=pairs[3], ans=f(qy[0],qy[1]);
+    if(ex.some(function(p){ return f(p[0],p[1])<1; }) || ans<1) return null;
+    if(new Set(ex.map(function(p){ return p[0]; })).size<2 || new Set(ex.map(function(p){ return p[1]; })).size<2) return null;
+    if(!ruleUnique(ex.map(function(p){ return f(p[0],p[1]); }), ex, qy)) return null;
+    var rule = type==="mp" ? "multiply the two numbers, then add "+c : (type==="mm" ? "multiply the two numbers, then subtract "+c : "add the two numbers, then multiply by "+k);
+    var first=ex[0];
+    return NUM("Find the missing number.<br>"+ex.map(function(p){ return "("+p[0]+", "+p[1]+") &#8594; "+f(p[0],p[1]); }).join("<br>")+"<br><b>("+qy[0]+", "+qy[1]+") &#8594; ?</b>", ans,
+      "The rule is: "+rule+". Test it: ("+first[0]+", "+first[1]+") &#8594; "+(type==="st" ? "("+first[0]+" + "+first[1]+") &times; "+k : first[0]+" &times; "+first[1]+(type==="mp"?" + ":" &minus; ")+c)+" = "+f(first[0],first[1])+". So ("+qy[0]+", "+qy[1]+") &#8594; <b>"+ans+"</b>.",
+      {m:{op:"bubble", type:type, c:c, k:k, ex:ex, q:qy, ans:ans}, w:[4], tag:"ch10"});
+  });
+};
+function ruleUnique(vals, ex, qy){
+  var cands=[], c, k;
+  for(c=-15;c<=15;c++) (function(c){ cands.push(function(x,y){ return x*y+c; }); })(c);
+  for(k=2;k<=12;k++) (function(k){
+    cands.push(function(x,y){ return (x+y)*k; }); cands.push(function(x,y){ return x*k+y; }); cands.push(function(x,y){ return y*k+x; });
+    cands.push(function(x,y){ return (x-y)*k; }); cands.push(function(x,y){ return x*k-y; }); cands.push(function(x,y){ return x*y*k; });
+    cands.push(function(x,y){ return x*k+y*k; });
+  })(k);
+  cands.push(function(x,y){ return x*x+y; }, function(x,y){ return y*y+x; }, function(x,y){ return x*x+y*y; }, function(x,y){ return x*x*y; },
+    function(x,y){ return x+y; }, function(x,y){ return x*y+x; }, function(x,y){ return x*y+y; }, function(x,y){ return x*y+x+y; });
+  var outs={};
+  cands.forEach(function(f){
+    if(ex.every(function(p,ix){ return f(p[0],p[1])===vals[ix]; })) outs[f(qy[0],qy[1])]=1;
+  });
+  return Object.keys(outs).length===1;
+}
+
+G.wheel = function(){
+  return until(function(){
+    var k=ri(2,9), smalls=[], seen={};
+    while(smalls.length<4){ var v=ri(2,12); if(seen[v]) continue; seen[v]=1; smalls.push(v); }
+    var ex=smalls.slice(0,3), q=smalls[3], upward=Math.random()<0.6;
+    var shown=ex.map(function(v){ return "("+v+" &#8596; "+(v*k)+")"; }).join(", ");
+    var ans = upward ? q*k : q, qq = upward ? q : q*k;
+    if(ex.some(function(v){ return v*k===qq || v===qq; })) return null;
+    return NUM("In a multiplication wheel, opposite slices follow one rule: "+shown+". What is opposite to <b>"+qq+"</b>?", ans,
+      "Each pair follows &times;"+k+": "+ex[0]+" &times; "+k+" = "+(ex[0]*k)+". "+(upward ? qq+" &times; "+k+" = <b>"+ans+"</b>." : qq+" &divide; "+k+" = <b>"+ans+"</b>."),
+      {m:{op:"wheel", k:k, ex:ex, qq:qq, ans:ans}, tag:"ch10"});
+  });
+};
+
+var SYMSH = [["Square","4"],["Rectangle","2"],["Equilateral triangle","3"],["Isosceles triangle","1"],["Scalene triangle","0"],["Circle","Infinite"],["Regular pentagon","5"],["Regular hexagon","6"],["Semicircle","1"]];
+G.symshape = function(){
+  if(Math.random()<0.6){
+    var s=pick(SYMSH), pool=["0","1","2","3","4","5","6","Infinite"];
+    var keep=shuffle(pool.filter(function(x){ return x!==s[1]; })).slice(0,3).concat([s[1]]);
+    var opts=pool.filter(function(x){ return keep.indexOf(x)>=0; });
+    return MK("How many lines of symmetry does a <b>"+s[0]+"</b> have?", opts, opts.indexOf(s[1]),
+      s[0]+" has <b>"+s[1]+"</b> line"+(s[1]==="1"?"":"s")+" of symmetry.",
+      {m:{op:"symshape", shape:s[0], ans:s[1]}, tag:"ch10"});
+  }
+  var t=pick(SYMSH), others=shuffle(SYMSH.filter(function(x){ return x[1]!==t[1]; })).slice(0,3);
+  return MQ(t[1]==="Infinite" ? "Which shape has <b>infinite</b> lines of symmetry?" : "Which shape has exactly <b>"+t[1]+"</b> line"+(t[1]==="1"?"":"s")+" of symmetry?", t[0], others.map(function(x){ return x[0]; }),
+    t[0]+" has "+t[1]+" line"+(t[1]==="1"?"":"s")+" of symmetry.",
+    {m:{op:"symwhich", ans:t[0], n:t[1]}, tag:"ch10"});
+};
+
+var SYML = {A:1,B:1,C:1,D:1,E:1,H:2,I:2,K:1,M:1,O:2,T:1,U:1,V:1,W:1,X:2,Y:1,F:0,G:0,J:0,L:0,N:0,P:0,Q:0,R:0,S:0,Z:0};
+G.symletter = function(){
+  var all=Object.keys(SYML), kind=pick(["count","none","two","total"]);
+  if(kind==="count"){
+    var l=pick(all), n=SYML[l];
+    return MK("How many lines of symmetry does the block capital letter <b>"+l+"</b> have?", ["0","1","2","3"], n,
+      "Fold the letter "+l+": it has <b>"+n+"</b> line"+(n===1?"":"s")+" of symmetry.", {m:{op:"symletter", kind:kind, l:l, ans:String(n)}, tag:"ch10"});
+  }
+  if(kind==="none" || kind==="two"){
+    var want = kind==="none" ? 0 : 2;
+    var good=pick(all.filter(function(x){ return SYML[x]===want; }));
+    var bad=shuffle(all.filter(function(x){ return SYML[x]!==want; })).slice(0,3);
+    return MQ(kind==="none" ? "Which block capital letter has <b>no</b> line of symmetry?" : "Which block capital letter has <b>2</b> lines of symmetry?", good, bad,
+      good+" "+(kind==="none"?"has no line of symmetry. Its two halves never match.":"has 2 lines of symmetry: one up-down and one across."),
+      {m:{op:"symletter", kind:kind, ans:good}, tag:"ch10"});
+  }
+  var cnt=all.filter(function(x){ return SYML[x]===0; }).length;
+  return MK("How many letters of the English alphabet have <b>no</b> line of symmetry (block capitals)?", ["6","8","10","12"], ["6","8","10","12"].indexOf(String(cnt)),
+    "The letters with no line are F, G, J, L, N, P, Q, R, S and Z: <b>"+cnt+"</b> letters.", {m:{op:"symletter", kind:kind, ans:String(cnt)}, tag:"ch10"});
+};
+
+/* =======================================================================
    EDIT ZONE: CHAPTERS and SKILLS
    To add a lesson: add its learn card to LS, its generators to G, a chapter
    row below if it is a new chapter, then one SKILLS row per skill with
@@ -2092,6 +2555,8 @@ var CHAPTERS = [
   {id:"ch3", name:"Multiplication &amp; Division", icon:"&#10006;&#65039;"},
   {id:"ch4", name:"Factors &amp; Multiples", icon:"&#129513;"},
   {id:"ch5", name:"Fractions", icon:"&#127829;"},
+  {id:"ch8", name:"Measurement", icon:"&#128207;"},
+  {id:"ch10", name:"Patterns &amp; Symmetry", icon:"&#128302;"},
   {id:"sp",  name:"Special class extras", icon:"&#127979;"}
 ];
 function mix(){ var f=[].slice.call(arguments); return function(){ return pick(f)(); }; }
@@ -2154,6 +2619,25 @@ var SKILLS = [
   {id:"fracof",   ch:"ch5", name:"Fraction of a number", learn:"of", gen:mix(function(){ return G.fracOf(true); }, function(){ return G.fracOf(false); })},
   {id:"fstory",   ch:"ch5", name:"Fraction stories", learn:"of", gen:G.fracStory},
   {id:"ch5facts", ch:"ch5", name:"Fraction facts", learn:"frac", gen:one(BK.ch5basic)},
+
+  {id:"m8unit", ch:"ch8", name:"Choosing the right unit", learn:"m8unit", added:"2026-12-13", gen:G.m8unit},
+  {id:"m8ladder", ch:"ch8", name:"Metric ladder hops", learn:"m8ladder", added:"2026-12-13", gen:G.m8ladder},
+  {id:"m8small", ch:"ch8", name:"Big and small unit to small unit", learn:"m8comp", added:"2026-12-13", gen:G.m8small},
+  {id:"m8split", ch:"ch8", name:"Small unit to big and small", learn:"m8comp", added:"2026-12-13", gen:G.m8split},
+  {id:"m8cmp", ch:"ch8", name:"Comparing measures", learn:"m8cols", added:"2026-12-13", gen:G.m8cmp},
+  {id:"m8add", ch:"ch8", name:"Adding measures", learn:"m8cols", added:"2026-12-13", gen:G.m8add},
+  {id:"m8sub", ch:"ch8", name:"Subtracting measures", learn:"m8cols", added:"2026-12-13", gen:G.m8sub},
+  {id:"m8story", ch:"ch8", name:"Measurement stories", learn:"m8story", added:"2026-12-13", gen:G.m8story},
+  {id:"m8frac", ch:"ch8", name:"Fractions of units", learn:"m8story", added:"2026-12-13", gen:G.m8frac},
+  {id:"m8wrong", ch:"ch8", name:"Spot the wrong conversion", learn:"m8comp", added:"2026-12-13", gen:G.m8wrong},
+
+  {id:"seq", ch:"ch10", name:"Number patterns", learn:"pat", added:"2026-12-13", gen:G.seq},
+  {id:"letnum", ch:"ch10", name:"Letter and number patterns", learn:"pat", added:"2026-12-13", gen:G.letnum},
+  {id:"pyr", ch:"ch10", name:"Number pyramids", learn:"pyr", added:"2026-12-13", gen:G.pyr},
+  {id:"bubble", ch:"ch10", name:"Number bubbles", learn:"pat", added:"2026-12-13", gen:G.bubble},
+  {id:"wheel", ch:"ch10", name:"Opposite wheels", learn:"pat", added:"2026-12-13", gen:G.wheel},
+  {id:"symshape", ch:"ch10", name:"Lines of symmetry: shapes", learn:"sym", added:"2026-12-13", gen:G.symshape},
+  {id:"symletter", ch:"ch10", name:"Lines of symmetry: letters", learn:"sym", added:"2026-12-13", gen:G.symletter},
 
   {id:"bodmas",   ch:"sp", name:"BODMAS", learn:"bodmas", gen:function(){ return G.bodmas(); }},
   {id:"round",    ch:"sp", name:"Rounding off", learn:"round", gen:G.roundOff},
@@ -2286,11 +2770,11 @@ function makeItem(id){
 }
 function needsCard(id){ var st=skState(id), s=SK[id]; return (st.lw && st.n>0) || (!!s.added && st.n===0); }
 function buildSession(total, extra){
-  var p=plan(total, extra), groups=[];
+  var p=plan(total, extra), groups=[], cardsIn={};
   p.units.forEach(function(u){ groups.push({ch:"tab", items:[makeItem(u.sk)], warm:true}); });
   p.chosen.forEach(function(c){
     var g={ch:SK[c.sk].ch, items:[]};
-    if(needsCard(c.sk) && SK[c.sk].learn && LS[SK[c.sk].learn]) g.items.push({t:"learn", id:SK[c.sk].learn, sk:c.sk});
+    if(needsCard(c.sk) && SK[c.sk].learn && LS[SK[c.sk].learn] && !cardsIn[SK[c.sk].learn]){ cardsIn[SK[c.sk].learn]=1; g.items.push({t:"learn", id:SK[c.sk].learn, sk:c.sk}); }
     g.items.push(makeItem(c.sk));
     groups.push(g);
   });
