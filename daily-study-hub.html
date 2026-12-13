@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Study Garden — All Subjects (Class IV)</title>
+  <title>Daily Study Garden v2 — Conceptual Learning (Class IV)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -14,12 +14,14 @@
   <script src="sync.js"></script>
   <style>
     :root { --font-display: 'Fredoka', system-ui, sans-serif; --font-body: 'Nunito', system-ui, sans-serif; }
-    body { font-family: var(--font-body); background: linear-gradient(180deg, #f0fdf4 0%, #eff6ff 55%, #fefce8 100%); min-height: 100vh; color: #1e1b4b; }
+    body { font-family: var(--font-body); background: linear-gradient(180deg, #f0fdf4 0%, #eff6ff 50%, #fefce8 100%); min-height: 100vh; color: #1e1b4b; }
     .font-display { font-family: var(--font-display); }
     .btn-tactile { transition: transform 0.12s ease, box-shadow 0.12s ease; box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14); }
     .btn-tactile:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14); }
     @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
     .animate-shake { animation: shakeX 0.32s ease-in-out; }
+    @keyframes floatSlow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+    .float-slow { animation: floatSlow 2.2s ease-in-out infinite; }
     .blank-slot { display:inline-block; min-width:64px; padding:1px 8px; margin:0 2px; border-bottom:2.5px dashed #4f46e5; background:#eef2ff; color:#4338ca; border-radius:8px; font-weight:800; }
     .blank-slot.filled { border-bottom:2.5px solid #059669; background:#d1fae5; color:#065f46; }
     .spot-word { display:inline-block; padding:3px 7px; margin:2px; border-radius:10px; border:2px solid #e2e8f0; background:#fff; font-weight:800; cursor:pointer; transition:all .15s; }
@@ -37,7 +39,7 @@
         <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 shrink-0">← Hub</a>
         <div class="truncate">
           <h1 class="font-display font-bold text-base sm:text-lg text-emerald-900 truncate">🌻 Daily Study Garden</h1>
-          <p class="text-[11px] font-bold text-slate-500 truncate">Class IV · All Subjects + Extra Classes</p>
+          <p class="text-[11px] font-bold text-slate-500 truncate">Discover → Connect → Explain Back · Class IV</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -65,11 +67,10 @@
     const STUDENT = "Diksha";
 
     /*************************************************************************
-     * SOUND & CONFETTI
+     * SOUND, TTS & CONFETTI
      *************************************************************************/
     const soundFX = {
-      enabled: true,
-      ctx: null,
+      enabled: true, ctx: null,
       play(type) {
         if (!this.enabled) return;
         try {
@@ -102,8 +103,7 @@
     }
 
     function launchConfetti() {
-      const c = document.getElementById("confetti-canvas");
-      const ctx = c.getContext("2d");
+      const c = document.getElementById("confetti-canvas"), ctx = c.getContext("2d");
       c.width = window.innerWidth; c.height = window.innerHeight;
       const cols = ["#10b981", "#6366f1", "#f59e0b", "#ec4899", "#0ea5e9"];
       const pts = Array.from({ length: 65 }, () => ({
@@ -130,356 +130,556 @@
     };
 
     /*************************************************************************
-     * CURRICULUM: 7 SUBJECTS + EXTRA CLASSES (CORE + GRADUAL CLASS 4 UNLOCKS)
-     * Formats: cloze | sort | order | spot | mcq (<=40% MCQ!)
+     * SUBJECTS, SKILLS & DINNER-TABLE CONCEPT INSIGHTS (FOR PARENTS)
      *************************************************************************/
     const SUBJECTS = [
       { id: "sci", name: "Science", icon: "🔬", color: "from-teal-500 to-emerald-600", badge: "bg-teal-100 text-teal-800", lang: "en-IN",
-        desc: "Plants, Reproduction, Safety, Force/Work/Energy + Matter, Weather & Solar System" },
+        desc: "Force/Work/Energy, Safety, Reproduction + Matter, Weather & Solar System" },
       { id: "sst", name: "Social Studies", icon: "🌍", color: "from-sky-500 to-indigo-600", badge: "bg-sky-100 text-sky-800", lang: "en-IN",
-        desc: "Landforms, Water, Minerals + Agriculture, Forests & Transport" },
+        desc: "Water, Minerals, Landforms + Agriculture, Forests & Transport" },
       { id: "eng", name: "English", icon: "✍️", color: "from-violet-500 to-purple-600", badge: "bg-violet-100 text-violet-800", lang: "en-IN",
-        desc: "Adjectives, Tenses, Conjunctions, Literature + Adverbs, Prepositions & Agreement" },
+        desc: "Tenses, Conjunctions, Adjectives + Adverbs, Prepositions & Agreement" },
       { id: "cs", name: "Computer Science", icon: "💻", color: "from-blue-600 to-cyan-600", badge: "bg-blue-100 text-blue-800", lang: "en-IN",
-        desc: "Memory, Scratch, MS Word, Internet + PowerPoint & Cyber Safety" },
+        desc: "MS Word, Internet, Memory, Scratch + PowerPoint & Cyber Safety" },
       { id: "hin", name: "Hindi (हिन्दी)", icon: "🏏", color: "from-orange-500 to-rose-500", badge: "bg-orange-100 text-orange-800", lang: "hi-IN",
-        desc: "विशेषण, वचन, अनेक शब्दों के एक शब्द, लिंग + पर्यायवाची, सर्वनाम व काल" },
+        desc: "विशेषण, वचन, अनेक शब्दों के एक शब्द, लिंग + पर्यायवाची व काल" },
       { id: "san", name: "Sanskrit (संस्कृत)", icon: "🦜", color: "from-amber-500 to-orange-600", badge: "bg-amber-100 text-amber-800", lang: "hi-IN",
-        desc: "लिंग-वचन, दिन, पशु-पक्षी, धातुरूप + संख्यावाचक एवं फलानां नामानि" },
+        desc: "लिंग-वचन, पशु-पक्षी, धातुरूप + संख्यावाचक एवं फलानां नामानि" },
       { id: "extra", name: "Extra Classes (UDAI / Ops)", icon: "🧠", color: "from-fuchsia-500 to-pink-600", badge: "bg-fuchsia-100 text-fuchsia-800", lang: "en-IN",
-        desc: "Series, Analogies, Coding-Decoding, Directions, ICSO Tech & Olympiad Reasoning" }
+        desc: "Series, Coding, Directions, BODMAS, ICSO Tech & Mirror Puzzles" }
     ];
 
-    // tier: "core" (unlocked immediately) | "next" (unlocks gradually at >=70% core mastery or parent toggle)
+    const CONCEPT_META = {
+      work_vs_effort: { title: "Scientific Work vs. Feeling Tired", sub: "sci", dinnerTip: "Ask Diksha to push against a wall for 5 seconds, then slide a spoon 1 cm. Ask which one did more scientific work and why!" },
+      evap_vs_cond: { title: "Evaporation vs. Condensation", sub: "sci", dinnerTip: "Point to water droplets outside a cold steel glass at dinner and ask: 'Did this water leak through the glass, or condense from air?'" },
+      friction_safety: { title: "Friction: Helpful vs. Unwanted", sub: "sci", dinnerTip: "Ask why we oil door hinges (reduce friction) but put deep grooves on car tyres (increase friction)." },
+      mammal_vs_habitat: { title: "Mammals vs. Habitat Trap", sub: "sci", dinnerTip: "Ask why a whale isn't a fish and a bat isn't a bird — focus on breathing air & nursing babies with milk." },
+      kharif_vs_rabi: { title: "Kharif (Monsoon) vs. Rabi (Winter) Crops", sub: "sst", dinnerTip: "Look at roti (wheat) and rice on the dinner plate — ask which one needed monsoon rain and which one grew in cool winter!" },
+      dams_energy: { title: "Multi-Purpose Dams & Hydroelectricity", sub: "sst", dinnerTip: "Connect SST & Science: ask how stored river water behind a dam spins turbines to light up homes." },
+      subject_verb_trap: { title: "Subject-Verb Agreement Past 'of...'", sub: "eng", dinnerTip: "Play a quick game: 'The basket of apples IS/ARE heavy' — have her cover 'of apples' with her hand to spot the true subject." },
+      tense_signal: { title: "Tense Signal Words & Base Verbs", sub: "eng", dinnerTip: "Remind her that after 'does not' or 'did not', the main verb resets to its plain base form (did not go, not did not went)." },
+      ram_vs_storage: { title: "Primary Memory (RAM) vs. Storage", sub: "cs", dinnerTip: "Compare RAM to her study desk (cleared when she leaves) vs. Hard Disk to her school backpack (keeps things saved)." },
+      word_shortcuts: { title: "MS Word Shortcuts & Internet Terms", sub: "cs", dinnerTip: "Quiz 3 quick shortcuts at dinner: Ctrl+Z (Undo), Ctrl+B (Bold), Ctrl+S (Save)." },
+      hindi_rules: { title: "Hindi वचन, लिंग और काल के नियम", sub: "hin", dinnerTip: "Give 2 words ending in 'ई' (तितली, नदी) and ask how the मात्रा becomes छोटी 'इ' + 'याँ' in बहुवचन." },
+      sanskrit_verb: { title: "Sanskrit कर्ता–क्रिया मेल (लट् लकार)", sub: "san", dinnerTip: "Pair 3 quick pronouns: सः → ति, त्वम् → सि, अहम् → मि (e.g. अहं पठामि)." },
+      bodmas_order: { title: "BODMAS Grouping Before Left-to-Right", sub: "extra", dinnerTip: "Ask what 10 − 2 × 3 equals — remind her multiplication locks together like a bracket before subtracting!" },
+      pattern_logic: { title: "Number/Letter Series & Mirror Symmetry", sub: "extra", dinnerTip: "Write a letter like A, M, R, or L on paper and hold it near a mirror to test vertical symmetry." }
+    };
+
     const SKILLS = [
-      // --- SCIENCE ---
-      { id: "sci_force", sub: "sci", tier: "core", name: "Force, Work & Energy (Ch 9)" },
-      { id: "sci_safety", sub: "sci", tier: "core", name: "Safety First & First Aid (Ch 7)" },
-      { id: "sci_repro", sub: "sci", tier: "core", name: "Reproduction & Plants (Ch 1–3)" },
-      { id: "sci_matter", sub: "sci", tier: "next", name: "States of Matter (Gradual Unlock)" },
-      { id: "sci_weather", sub: "sci", tier: "next", name: "Air, Water & Solar System (Gradual Unlock)" },
-
-      // --- SST ---
-      { id: "sst_water_min", sub: "sst", tier: "core", name: "Water & Mineral Resources (Ch 7–8)" },
-      { id: "sst_landforms", sub: "sst", tier: "core", name: "Mountains, Desert, Plateau & Coasts" },
-      { id: "sst_agri", sub: "sst", tier: "next", name: "Agriculture & Crops (Gradual Unlock)" },
-      { id: "sst_forest_trans", sub: "sst", tier: "next", name: "Forests & Transport (Gradual Unlock)" },
-
-      // --- ENGLISH ---
+      { id: "sci_force", sub: "sci", tier: "core", name: "Force, Work & Energy" },
+      { id: "sci_safety", sub: "sci", tier: "core", name: "Safety First & First Aid" },
+      { id: "sci_repro", sub: "sci", tier: "core", name: "Reproduction & Animals" },
+      { id: "sci_matter", sub: "sci", tier: "next", name: "States of Matter" },
+      { id: "sci_weather", sub: "sci", tier: "next", name: "Solar System & Weather" },
+      { id: "sst_water_min", sub: "sst", tier: "core", name: "Water & Minerals" },
+      { id: "sst_landforms", sub: "sst", tier: "core", name: "Landforms & Islands" },
+      { id: "sst_agri", sub: "sst", tier: "next", name: "Agriculture & Crops" },
+      { id: "sst_forest_trans", sub: "sst", tier: "next", name: "Forests & Transport" },
       { id: "eng_tenses", sub: "eng", tier: "core", name: "Tenses & Conjunctions" },
-      { id: "eng_adj_lit", sub: "eng", tier: "core", name: "Adjectives, Negatives & Stories" },
-      { id: "eng_adv_prep", sub: "eng", tier: "next", name: "Adverbs & Prepositions (Gradual Unlock)" },
-      { id: "eng_agree", sub: "eng", tier: "next", name: "Subject-Verb Agreement (Gradual Unlock)" },
-
-      // --- COMPUTER SCIENCE ---
-      { id: "cs_word_net", sub: "cs", tier: "core", name: "MS Word 2019 & Internet" },
-      { id: "cs_mem_scratch", sub: "cs", tier: "core", name: "Memory, Storage & Scratch" },
-      { id: "cs_ppt_cyber", sub: "cs", tier: "next", name: "PowerPoint & Cyber Safety (Gradual Unlock)" },
-
-      // --- HINDI ---
-      { id: "hin_vyakaran", sub: "hin", tier: "core", name: "विशेषण, वचन और अनेक शब्दों के एक शब्द" },
-      { id: "hin_ling_vilom", sub: "hin", tier: "core", name: "लिंग और विलोम शब्द" },
-      { id: "hin_kaal_paryay", sub: "hin", tier: "next", name: "पर्यायवाची, सर्वनाम और काल (Gradual Unlock)" },
-
-      // --- SANSKRIT ---
-      { id: "san_core", sub: "san", tier: "core", name: "लिंग-वचन, पशु-पक्षी व धातुरूप" },
-      { id: "san_next", sub: "san", tier: "next", name: "संख्यावाचक 1–20 व फलानां नामानि (Gradual Unlock)" },
-
-      // --- EXTRA CLASSES (UDAI & SPECIAL OPS) ---
-      { id: "ex_series", sub: "extra", tier: "core", name: "Number & Letter Series (UDAI)" },
-      { id: "ex_logic", sub: "extra", tier: "core", name: "Analogies, Coding & Directions" },
-      { id: "ex_icso", sub: "extra", tier: "core", name: "ICSO & Olympiad Speed Maths" },
-      { id: "ex_puzzles", sub: "extra", tier: "next", name: "Mirror Logic & Multi-Step Puzzles (Gradual Unlock)" }
+      { id: "eng_adj_lit", sub: "eng", tier: "core", name: "Adjectives & Negatives" },
+      { id: "eng_adv_prep", sub: "eng", tier: "next", name: "Adverbs & Prepositions" },
+      { id: "eng_agree", sub: "eng", tier: "next", name: "Subject-Verb Agreement" },
+      { id: "cs_word_net", sub: "cs", tier: "core", name: "MS Word & Internet" },
+      { id: "cs_mem_scratch", sub: "cs", tier: "core", name: "Memory, Storage & IPO" },
+      { id: "cs_ppt_cyber", sub: "cs", tier: "next", name: "Cyber Safety & PPT" },
+      { id: "hin_vyakaran", sub: "hin", tier: "core", name: "विशेषण, वचन व एक शब्द" },
+      { id: "hin_ling_vilom", sub: "hin", tier: "core", name: "लिंग और विलोम" },
+      { id: "hin_kaal_paryay", sub: "hin", tier: "next", name: "काल और पर्यायवाची" },
+      { id: "san_core", sub: "san", tier: "core", name: "लिंग-वचन व धातुरूप" },
+      { id: "san_next", sub: "san", tier: "next", name: "संख्यावाचक (1–20)" },
+      { id: "ex_series", sub: "extra", tier: "core", name: "Number & Letter Series" },
+      { id: "ex_logic", sub: "extra", tier: "core", name: "Coding & Directions" },
+      { id: "ex_icso", sub: "extra", tier: "core", name: "BODMAS & Speed Maths" },
+      { id: "ex_puzzles", sub: "extra", tier: "next", name: "Mirror & Logic Puzzles" }
     ];
 
+    /*************************************************************************
+     * ACT 3: "FIX SPARKY'S MISTAKE" (FEYNMAN CAUSE -> EFFECT CHALLENGES)
+     *************************************************************************/
+    const SPARKY_CHALLENGES = [
+      { id: "sp_sci", sub: "sci", concept: "friction_safety",
+        claim: "Sparky says: \"If I put oil on my bicycle brakes, my cycle will stop MUCH faster!\"",
+        prompt: "Catch Sparky's mistake! Snap the 3-step Cause → Effect chain in order to teach Sparky why that's dangerous:",
+        steps: ["Oil makes the brake pads smooth and slippery", "Friction between brakes and wheel drops sharply", "The brakes cannot grip the wheel, so the cycle won't stop!"],
+        bridge: "🔗 Connects Science Ch 9 (Friction) ↔ Science Ch 7 (Road Safety)!" },
+      { id: "sp_sst", sub: "sst", concept: "kharif_vs_rabi",
+        claim: "Sparky says: \"Farmers in India should plant Wheat in July during heavy monsoon rain!\"",
+        prompt: "Teach Sparky why Wheat is a Rabi (winter) crop, not a Kharif crop:",
+        steps: ["July brings heavy monsoon rains suited for flooded Rice fields", "Wheat needs cool, dry winter weather (Nov–Apr) to ripen well", "Therefore Wheat is a Rabi crop, while Rice is a Kharif crop!"],
+        bridge: "🔗 Connects SST Agriculture ↔ Indian Monsoon Climate!" },
+      { id: "sp_eng", sub: "eng", concept: "subject_verb_trap",
+        claim: "Sparky says: \"'The bouquet of red roses ARE pretty' is right because 'roses' is plural!\"",
+        prompt: "Help Sparky see the true subject by ordering the grammar rule:",
+        steps: ["Hide the extra phrase 'of red roses' first", "The main subject left is 'The bouquet' (singular — one bunch)", "A singular subject takes 'IS', so it must be 'The bouquet of red roses IS pretty'!"],
+        bridge: "🔗 Works for every collective noun: 'The flock of birds IS', 'The box of chocolates IS'!" },
+      { id: "sp_cs", sub: "cs", concept: "ram_vs_storage",
+        claim: "Sparky says: \"I don't need to click Save — RAM will keep my MS Word essay safe after I switch off the laptop!\"",
+        prompt: "Explain to Sparky why unsaved work disappears when power goes off:",
+        steps: ["RAM is temporary (volatile) primary memory used while working", "When power goes off, everything inside RAM is erased instantly", "Clicking Save (Ctrl+S) copies the file permanently to Secondary Storage (Hard Disk)!"],
+        bridge: "🔗 Connects Ch 2 (Memory & Storage) ↔ MS Word Practical (Ctrl+S)!" },
+      { id: "sp_hin", sub: "hin", concept: "hindi_rules",
+        claim: "Sparky says: \"'तितली' का बहुवचन 'तितलीएँ' होता है!\"",
+        prompt: "स्पार्की को हिंदी वचन का सही नियम सिखाइए (सही क्रम चुनें):",
+        steps: ["'तितली' शब्द के अंत में बड़ी 'ई' (ी) की मात्रा है", "बहुवचन बनाते समय बड़ी 'ई' बदलकर छोटी 'इ' (ि) हो जाती है", "अंत में 'याँ' जुड़ने पर सही शब्द 'तितलियाँ' बनता है!"],
+        bridge: "🔗 यही नियम नदी → नदियाँ, मिठाई → मिठाइयाँ पर भी लागू होता है!" },
+      { id: "sp_san", sub: "san", concept: "sanskrit_verb",
+        claim: "Sparky says: \"'अहं पुस्तकं पठति' शुद्ध संस्कृत वाक्य है!\"",
+        prompt: "स्पार्की को कर्ता और क्रिया का सही मेल सिखाइए:",
+        steps: ["'अहम्' (मैं) उत्तम पुरुष एकवचन कर्ता है", "उत्तम पुरुष एकवचन में धातु के साथ 'आमि' जुड़ता है", "इसलिए शुद्ध वाक्य 'अहं पुस्तकं पठामि' होगा!"],
+        bridge: "🔗 पठ् धातु नियम: सः पठति · त्वं पठसि · अहं पठामि!" },
+      { id: "sp_extra", sub: "extra", concept: "bodmas_order",
+        claim: "Sparky says: \"20 − 4 × 3 equals 48 because 20 − 4 = 16, and 16 × 3 = 48!\"",
+        prompt: "Show Sparky why BODMAS protects the answer from left-to-right traps:",
+        steps: ["In BODMAS, Multiplication always happens before Subtraction", "Lock 4 × 3 together first to get 12", "Now subtract 20 − 12 to get the true answer: 8!"],
+        bridge: "🔗 Connects Special Classes BODMAS ↔ UDAI Speed Maths!" }
+    ];
+
+    /*************************************************************************
+     * ACT 2: MISCONCEPTION-TAGGED TRANSFER QUESTION BANK (5 INTERACTIVE TYPES)
+     *************************************************************************/
     const BANK = [
-      // ==================== SCIENCE ====================
-      { id: "s1", skill: "sci_force", type: "cloze",
-        prompt: "Complete the CBSE rule for Work:",
-        template: "Work is done only when an applied ___ makes an object ___ from its position.",
-        answers: ["force", "move"], distractors: ["heat", "glow", "wait"],
-        hint: "Pushing a wall that doesn't shift does zero work because there is no movement.",
-        exp: "Scientific work requires both an applied force AND movement (displacement)." },
-      { id: "s2", skill: "sci_force", type: "sort",
-        prompt: "Sort these energy sources into Renewable vs. Non-Renewable:",
-        buckets: ["♻️ Renewable", "⛽ Non-Renewable"],
+      // --- SCIENCE ---
+      { id: "s1", skill: "sci_force", concept: "work_vs_effort", type: "mcq",
+        prompt: "Rohan pushes a locked iron gate with all his strength for 5 minutes. He is sweating, but the gate does not budge. How much scientific work did he do?",
+        opts: ["Zero work — the gate did not move", "A lot of work — he used huge force", "Medium work — he pushed for 5 minutes", "Heat work — because he sweated"],
+        wrongTips: {
+          1: "Careful! Using force and feeling tired is NOT enough in Science—did the gate change its position?",
+          2: "Time doesn't create scientific work if distance moved is zero!",
+          3: "Sweating shows body effort, not scientific work done on the gate."
+        },
+        ans: 0, hint: "Scientific Work = Force × Distance moved. If distance is 0, what is Work?",
+        exp: "Work is done ONLY when an applied force moves an object through a distance.",
+        bridge: "🔗 Connects directly to tomorrow's Force, Work & Energy test!" },
+      { id: "s2", skill: "sci_force", concept: "friction_safety", type: "sort",
+        prompt: "Sort these daily actions into Reducing Friction vs. Increasing Friction:",
+        buckets: ["🧈 Reduce Friction", "🛞 Increase Friction"],
         items: [
-          { t: "Solar Energy", b: 0 }, { t: "Coal", b: 1 },
-          { t: "Wind Energy", b: 0 }, { t: "Petroleum", b: 1 }
+          { t: "Oiling a squeaky cycle chain", b: 0 }, { t: "Grooves on car tyres", b: 1 },
+          { t: "Powder on a carrom board", b: 0 }, { t: "Spikes on football shoes", b: 1 }
         ],
-        hint: "Renewable sources never run out naturally; fossil fuels take millions of years to form.",
-        exp: "Sun and Wind are renewable; Coal and Petroleum are limited fossil fuels." },
-      { id: "s3", skill: "sci_force", type: "mcq",
-        prompt: "Why does a screw hold two wooden planks tighter than a smooth nail?",
-        opts: ["Its spiral grooves (threads) grip tightly", "It is heavier than iron", "It uses magnetic force", "It reduces friction to zero"],
-        ans: 0, hint: "Look at the winding ridges around a screw's body.",
-        exp: "A screw is an inclined plane wrapped around a rod; its spiral grooves grip tightly." },
-      { id: "s4", skill: "sci_safety", type: "order",
-        prompt: "Put the First Aid steps for a minor cut in the right order:",
-        steps: ["Wash hands cleanly", "Wash the cut with cool water", "Apply antiseptic lotion", "Cover with a clean bandage"],
-        hint: "Always clean germs first before applying medicine or a bandage.",
-        exp: "Clean hands → rinse wound → antiseptic → sterile bandage prevents infection." },
-      { id: "s5", skill: "sci_safety", type: "mcq",
-        prompt: "Why should you NEVER throw water on an electrical fire?",
-        opts: ["Water conducts electricity and causes shock", "Water makes wires melt faster", "Water turns into petrol", "Water smells bad"],
-        ans: 0, hint: "Think about what happens when water touches live electric current.",
-        exp: "Water conducts electricity; switch off the mains and use sand or a fire extinguisher." },
-      { id: "s6", skill: "sci_repro", type: "order",
-        prompt: "Arrange the 4 stages of a Butterfly's life cycle in order:",
-        steps: ["Egg", "Larva (Caterpillar)", "Pupa (Chrysalis)", "Adult Butterfly"],
-        hint: "It starts as an egg and rests inside a cocoon/chrysalis right before becoming an adult.",
-        exp: "Butterflies undergo metamorphosis: Egg → Caterpillar → Pupa → Adult." },
-      { id: "s7", skill: "sci_repro", type: "sort",
-        prompt: "Sort these animals into Egg-Laying vs. Mammals (give birth to young ones):",
+        hint: "Oil and powder make surfaces smooth (less friction); grooves and spikes add grip (more friction).",
+        exp: "Reducing friction stops wear & tear; increasing friction prevents slipping and skidding." },
+      { id: "s3", skill: "sci_force", concept: "dams_energy", type: "cloze",
+        prompt: "Complete the Energy & Machines link:",
+        template: "A wooden plank used to roll drums onto a truck is an ___, and falling dam water spins turbines to make ___.",
+        answers: ["inclined plane", "hydroelectricity"], distractors: ["wedge", "solar heat", "screw"],
+        hint: "A slanted ramp is an inclined plane; water power = hydro-electricity.",
+        exp: "Inclined planes reduce effort; flowing water generates hydroelectricity.",
+        bridge: "🔗 Bridges Science Ch 9 (Energy) ↔ SST Ch 7 (Water Resources & Dams)!" },
+      { id: "s4", skill: "sci_safety", concept: "friction_safety", type: "order",
+        prompt: "Put the First Aid steps for a minor bleeding cut in the right order:",
+        steps: ["Wash your hands cleanly", "Rinse the cut with cool clean water", "Apply antiseptic lotion", "Cover with a sterile bandage"],
+        hint: "Always remove germs first before applying antiseptic or a bandage.",
+        exp: "Clean hands → rinse wound → antiseptic → clean bandage prevents infection." },
+      { id: "s5", skill: "sci_repro", concept: "mammal_vs_habitat", type: "sort",
+        prompt: "Don't fall for the habitat trap! Sort into Egg-Laying vs. Mammals:",
         buckets: ["🥚 Egg-Laying", "🍼 Mammals"],
         items: [
-          { t: "Frog", b: 0 }, { t: "Whale", b: 1 },
-          { t: "Crocodile", b: 0 }, { t: "Bat", b: 1 }
+          { t: "Blue Whale (swims)", b: 1 }, { t: "Frog (swims/hops)", b: 0 },
+          { t: "Bat (flies)", b: 1 }, { t: "Crocodile (swims)", b: 0 }
         ],
-        hint: "Whales and bats nurse their babies with milk, even though one swims and one flies!",
+        hint: "Ask: Does it nurse its babies with milk and breathe air with lungs? Habitat doesn't decide!",
         exp: "Whales and bats are mammals; frogs and crocodiles lay eggs." },
-      { id: "s8", skill: "sci_matter", type: "sort",
-        prompt: "Sort properties into Solids vs. Gases:",
-        buckets: ["🧊 Solids", "💨 Gases"],
-        items: [
-          { t: "Fixed shape & volume", b: 0 }, { t: "Fills entire container", b: 1 },
-          { t: "Molecules tightly packed", b: 0 }, { t: "Molecules move freely far apart", b: 1 }
-        ],
-        hint: "Think of a brick versus air inside a balloon.",
-        exp: "Solids have tightly packed molecules and fixed shape; gases spread to fill any space." },
-      { id: "s9", skill: "sci_matter", type: "cloze",
-        prompt: "Complete the state-change rule:",
-        template: "When liquid water is heated, it changes into water vapour by ___; cooling vapour back to liquid is ___.",
-        answers: ["evaporation", "condensation"], distractors: ["freezing", "melting", "gravity"],
-        hint: "Heating dries puddles (e-vapor-ation); cool glass forms droplets (condensation).",
+      { id: "s6", skill: "sci_matter", concept: "evap_vs_cond", type: "cloze",
+        prompt: "Complete the State-Change cycle:",
+        template: "Heating turns liquid water into vapour by ___; cooling vapour on a cold glass turns it back to drops by ___.",
+        answers: ["evaporation", "condensation"], distractors: ["melting", "freezing", "friction"],
+        hint: "Heat → vapour (e-vapor-ation). Cool surface → liquid drops (condensation).",
         exp: "Liquid → Gas is evaporation; Gas → Liquid is condensation." },
-      { id: "s10", skill: "sci_weather", type: "order",
-        prompt: "Order these planets from CLOSEST to the Sun outward:",
+      { id: "s7", skill: "sci_weather", concept: "evap_vs_cond", type: "order",
+        prompt: "Order the 4 inner rocky planets from CLOSEST to the Sun outward:",
         steps: ["Mercury", "Venus", "Earth", "Mars"],
-        hint: "Remember: My Very Educated Mother...",
-        exp: "The 4 inner rocky planets in order are Mercury, Venus, Earth, Mars." },
+        hint: "Memory hook: My Very Educated Mother...",
+        exp: "Mercury, Venus, Earth, Mars are the 4 rocky inner planets." },
 
-      // ==================== SOCIAL STUDIES ====================
-      { id: "g1", skill: "sst_water_min", type: "sort",
-        prompt: "Sort these minerals into Metallic vs. Non-Metallic:",
+      // --- SST ---
+      { id: "g1", skill: "sst_water_min", concept: "dams_energy", type: "sort",
+        prompt: "Sort these resources into Metallic vs. Non-Metallic Minerals:",
         buckets: ["🔩 Metallic", "🪨 Non-Metallic"],
         items: [
           { t: "Iron ore", b: 0 }, { t: "Coal", b: 1 },
           { t: "Copper", b: 0 }, { t: "Limestone", b: 1 }
         ],
-        hint: "Metals like iron and copper are shiny and conduct heat/electricity.",
-        exp: "Iron and Copper are metallic minerals; Coal and Limestone are non-metallic." },
-      { id: "g2", skill: "sst_water_min", type: "cloze",
-        prompt: "Complete the Water Resources fact:",
-        template: "A wall built across a river to store water and generate ___ is called a ___.",
-        answers: ["hydroelectricity", "dam"], distractors: ["well", "canal", "solar heat"],
-        hint: "Bhakra Nangal and Hirakud are famous examples of this structure.",
-        exp: "Multi-purpose dams store river water for irrigation and produce hydroelectricity." },
-      { id: "g3", skill: "sst_landforms", type: "sort",
-        prompt: "Match each feature to the Great Indian Desert or Peninsular Plateau:",
+        hint: "Iron and copper are shiny metals extracted from ores; coal and limestone are non-metals.",
+        exp: "Iron & Copper are metallic; Coal & Limestone are non-metallic minerals." },
+      { id: "g2", skill: "sst_landforms", concept: "dams_energy", type: "sort",
+        prompt: "Match each geographical clue to the Thar Desert vs. Deccan Plateau:",
         buckets: ["🏜️ Thar Desert", "⛰️ Deccan Plateau"],
         items: [
-          { t: "Sand dunes & Oasis", b: 0 }, { t: "Rich black soil & minerals", b: 1 },
-          { t: "Indira Gandhi Canal", b: 0 }, { t: "Triangular highland", b: 1 }
+          { t: "Indira Gandhi Canal", b: 0 }, { t: "Rich black soil & minerals", b: 1 },
+          { t: "Sand dunes & Oasis", b: 0 }, { t: "Triangular highland", b: 1 }
         ],
-        hint: "The Thar Desert is in Rajasthan; the Deccan Plateau covers southern/central India.",
-        exp: "Thar has sand dunes and the Indira Gandhi Canal; the Plateau is a mineral-rich highland." },
-      { id: "g4", skill: "sst_landforms", type: "mcq",
-        prompt: "Which Indian island group lies in the Arabian Sea?",
-        opts: ["Lakshadweep Islands", "Andaman & Nicobar Islands", "Sri Lanka", "Majuli Island"],
-        ans: 0, hint: "Andaman & Nicobar is in the Bay of Bengal on the east side.",
-        exp: "Lakshadweep lies in the Arabian Sea (west); Andaman & Nicobar lies in the Bay of Bengal (east)." },
-      { id: "g5", skill: "sst_agri", type: "sort",
+        hint: "The Thar Desert is in Rajasthan; the Deccan Plateau is a mineral-rich southern highland.",
+        exp: "Indira Gandhi Canal waters the Thar Desert; the Deccan Plateau is rich in black soil & minerals." },
+      { id: "g3", skill: "sst_agri", concept: "kharif_vs_rabi", type: "sort",
         prompt: "Sort Indian crops into Kharif (Monsoon) vs. Rabi (Winter):",
-        buckets: ["🌧️ Kharif Crops", "❄️ Rabi Crops"],
+        buckets: ["🌧️ Kharif (Monsoon)", "❄️ Rabi (Winter)"],
         items: [
           { t: "Rice (Paddy)", b: 0 }, { t: "Wheat", b: 1 },
           { t: "Cotton", b: 0 }, { t: "Mustard", b: 1 }
         ],
-        hint: "Rice needs lots of monsoon rain; wheat and mustard grow in cool winter months.",
-        exp: "Kharif (June–Oct): Rice, Cotton, Maize. Rabi (Nov–Apr): Wheat, Mustard, Gram." },
-      { id: "g6", skill: "sst_forest_trans", type: "cloze",
-        prompt: "Complete the Forest & Transport fact:",
-        template: "Trees like Sundari that grow in marshy river deltas are called ___ forests, and the fastest mode of transport is ___.",
+        hint: "Rice loves standing monsoon rainwater; wheat & mustard need cool winter temperatures.",
+        exp: "Kharif (Jun–Oct): Rice, Cotton. Rabi (Nov–Apr): Wheat, Mustard." },
+      { id: "g4", skill: "sst_forest_trans", concept: "kharif_vs_rabi", type: "cloze",
+        prompt: "Complete the Forest & Transport link:",
+        template: "Sundari trees in the Sundarbans river delta form ___ forests, and the fastest mode of transport is ___.",
         answers: ["mangrove", "airways"], distractors: ["thorn", "railways", "evergreen"],
-        hint: "Think of the Sundarbans delta in West Bengal and aeroplanes.",
-        exp: "Mangrove (tidal) forests grow in deltas like Sundarbans; Airways is the fastest transport." },
+        hint: "Tidal delta forests are called mangrove forests; aeroplanes travel by airways.",
+        exp: "Mangrove forests thrive in salty river deltas; Airways is the fastest transport." },
 
-      // ==================== ENGLISH ====================
-      { id: "e1", skill: "eng_tenses", type: "spot",
+      // --- ENGLISH ---
+      { id: "e1", skill: "eng_tenses", concept: "tense_signal", type: "spot",
         prompt: "Tap the WRONG verb word in this sentence:",
-        sentence: "Yesterday Diksha go to the library with her friends.",
+        sentence: "Yesterday Diksha go to the science museum with her friends.",
         target: "go",
-        hint: "'Yesterday' tells us the action already happened in the simple past tense.",
+        hint: "Look at the time signal 'Yesterday' — it demands Simple Past Tense!",
         exp: "'go' should be 'went' because 'Yesterday' signals Simple Past Tense." },
-      { id: "e2", skill: "eng_tenses", type: "cloze",
-        prompt: "Pick the right conjunctions to join these ideas:",
-        template: "She carried an umbrella ___ it was raining, ___ she still reached school on time.",
-        answers: ["because", "and"], distractors: ["or", "unless", "although"],
-        hint: "The first blank gives a reason; the second adds a matching positive fact.",
-        exp: "'because' shows reason; 'and' connects two compatible ideas." },
-      { id: "e3", skill: "eng_adj_lit", type: "cloze",
-        prompt: "Fill the Comparative and Superlative degrees of 'good':",
-        template: "Riya's drawing is good, Meera's is ___, and Aarav's is the ___ of all.",
+      { id: "e2", skill: "eng_tenses", concept: "tense_signal", type: "mcq",
+        prompt: "Choose the grammatically correct negative sentence for: 'She writes neatly.'",
+        opts: ["She does not write neatly.", "She does not writes neatly.", "She do not write neatly.", "She not writes neatly."],
+        wrongTips: {
+          1: "Watch the double '-s' trap! 'does' already carries the '-s', so 'write' must return to base form.",
+          2: "With singular 'She', use 'does not', not 'do not'.",
+          3: "Simple Present negatives always need a helping verb ('do' or 'does')."
+        },
+        ans: 0, hint: "After 'does not', drop the '-s' from the main verb.",
+        exp: "Rule: He/She/It + does not + base verb ('does not write')." },
+      { id: "e3", skill: "eng_adj_lit", concept: "tense_signal", type: "cloze",
+        prompt: "Fill the irregular Degrees of Comparison for 'good':",
+        template: "My sketch is good, her sketch is ___, and this painting is the ___ of all.",
         answers: ["better", "best"], distractors: ["gooder", "goodest", "more good"],
-        hint: "'good' is an irregular adjective — it never takes '-er' or '-est'!",
-        exp: "Degrees of comparison: good → better → best." },
-      { id: "e4", skill: "eng_adj_lit", type: "mcq",
-        prompt: "Which is the correct negative form of: 'She plays the piano well.'?",
-        opts: ["She does not play the piano well.", "She do not plays the piano well.", "She does not plays the piano well.", "She not play the piano well."],
-        ans: 0, hint: "After 'does not', the main verb drops its '-s'!",
-        exp: "With 'he/she/it', use 'does not + base verb' (does not play)." },
-      { id: "e5", skill: "eng_adv_prep", type: "sort",
-        prompt: "Sort these words into Adverbs (how/when) vs. Prepositions (position/relation):",
+        hint: "'good' never adds '-er' or '-est'!",
+        exp: "Irregular degrees: good → better → best." },
+      { id: "e4", skill: "eng_agree", concept: "subject_verb_trap", type: "spot",
+        prompt: "Hide 'of birds' mentally, then tap the verb that does NOT agree:",
+        sentence: "The flock of birds are flying south before winter.",
+        target: "are",
+        hint: "The true subject is 'The flock' (one group = singular).",
+        exp: "'The flock' is singular, so it takes 'is flying', not 'are flying'." },
+      { id: "e5", skill: "eng_adv_prep", concept: "subject_verb_trap", type: "sort",
+        prompt: "Sort words into Adverbs (how an action happens) vs. Prepositions (position):",
         buckets: ["⚡ Adverbs", "📍 Prepositions"],
         items: [
-          { t: "quickly", b: 0 }, { t: "under", b: 1 },
-          { t: "softly", b: 0 }, { t: "between", b: 1 }
+          { t: "quietly", b: 0 }, { t: "under", b: 1 },
+          { t: "bravely", b: 0 }, { t: "between", b: 1 }
         ],
-        hint: "Words ending in '-ly' often describe HOW an action is done (adverbs).",
-        exp: "Adverbs modify verbs (quickly, softly); Prepositions show position (under, between)." },
-      { id: "e6", skill: "eng_agree", type: "spot",
-        prompt: "Tap the verb that does NOT agree with its subject:",
-        sentence: "The flock of birds are flying south for winter.",
-        target: "are",
-        hint: "The subject is 'The flock' (a singular collective noun), not 'birds'.",
-        exp: "'The flock' is singular, so it takes 'is flying', not 'are flying'." },
+        hint: "Words answering 'How?' (often ending in -ly) are adverbs; words showing 'Where?' are prepositions.",
+        exp: "Adverbs describe verbs (quietly, bravely); Prepositions show position (under, between)." },
 
-      // ==================== COMPUTER SCIENCE ====================
-      { id: "c1", skill: "cs_word_net", type: "sort",
-        prompt: "Sort these into MS Word Shortcuts vs. Web Browsers:",
+      // --- COMPUTER SCIENCE ---
+      { id: "c1", skill: "cs_word_net", concept: "word_shortcuts", type: "sort",
+        prompt: "Sort into MS Word Shortcuts vs. Web Browsers:",
         buckets: ["📝 Word Shortcuts", "🌐 Web Browsers"],
         items: [
           { t: "Ctrl + Z (Undo)", b: 0 }, { t: "Mozilla Firefox", b: 1 },
           { t: "Ctrl + B (Bold)", b: 0 }, { t: "Google Chrome", b: 1 }
         ],
-        hint: "Ctrl+key combinations edit text; Chrome and Firefox open websites.",
-        exp: "Ctrl+Z undoes and Ctrl+B bolds text in Word; Chrome and Firefox are browsers." },
-      { id: "c2", skill: "cs_word_net", type: "cloze",
-        prompt: "Complete the Internet terminology:",
-        template: "The unique address of a website is called its ___, and the first page of a website is its ___.",
-        answers: ["URL", "Home Page"], distractors: ["CPU", "Ribbon", "Modem"],
-        hint: "URL stands for Uniform Resource Locator.",
-        exp: "A website's address is its URL, and its opening page is the Home Page." },
-      { id: "c3", skill: "cs_mem_scratch", type: "sort",
-        prompt: "Sort into Primary Memory vs. Secondary Storage:",
-        buckets: ["⚡ Primary Memory", "💾 Secondary Storage"],
-        items: [
-          { t: "RAM", b: 0 }, { t: "Pen Drive", b: 1 },
-          { t: "ROM", b: 0 }, { t: "Hard Disk", b: 1 }
-        ],
-        hint: "RAM and ROM sit directly on the motherboard as main memory.",
-        exp: "RAM & ROM are primary memory; Hard Disk & Pen Drive are secondary storage." },
-      { id: "c4", skill: "cs_mem_scratch", type: "order",
-        prompt: "Order the IPO cycle of a computer:",
+        hint: "Ctrl+key combinations edit documents; Chrome and Firefox open websites.",
+        exp: "Ctrl+Z undoes and Ctrl+B bolds in Word; Chrome and Firefox are web browsers." },
+      { id: "c2", skill: "cs_mem_scratch", concept: "ram_vs_storage", type: "order",
+        prompt: "Put the Computer IPO-S cycle in the exact order data flows:",
         steps: ["Input (Keyboard / Mouse)", "Process (CPU)", "Output (Monitor / Printer)", "Storage (Hard Disk)"],
-        hint: "First data goes IN, then the CPU thinks, then results come OUT.",
-        exp: "Computers follow Input → Process → Output → Storage." },
-      { id: "c5", skill: "cs_ppt_cyber", type: "mcq",
-        prompt: "Which is the safest habit while using the Internet (Cyber Safety)?",
-        opts: ["Never share passwords or home address with strangers online", "Use '1234' as password on every site", "Click every flashing prize popup", "Share OTP codes in public chats"],
-        ans: 0, hint: "Personal information and passwords must always stay private.",
-        exp: "Keeping passwords, OTPs, and personal details private keeps you safe online." },
+        hint: "Data enters first (Input), the CPU thinks (Process), then shows results (Output).",
+        exp: "Every computer follows Input → Process → Output → Storage." },
+      { id: "c3", skill: "cs_ppt_cyber", concept: "word_shortcuts", type: "mcq",
+        prompt: "A flashing popup says 'You won a free tablet! Enter your home address and OTP.' What should you do?",
+        opts: ["Close the popup immediately and tell a parent", "Enter only your home address", "Share the OTP so you get the prize", "Forward the link to classmates"],
+        wrongTips: {
+          1: "Never share personal details like your home address on unknown websites!",
+          2: "OTPs are secret keys—sharing an OTP lets strangers steal accounts.",
+          3: "Forwarding scam links puts your friends at risk too."
+        },
+        ans: 0, hint: "Think of Cyber Safety Rule #1: never trust prize popups or share private info.",
+        exp: "Prize popups asking for addresses or OTPs are scams—close them and alert an adult." },
 
-      // ==================== HINDI ====================
-      { id: "h1", skill: "hin_vyakaran", type: "cloze",
+      // --- HINDI ---
+      { id: "h1", skill: "hin_vyakaran", concept: "hindi_rules", type: "cloze",
         prompt: "अनेक शब्दों के लिए एक शब्द चुनिए:",
         template: "जो प्रतिदिन होता है उसे ___ कहते हैं, और जो चित्र बनाता है उसे ___ कहते हैं।",
         answers: ["दैनिक", "चित्रकार"], distractors: ["मासिक", "लेखक", "गायक"],
         hint: "दिन → दैनिक, चित्र → चित्रकार।",
         exp: "प्रतिदिन होने वाला = दैनिक; चित्र बनाने वाला = चित्रकार।" },
-      { id: "h2", skill: "hin_vyakaran", type: "sort",
-        prompt: "एकवचन और बहुवचन शब्दों को अलग-अलग डिब्बे में डालिए:",
+      { id: "h2", skill: "hin_ling_vilom", concept: "hindi_rules", type: "sort",
+        prompt: "एकवचन और बहुवचन शब्दों को अलग कीजिए:",
         buckets: ["1️⃣ एकवचन", "🔢 बहुवचन"],
         items: [
-          { t: "पुस्तक", b: 0 }, { t: "किताबें", b: 1 },
-          { t: "लड़का", b: 0 }, { t: "तितलियाँ", b: 1 }
+          { t: "तितली", b: 0 }, { t: "तितलियाँ", b: 1 },
+          { t: "पुस्तक", b: 0 }, { t: "किताबें", b: 1 }
         ],
-        hint: "एक वस्तु = एकवचन, एक से अधिक = बहुवचन।",
-        exp: "पुस्तक और लड़का एकवचन हैं; किताबें और तितलियाँ बहुवचन हैं।" },
-      { id: "h3", skill: "hin_ling_vilom", type: "mcq",
-        prompt: "'बुद्धिमान' शब्द का सही स्त्रीलिंग क्या है?",
-        opts: ["बुद्धिमती", "बुद्धिमानी", "बुद्धिमानिनी", "बुद्धिवती"],
-        ans: 0, hint: "'मान' से समाप्त होने वाले शब्दों का स्त्रीलिंग अक्सर 'मती' बनता है।",
-        exp: "बुद्धिमान (पुल्लिंग) → बुद्धिमती (स्त्रीलिंग)।" },
-      { id: "h4", skill: "hin_kaal_paryay", type: "sort",
+        hint: "एक वस्तु = एकवचन; एक से अधिक = बहुवचन।",
+        exp: "तितली और पुस्तक एकवचन हैं; तितलियाँ और किताबें बहुवचन हैं।" },
+      { id: "h3", skill: "hin_kaal_paryay", concept: "hindi_rules", type: "sort",
         prompt: "वाक्यों को भूतकाल (बीता समय) और भविष्यत् काल (आने वाला समय) में बाँटिए:",
         buckets: ["⏪ भूतकाल", "⏩ भविष्यत् काल"],
         items: [
           { t: "हम कल मेला गए थे।", b: 0 }, { t: "मैं कल स्कूल जाऊँगी।", b: 1 },
           { t: "उसने गीत गाया।", b: 0 }, { t: "शाम को वर्षा होगी।", b: 1 }
         ],
-        hint: "'था/गए/गाया' बीता समय दिखाते हैं; 'जाऊँगी/होगी' आने वाला समय।",
-        exp: "बीती क्रिया = भूतकाल; होने वाली क्रिया = भविष्यत् काल।" },
+        hint: "'था/थे/गाया' बीता समय दिखाते हैं; 'जाऊँगी/होगी' आने वाला समय।",
+        exp: "बीती क्रिया = भूतकाल; आने वाली क्रिया = भविष्यत् काल।" },
 
-      // ==================== SANSKRIT ====================
-      { id: "k1", skill: "san_core", type: "sort",
-        prompt: "पदानि पुल्लिंगे स्त्रीलिंगे च विभजत (Sort Masculine vs. Feminine):",
-        buckets: ["♂️ पुल्लिंगम्", "♀️ स्त्रीलिंगम्"],
-        items: [
-          { t: "बालकः", b: 0 }, { t: "बालिका", b: 1 },
-          { t: "शुकः (Parrot)", b: 0 }, { t: "लता", b: 1 }
-        ],
-        hint: "अकारान्त विसर्ग (ः) प्रायः पुल्लिंगम्, आकारान्त (आ) प्रायः स्त्रीलिंगम्।",
-        exp: "बालकः, शुकः पुल्लिंग हैं; बालिका, लता स्त्रीलिंग हैं।" },
-      { id: "k2", skill: "san_core", type: "cloze",
-        prompt: "लट् लकार (पठ् धातु) उचित रूप चुनिए:",
-        template: "सः पुस्तकं ___ , वयं सर्वे पुस्तकं ___।",
-        answers: ["पठति", "पठामः"], distractors: ["पठन्ति", "पठसि", "पठथ"],
-        hint: "सः (एकवचन प्रथम पुरुष) → पठति; वयम् (बहुवचन उत्तम पुरुष) → पठामः।",
-        exp: "सः पठति (He reads); वयं पठामः (We all read)।" },
-      { id: "k3", skill: "san_next", type: "order",
+      // --- SANSKRIT ---
+      { id: "k1", skill: "san_core", concept: "sanskrit_verb", type: "cloze",
+        prompt: "लट् लकार (पठ् धातु) सही क्रिया चुनिए:",
+        template: "सः पुस्तकं ___ , अहं पुस्तकं ___।",
+        answers: ["पठति", "पठामि"], distractors: ["पठसि", "पठन्ति", "पठथ"],
+        hint: "सः (वह) → ति, अहम् (मैं) → आमि।",
+        exp: "सः पठति (He reads); अहं पठामि (I read)।" },
+      { id: "k2", skill: "san_next", concept: "sanskrit_verb", type: "order",
         prompt: "संस्कृत संख्याः क्रमेण स्थापयत (Order 1 to 4):",
         steps: ["एकम् (1)", "द्वे (2)", "त्रीणि (3)", "चत्वारि (4)"],
         hint: "1 = एकम्, 2 = द्वे, 3 = त्रीणि, 4 = चत्वारि।",
-        exp: "नपुंसकलिंग संख्या: एकम्, द्वे, त्रीणि, चत्वारि।" },
+        exp: "संस्कृत संख्याएँ: एकम्, द्वे, त्रीणि, चत्वारि।" },
 
-      // ==================== EXTRA CLASSES (UDAI / SPECIAL OPS) ====================
-      { id: "x1", skill: "ex_series", type: "mcq",
-        prompt: "Find the next number in the UDAI pattern:\n4, 9, 16, 25, 36, ___",
-        opts: ["49", "42", "45", "52"],
-        ans: 0, hint: "Look at the squares: 2×2=4, 3×3=9, 4×4=16, 5×5=25, 6×6=36...",
-        exp: "These are consecutive square numbers! Next is 7 × 7 = 49." },
-      { id: "x2", skill: "ex_series", type: "cloze",
-        prompt: "Complete the letter-number series:",
+      // --- EXTRA CLASSES (UDAI / SPECIAL OPS) ---
+      { id: "x1", skill: "ex_icso", concept: "bodmas_order", type: "mcq",
+        prompt: "BODMAS Trap Check: What is 24 − 6 × 3 + 4?",
+        opts: ["10", "58", "14", "2"],
+        wrongTips: {
+          1: "You went left-to-right (24−6=18, then ×3=54+4=58)! Lock 6 × 3 together FIRST!",
+          2: "Close! 6 × 3 = 18. Now compute 24 − 18 (= 6), then + 4!",
+          3: "Watch the sign before 4: it's +4, not −4! (24 − 18 + 4 = 10)."
+        },
+        ans: 0, hint: "Multiply 6 × 3 first (= 18), then solve 24 − 18 + 4.",
+        exp: "6 × 3 = 18 → 24 − 18 + 4 = 6 + 4 = 10." },
+      { id: "x2", skill: "ex_series", concept: "pattern_logic", type: "cloze",
+        prompt: "Crack the UDAI letter-number pattern:",
         template: "A2, C4, E6, ___, ___",
         answers: ["G8", "I10"], distractors: ["F7", "H8", "J12"],
-        hint: "Skip 1 letter each time (A, C, E...) and add +2 to the number!",
-        exp: "Letters jump by +2 (A→C→E→G→I) and numbers jump by +2 (2→4→6→8→10)." },
-      { id: "x3", skill: "ex_logic", type: "mcq",
-        prompt: "If CAT is coded as DBU (each letter +1), how is DOG coded?",
-        opts: ["EPH", "CNF", "EPG", "FQI"],
-        ans: 0, hint: "Move each letter 1 step forward in the alphabet: D→?, O→?, G→?",
-        exp: "D+1=E, O+1=P, G+1=H → EPH." },
-      { id: "x4", skill: "ex_logic", type: "mcq",
-        prompt: "Direction Sense: Diksha faces North. She turns RIGHT (90°), walks 10 m, then turns RIGHT again. Which direction is she facing now?",
+        hint: "Skip 1 letter each time (A→C→E→G→I) and add +2 to the number!",
+        exp: "Letters jump by +2 and numbers jump by +2." },
+      { id: "x3", skill: "ex_logic", concept: "pattern_logic", type: "mcq",
+        prompt: "Direction Sense: Diksha faces North, turns RIGHT (90°), walks 5 m, then turns RIGHT again. Which way is she facing now?",
         opts: ["South", "East", "West", "North"],
-        ans: 0, hint: "North → 1st right turn = East → 2nd right turn = ?",
-        exp: "Two 90° right turns make a 180° U-turn: North → East → South." },
-      { id: "x5", skill: "ex_icso", type: "mcq",
-        prompt: "BODMAS Sprint: What is 24 − 6 × 3 + 4?",
-        opts: ["10", "58", "14", "2"],
-        ans: 0, hint: "In BODMAS, Multiply BEFORE you Subtract or Add!",
-        exp: "First 6 × 3 = 18. Then 24 − 18 + 4 = 6 + 4 = 10." },
-      { id: "x6", skill: "ex_puzzles", type: "sort",
-        prompt: "Mirror Symmetry Check: Sort letters that look IDENTICAL in a vertical mirror vs. DIFFERENT:",
+        wrongTips: {
+          1: "East is after ONE right turn—she made a SECOND right turn!",
+          2: "West would be a left turn from North, or three right turns.",
+          3: "You need FOUR 90° turns to face North again."
+        },
+        ans: 0, hint: "North → 1st right = East → 2nd right = ?",
+        exp: "Two 90° right turns make a 180° opposite turn: North → East → South." },
+      { id: "x4", skill: "ex_puzzles", concept: "pattern_logic", type: "sort",
+        prompt: "Mirror Symmetry Check: Sort letters that look IDENTICAL in a vertical mirror vs. FLIPPED:",
         buckets: ["🪞 Same in Mirror", "🔄 Flips in Mirror"],
         items: [
           { t: "A", b: 0 }, { t: "R", b: 1 },
           { t: "M", b: 0 }, { t: "L", b: 1 }
         ],
-        hint: "Imagine a vertical line down the middle of each capital letter.",
-        exp: "A and M have vertical symmetry so they look unchanged in a mirror; R and L flip." }
+        hint: "Imagine folding the letter down a vertical center line—do both halves match?",
+        exp: "A and M have vertical symmetry; R and L flip backwards.",
+        bridge: "🔗 Connects Maths Ch 10 (Symmetry) ↔ UDAI Mirror Image Reasoning!" }
     ];
 
     /*************************************************************************
-     * STATE, SPACED REPETITION (LEITNER BOXES 1-5) & GRADUAL UNLOCK
+     * ACT 1: 7 INTERACTIVE MICRO-CONCEPT SANDBOXES (1 PER SUBJECT)
+     *************************************************************************/
+    const SANDBOXES = {
+      sci: {
+        title: "🌡️ Science Lab: Heat & States of Matter",
+        subtitle: "Drag the temperature slider from 0°C to 100°C and watch water molecules break free!",
+        render(el, onReady) {
+          let temp = 10, explored = new Set();
+          const draw = () => {
+            const state = temp <= 0 ? "SOLID (Ice 🧊)" : temp < 100 ? "LIQUID (Water 💧)" : "GAS (Water Vapour ☁️)";
+            const process = temp <= 0 ? "Freezing Point (0°C): Molecules locked tightly in fixed shape!"
+              : temp < 100 ? "Liquid State: Molecules slide past each other & take container's shape!"
+              : "Boiling / Evaporation (100°C): Molecules fly far apart freely as gas!";
+            const cols = temp <= 0 ? "#38bdf8" : temp < 100 ? "#2563eb" : "#94a3b8";
+            const spread = temp <= 0 ? 0 : temp < 100 ? 10 : 34;
+            const pts = [[120,65],[155,65],[190,65],[225,65],[120,95],[155,95],[190,95],[225,95]];
+            if (temp <= 0) explored.add("solid"); else if (temp < 100) explored.add("liquid"); else explored.add("gas");
+            el.innerHTML = `
+              <div class="bg-sky-50 rounded-2xl p-3 border-2 border-sky-200 mb-3">
+                <svg viewBox="0 0 350 130" class="w-full h-32">
+                  <rect x="75" y="18" width="200" height="100" rx="14" fill="white" stroke="#0284c7" stroke-width="3"/>
+                  ${pts.map(([x, y], i) => {
+                    const dx = spread ? ((i % 2 ? 1 : -1) * spread * (0.6 + (i % 3) * 0.35)) : 0;
+                    const dy = spread ? ((i < 4 ? -1 : 1) * spread * 0.55) : 0;
+                    return `<circle cx="${Math.max(92, Math.min(258, x + dx))}" cy="${Math.max(32, Math.min(104, y + dy))}" r="11" fill="${cols}" opacity="${temp >= 100 ? 0.65 : 0.95}"/>`;
+                  }).join("")}
+                </svg>
+                <div class="text-center font-display font-bold text-base text-indigo-950">${temp}°C → ${state}</div>
+              </div>
+              <div class="mb-3">
+                <div class="flex justify-between text-xs font-extrabold text-slate-600 mb-1"><span>❄️ -10°C (Ice)</span><span>💧 50°C (Liquid)</span><span>🔥 110°C (Steam)</span></div>
+                <input type="range" id="sb-temp" min="-10" max="110" step="10" value="${temp}" class="w-full accent-teal-600">
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-950 mb-3">💡 ${process}</div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-teal-700">States observed: ${explored.size} / 3</span>
+                <button id="sb-done" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">I See Why! Continue to Practice →</button>
+              </div>`;
+            document.getElementById("sb-temp").oninput = e => { temp = Number(e.target.value); draw(); };
+            document.getElementById("sb-done").onclick = onReady;
+          };
+          draw();
+        }
+      },
+      sst: {
+        title: "🌾 SST Lab: Monsoon vs. Winter Crop Explorer",
+        subtitle: "Switch the Indian season to see WHY different crops grow in Kharif vs. Rabi!",
+        render(el, onReady) {
+          let season = "kharif";
+          const draw = () => {
+            const isK = season === "kharif";
+            el.innerHTML = `
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <button id="sb-k" class="py-2.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 ${isK ? 'bg-sky-600 text-white border-sky-700' : 'bg-white text-indigo-950 border-slate-200'}">🌧️ Kharif (Jun–Oct)</button>
+                <button id="sb-r" class="py-2.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 ${!isK ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-indigo-950 border-slate-200'}">❄️ Rabi (Nov–Apr)</button>
+              </div>
+              <div class="p-4 rounded-2xl border-2 ${isK ? 'bg-sky-50 border-sky-200' : 'bg-amber-50 border-amber-200'} mb-3">
+                <div class="flex justify-between text-xs font-extrabold mb-2">
+                  <span>Weather: ${isK ? '🌧️ Warm + Heavy Monsoon Rain' : '❄️ Cool + Dry Sunny Winter'}</span>
+                  <span>Water Need: ${isK ? 'HIGH 💧💧💧' : 'LOW–MED 💧'}</span>
+                </div>
+                <div class="font-display font-bold text-lg text-indigo-950 mb-1">${isK ? '🌾 Thriving Crops: Rice (Paddy), Cotton, Maize' : '🍞 Thriving Crops: Wheat, Mustard, Gram'}</div>
+                <p class="text-xs sm:text-sm font-bold text-slate-700">${isK ? 'Why? Rice seedlings need flooded fields full of monsoon rainwater!' : 'Why? Wheat grains ripen best in cool winter weather and dry spring sunshine!'}</p>
+              </div>
+              <div class="text-right"><button id="sb-done" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">Got the Season Rule! Start Practice →</button></div>`;
+            document.getElementById("sb-k").onclick = () => { soundFX.play("click"); season = "kharif"; draw(); };
+            document.getElementById("sb-r").onclick = () => { soundFX.play("click"); season = "rabi"; draw(); };
+            document.getElementById("sb-done").onclick = onReady;
+          };
+          draw();
+        }
+      },
+      eng: {
+        title: "✂️ English Lab: Sentence Core Splitter",
+        subtitle: "Tap 'Hide Extra Phrase' to expose the TRUE singular subject hiding before 'of...'!",
+        render(el, onReady) {
+          let hidden = false;
+          const draw = () => {
+            el.innerHTML = `
+              <div class="p-4 rounded-2xl bg-violet-50 border-2 border-violet-200 text-center mb-3">
+                <div class="text-base sm:text-lg font-display font-bold text-indigo-950 flex flex-wrap justify-center items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-xl bg-emerald-200 text-emerald-950">The flock</span>
+                  ${hidden ? `<span class="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-400 text-xs line-through">[of birds]</span>` : `<span class="px-2.5 py-1 rounded-xl bg-amber-200 text-amber-950">of birds</span>`}
+                  <span class="px-2.5 py-1 rounded-xl bg-indigo-600 text-white">${hidden ? 'IS ✅' : 'IS / ARE ?'}</span>
+                  <span>flying south.</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-slate-700 mt-3">${hidden ? "Aha! Without 'of birds', it reads 'The flock IS flying' — ONE flock = singular!" : "Most kids see 'birds' and pick 'ARE'. Tap below to hide the distractor phrase!"}</p>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2">
+                <button id="sb-tog" class="btn-tactile px-4 py-2 rounded-xl bg-violet-600 text-white font-extrabold text-xs sm:text-sm">${hidden ? '👀 Show Full Sentence' : '✂️ Hide "of birds"'}</button>
+                <button id="sb-done" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">I See the Trick! Start Practice →</button>
+              </div>`;
+            document.getElementById("sb-tog").onclick = () => { soundFX.play("click"); hidden = !hidden; draw(); };
+            document.getElementById("sb-done").onclick = onReady;
+          };
+          draw();
+        }
+      },
+      cs: {
+        title: "💻 Computer Lab: Live MS Word Ribbon Sandbox",
+        subtitle: "Click Bold (Ctrl+B) and Center Align (Ctrl+E) to style the heading just like MS Word 2019!",
+        render(el, onReady) {
+          let bold = false, center = false;
+          const draw = () => {
+            const matched = bold && center;
+            el.innerHTML = `
+              <div class="flex flex-wrap gap-2 p-2.5 rounded-t-2xl bg-slate-100 border-2 border-slate-200">
+                <button id="w-b" class="px-3 py-1.5 rounded-lg text-xs font-extrabold border-2 ${bold ? 'bg-blue-600 text-white border-blue-700' : 'bg-white text-slate-800 border-slate-300'}">B (Ctrl+B)</button>
+                <button id="w-e" class="px-3 py-1.5 rounded-lg text-xs font-extrabold border-2 ${center ? 'bg-blue-600 text-white border-blue-700' : 'bg-white text-slate-800 border-slate-300'}">≡ Center (Ctrl+E)</button>
+                <span class="ml-auto text-[11px] font-extrabold ${matched ? 'text-emerald-700' : 'text-slate-500'}">${matched ? '✅ Matched Target!' : 'Goal: Bold + Centered'}</span>
+              </div>
+              <div class="p-5 rounded-b-2xl bg-white border-x-2 border-b-2 border-slate-200 mb-3 ${center ? 'text-center' : 'text-left'}">
+                <span class="text-lg text-indigo-950 ${bold ? 'font-black' : 'font-normal'}">Save Water, Save Earth</span>
+              </div>
+              <div class="text-right"><button id="sb-done" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">Start Practice →</button></div>`;
+            document.getElementById("w-b").onclick = () => { soundFX.play("click"); bold = !bold; draw(); };
+            document.getElementById("w-e").onclick = () => { soundFX.play("click"); center = !center; draw(); };
+            document.getElementById("sb-done").onclick = onReady;
+          };
+          draw();
+        }
+      },
+      hin: {
+        title: "🏏 हिंदी नियम यंत्र: एकवचन → बहुवचन",
+        subtitle: "शब्द चुनें और देखें कि मात्रा और प्रत्यय कैसे एक निश्चित नियम से बदलते हैं!",
+        render(el, onReady) {
+          const pairs = [
+            { s: "तितली", p: "तितलियाँ", r: "बड़ी 'ई' (ी) → छोटी 'इ' (ि) + 'याँ'" },
+            { s: "लड़का", p: "लड़के", r: "अंत का 'आ' (ा) → 'ए' (े)" },
+            { s: "पुस्तक", p: "पुस्तकें", r: "अकारान्त स्त्रीलिंग + 'एँ'" }
+          ];
+          let i = 0;
+          const draw = () => {
+            const c = pairs[i];
+            el.innerHTML = `
+              <div class="flex gap-2 mb-3">${pairs.map((x, idx) => `<button data-i="${idx}" class="hi-p flex-1 py-2 rounded-xl text-xs font-extrabold border-2 ${idx === i ? 'bg-orange-500 text-white border-orange-600' : 'bg-white text-indigo-950 border-slate-200'}">${x.s}</button>`).join("")}</div>
+              <div class="p-4 rounded-2xl bg-orange-50 border-2 border-orange-200 text-center mb-3">
+                <div class="font-display font-bold text-2xl text-indigo-950">${c.s} &nbsp;➡️&nbsp; <span class="text-emerald-700">${c.p}</span></div>
+                <div class="text-xs sm:text-sm font-bold text-orange-900 mt-2">💡 नियम: ${c.r}</div>
+              </div>
+              <div class="text-right"><button id="sb-done" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">नियम समझ आ गया! आगे बढ़ें →</button></div>`;
+            el.querySelectorAll(".hi-p").forEach(b => b.onclick = () => { soundFX.play("click"); i = Number(b.dataset.i); draw(); });
+            document.getElementById("sb-done").onclick = onReady;
+          };
+          draw();
+        }
+      },
+      san: {
+        title: "🦜 संस्कृत धातुरूप संयोजक (पठ् — लट् लकार)",
+        subtitle: "कर्ता चुनें और देखें क्रिया का अंत कैसे जुड़ता है:",
+        render(el, onReady) {
+          const rows = [
+            { k: "सः (वह)", end: "ति", out: "पठति", note: "प्रथम पुरुष एकवचन → +ति" },
+            { k: "त्वम् (तुम)", end: "सि", out: "पठसि", note: "मध्यम पुरुष एकवचन → +सि" },
+            { k: "अहम् (मैं)", end: "आमि", out: "पठामि", note: "उत्तम पुरुष एकवचन → +आमि" }
+          ];
+          let i = 0;
+          const draw = () => {
+            const c = rows[i];
+            el.innerHTML = `
+              <div class="flex gap-2 mb-3">${rows.map((x, idx) => `<button data-i="${idx}" class="sa-p flex-1 py-2 rounded-xl text-xs font-extrabold border-2 ${idx === i ? 'bg-amber-500 text-white border-amber-600' : 'bg-white text-indigo-950 border-slate-200'}">${x.k}</button>`).join("")}</div>
+              <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 text-center mb-3">
+                <div class="font-display font-bold text-xl text-indigo-950">${c.k.split(' ')[0]} + पठ् + <span class="text-amber-700">${c.end}</span> = <span class="text-emerald-700">${c.out}</span></div>
+                <div class="text-xs font-bold text-amber-900 mt-1.5">💡 ${c.note}</div>
+              </div>
+              <div class="text-right"><button id="sb-done" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">अभ्यास शुरू करें →</button></div>`;
+            el.querySelectorAll(".sa-p").forEach(b => b.onclick = () => { soundFX.play("click"); i = Number(b.dataset.i); draw(); });
+            document.getElementById("sb-done").onclick = onReady;
+          };
+          draw();
+        }
+      },
+      extra: {
+        title: "🧠 Olympiad Lab: BODMAS Lock-Box",
+        subtitle: "Watch why 24 − 6 × 3 + 4 is 10 (NOT 58!) when Multiplication locks together first:",
+        render(el, onReady) {
+          let locked = false;
+          const draw = () => {
+            el.innerHTML = `
+              <div class="p-4 rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-200 text-center mb-3">
+                <div class="font-display font-bold text-2xl text-indigo-950">
+                  ${locked ? `24 − <span class="px-2.5 py-0.5 rounded-xl bg-emerald-200 text-emerald-950">18</span> + 4 = <span class="text-emerald-700">10 ✅</span>`
+                    : `24 − <span class="px-2.5 py-0.5 rounded-xl bg-amber-200 text-amber-950 border-2 border-dashed border-amber-500">6 × 3</span> + 4 = ?`}
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2">${locked ? "Step 1: 6 × 3 = 18. Step 2: 24 − 18 = 6. Step 3: 6 + 4 = 10!" : "Tap below to lock Multiplication first (BODMAS)!"}</p>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2">
+                <button id="ex-l" class="btn-tactile px-4 py-2 rounded-xl bg-fuchsia-600 text-white font-extrabold text-xs sm:text-sm">${locked ? '🔄 Reset' : '🔒 Solve 6 × 3 First!'}</button>
+                <button id="sb-done" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">Got BODMAS! Start Practice →</button>
+              </div>`;
+            document.getElementById("ex-l").onclick = () => { soundFX.play("click"); locked = !locked; draw(); };
+            document.getElementById("sb-done").onclick = onReady;
+          };
+          draw();
+        }
+      }
+    };
+
+    /*************************************************************************
+     * STATE, LEITNER SPACED REPETITION, CONCEPT TRACKING & PARENT INSIGHTS
      *************************************************************************/
     const BOX_DAYS = { 1: 0, 2: 2, 3: 4, 4: 8, 5: 16 };
     const DEFAULT_STATE = {
       xp: 0, streak: 0, days: {}, lastDay: "", updatedAt: 0,
-      boxes: {},         // { itemId: { box: 1..5, due: "YYYY-MM-DD" } }
-      mistakes: [],      // [{ id, topic, q, correctAns, hits }]
+      boxes: {},            // { itemId: { box: 1..5, due: "YYYY-MM-DD" } }
+      mistakes: [],         // [{ id, topic, q, correctAns, hits }]
+      conceptMisses: {},    // { conceptTag: count }
+      sparkyDone: {},       // { sp_sci: true }
       parentUnlockAll: false
     };
 
@@ -540,8 +740,7 @@
       },
 
       addXP(pts) {
-        const td = todayStr();
-        const prev = this.state.lastDay;
+        const td = todayStr(), prev = this.state.lastDay;
         if (prev !== td) {
           this.state.streak = (prev === addDays(td, -1)) ? (this.state.streak || 0) + 1 : 1;
           this.state.lastDay = td;
@@ -557,26 +756,21 @@
         document.getElementById("hud-streak").textContent = this.state.streak || 0;
       },
 
-      isSkillUnlocked(skill) {
-        if (skill.tier === "core" || this.state.parentUnlockAll) return true;
-        // Unlock 'next' Class 4 topics automatically when >=70% of core items in that subject reach Box >= 2
+      // Gradual Spiral: 'core' starts in Build; 'next' starts in Spark (previewable!) and unlocks fully at >=60% core mastery or parent toggle
+      skillStage(skill) {
+        if (skill.tier === "core" || this.state.parentUnlockAll) return "build";
         const coreIds = SKILLS.filter(s => s.sub === skill.sub && s.tier === "core").map(s => s.id);
         const coreItems = BANK.filter(q => coreIds.includes(q.skill));
-        if (!coreItems.length) return true;
         const mastered = coreItems.filter(q => (this.state.boxes[q.id]?.box || 1) >= 2).length;
-        return (mastered / coreItems.length) >= 0.7;
+        return (coreItems.length && (mastered / coreItems.length) >= 0.6) ? "build" : "spark";
       },
 
       subjectStats(subId) {
         const skills = SKILLS.filter(s => s.sub === subId);
-        const unlockedSkills = skills.filter(s => this.isSkillUnlocked(s));
-        const unlockedIds = new Set(unlockedSkills.map(s => s.id));
-        const items = BANK.filter(q => unlockedIds.has(q.skill));
-        const td = todayStr();
-        const due = items.filter(q => (this.state.boxes[q.id]?.due || td) <= td).length;
+        const items = BANK.filter(q => skills.some(s => s.id === q.skill));
         const avgBox = items.length ? items.reduce((a, q) => a + (this.state.boxes[q.id]?.box || 1), 0) / items.length : 1;
         const stage = avgBox >= 4 ? "🌻 Full Bloom" : avgBox >= 3 ? "🌷 Budding" : avgBox >= 2 ? "🌿 Growing" : avgBox > 1.1 ? "🌱 Sprout" : "🌰 Seed";
-        return { total: items.length, due, stage, unlockedCount: unlockedSkills.length, totalSkills: skills.length };
+        return { stage, skills };
       },
 
       recordResult(item, ok) {
@@ -585,10 +779,12 @@
         const nextBox = ok ? Math.min(5, cur.box + 1) : 1;
         this.state.boxes[item.id] = { box: nextBox, due: addDays(td, BOX_DAYS[nextBox]) };
         if (!ok) {
+          if (item.concept) this.state.conceptMisses[item.concept] = (this.state.conceptMisses[item.concept] || 0) + 1;
           if (!this.state.mistakes.some(m => m.id === item.id)) {
             this.state.mistakes.push({ id: item.id, topic: item.skill, q: item.prompt, correctAns: item.exp, hits: 0 });
           }
         } else {
+          if (item.concept && this.state.conceptMisses[item.concept] > 0) this.state.conceptMisses[item.concept]--;
           const m = this.state.mistakes.find(x => x.id === item.id);
           if (m) {
             m.hits = (m.hits || 0) + 1;
@@ -601,7 +797,7 @@
       toggleParentUnlock() {
         this.state.parentUnlockAll = !this.state.parentUnlockAll;
         this.saveState();
-        this.toast(this.state.parentUnlockAll ? "🔓 All upcoming Class 4 topics unlocked!" : "🌱 Gradual auto-unlock mode restored!");
+        this.toast(this.state.parentUnlockAll ? "🔓 All Class 4 topics in full Build mode!" : "✨ Gradual Spark → Build spiral active!");
         this.renderHome();
       },
 
@@ -609,45 +805,50 @@
         const td = todayStr();
         const todayXP = this.state.days[td] || 0;
         const goalPct = Math.min(100, Math.round((todayXP / 120) * 100));
-        const unlockedIds = new Set(SKILLS.filter(s => this.isSkillUnlocked(s)).map(s => s.id));
-        const dueCount = BANK.filter(q => unlockedIds.has(q.skill) && (this.state.boxes[q.id]?.due || td) <= td).length;
+        const dayIndex = Math.floor(Date.now() / 86400000) % SUBJECTS.length;
+        const spotlightSub = SUBJECTS[dayIndex];
+
+        // Top Parent Dinner-Table Insights from conceptMisses
+        const weakConcepts = Object.entries(this.state.conceptMisses || {})
+          .filter(([, cnt]) => cnt > 0)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3);
 
         document.getElementById("app-root").innerHTML = `
-          <!-- Hero Daily Quest Card -->
+          <!-- Hero 3-Act Daily Session Card -->
           <section class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 mb-5">
             <div class="flex flex-wrap justify-between items-start gap-3">
-              <div>
-                <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">🌱 10–15 Min Smart Daily Session</span>
-                <h2 class="font-display font-bold text-2xl text-indigo-950">Hi ${STUDENT}! Ready to water your garden?</h2>
-                <p class="text-sm text-slate-600 mt-1">Blends <strong>all 7 subjects + Extra Classes</strong> using spaced repetition, interactive sorts, cloze chips &amp; gradual Class 4 unlocks.</p>
+              <div class="flex-1 min-w-[220px]">
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">✨ 3-Act Conceptual Daily Session (~12 min)</span>
+                <h2 class="font-display font-bold text-2xl text-indigo-950">Hi ${STUDENT}! Today's Concept Spotlight: ${spotlightSub.icon} ${spotlightSub.name}</h2>
+                <p class="text-sm text-slate-600 mt-1"><strong>Act 1:</strong> Play a 30s visual sandbox &nbsp;•&nbsp; <strong>Act 2:</strong> 6 mixed-subject transfer checks &nbsp;•&nbsp; <strong>Act 3:</strong> Teach Sparky!</p>
               </div>
-              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 min-w-[140px] text-center">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 min-w-[135px] text-center">
                 <div class="text-[11px] font-extrabold text-emerald-700 uppercase">Today's Goal</div>
                 <div class="font-display font-bold text-xl text-emerald-900">${todayXP} / 120 XP</div>
                 <div class="h-2 bg-emerald-200 rounded-full overflow-hidden mt-1.5"><div class="h-full bg-emerald-500 transition-all" style="width:${goalPct}%"></div></div>
               </div>
             </div>
             <div class="flex flex-wrap gap-2.5 mt-4">
-              <button onclick="app.startDailyMix()" class="btn-tactile px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-display font-bold text-base">🚀 Start Today's 10-Q Mixed Quest (${dueCount} due)</button>
+              <button onclick="app.startThreeAct('${spotlightSub.id}')" class="btn-tactile px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-display font-bold text-base">🚀 Start Today's 3-Act Quest</button>
               <button onclick="app.startVault()" class="btn-tactile px-4 py-3 rounded-2xl bg-rose-600 text-white font-extrabold text-sm">🛡️ Mistake Vault (${this.state.mistakes.length})</button>
               <a href="maths-daily.html" class="btn-tactile px-4 py-3 rounded-2xl bg-indigo-100 text-indigo-900 font-extrabold text-sm">🧮 Daily Maths Garden →</a>
             </div>
           </section>
 
-          <!-- Subject Garden Grid -->
+          <!-- Subject Gardens -->
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="font-display font-bold text-lg text-indigo-950">🌿 Subject Gardens (Tap any subject to practice)</h3>
+            <h3 class="font-display font-bold text-lg text-indigo-950">🌿 Pick Any Subject (Sandbox + Practice + Teach Sparky)</h3>
             <button onclick="app.toggleParentUnlock()" class="px-3 py-1.5 rounded-full text-xs font-extrabold border-2 ${this.state.parentUnlockAll ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-white text-slate-600 border-slate-200'}">
-              ${this.state.parentUnlockAll ? '🔓 Parent: All Class 4 Topics Unlocked' : '🔒 Gradual Unlock Active (Parent Toggle)'}
+              ${this.state.parentUnlockAll ? '🔓 Parent: Full Class 4 Mode' : '✨ Spark → Build Spiral (Parent Toggle)'}
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
             ${SUBJECTS.map(sub => {
               const st = this.subjectStats(sub.id);
-              const subSkills = SKILLS.filter(s => s.sub === sub.id);
               return `
-                <div onclick="app.startSubject('${sub.id}')" class="cursor-pointer bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-100 hover:border-emerald-400 hover:shadow-md transition">
+                <div onclick="app.startSubjectThreeAct('${sub.id}')" class="cursor-pointer bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-100 hover:border-emerald-400 hover:shadow-md transition">
                   <div class="flex items-start gap-3">
                     <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${sub.color} text-white flex items-center justify-center text-2xl shrink-0 shadow">${sub.icon}</div>
                     <div class="flex-1 min-w-0">
@@ -657,94 +858,129 @@
                       </div>
                       <p class="text-xs text-slate-600 mt-0.5 leading-snug">${sub.desc}</p>
                       <div class="flex flex-wrap gap-1.5 mt-2.5">
-                        ${subSkills.map(sk => {
-                          const open = this.isSkillUnlocked(sk);
-                          return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${open ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-400'}">${open ? '✓' : '🔒'} ${sk.name.replace(' (Gradual Unlock)', '')}</span>`;
+                        ${st.skills.map(sk => {
+                          const stage = this.skillStage(sk);
+                          return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${stage === 'build' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${stage === 'build' ? '🌿' : '✨ Spark:'} ${sk.name}</span>`;
                         }).join("")}
                       </div>
                     </div>
                   </div>
-                </div>
-              `;
+                </div>`;
             }).join("")}
           </div>
+
+          <!-- Parent Concept Insights Drawer -->
+          <details class="bg-white rounded-3xl p-4 shadow-sm border-2 border-indigo-100">
+            <summary class="cursor-pointer font-display font-bold text-base text-indigo-950 flex items-center justify-between">
+              <span>👨‍👩‍👧 Parent Concept Insights — 2-Minute Dinner-Table Tips</span>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${weakConcepts.length ? weakConcepts.length + ' active' : 'All clear!'}</span>
+            </summary>
+            <div class="mt-3 space-y-2.5">
+              ${weakConcepts.length ? weakConcepts.map(([tag, cnt]) => {
+                const cm = CONCEPT_META[tag] || { title: tag, dinnerTip: "Chat through a real-world example of this concept together." };
+                return `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm">
+                  <div class="font-extrabold text-amber-950 mb-0.5">💡 ${cm.title} <span class="text-rose-600">(${cnt} miss${cnt > 1 ? 'es' : ''})</span></div>
+                  <p class="text-slate-700 font-semibold">${cm.dinnerTip}</p>
+                </div>`;
+              }).join("") : `<p class="text-xs sm:text-sm text-slate-600 font-semibold">No repeated concept misconceptions logged yet! As Diksha practices, any concept she misses will show up here with a 2-minute real-world conversation prompt.</p>`}
+            </div>
+          </details>
         `;
       },
 
-      startDailyMix() {
+      // Mixed 3-Act Daily Session (Spotlight Sandbox + 6 Mixed Transfer Qs + Spotlight Sparky Challenge)
+      startThreeAct(spotlightSubId) {
         const td = todayStr();
-        const unlockedIds = new Set(SKILLS.filter(s => this.isSkillUnlocked(s)).map(s => s.id));
-        const pool = BANK.filter(q => unlockedIds.has(q.skill));
-        const due = shuffle(pool.filter(q => (this.state.boxes[q.id]?.due || td) <= td));
-        const rest = shuffle(pool.filter(q => !due.includes(q)));
-        // Pick up to 10 diverse items across subjects
+        const due = shuffle(BANK.filter(q => (this.state.boxes[q.id]?.due || td) <= td));
         const picked = [];
         const seenSub = {};
-        for (const q of due.concat(rest)) {
+        // Include 2 from spotlight + 4 across other subjects (including 1 Spark preview!)
+        for (const q of due.concat(shuffle(BANK))) {
+          if (picked.includes(q)) continue;
           const sub = SKILLS.find(s => s.id === q.skill)?.sub;
-          if ((seenSub[sub] || 0) < 2) { picked.push(q); seenSub[sub] = (seenSub[sub] || 0) + 1; }
-          if (picked.length >= 10) break;
+          const cap = sub === spotlightSubId ? 2 : 1;
+          if ((seenSub[sub] || 0) < cap) { picked.push(q); seenSub[sub] = (seenSub[sub] || 0) + 1; }
+          if (picked.length >= 6) break;
         }
-        this.runSession("🌱 Today's All-Subjects Daily Quest", picked);
+        const sparky = SPARKY_CHALLENGES.find(s => s.sub === spotlightSubId) || SPARKY_CHALLENGES[0];
+        this.runAct1(spotlightSubId, "🌱 Today's 3-Act Daily Quest", picked, sparky);
       },
 
-      startSubject(subId) {
+      // Single-Subject 3-Act Session
+      startSubjectThreeAct(subId) {
         const sub = SUBJECTS.find(s => s.id === subId);
-        const unlockedIds = new Set(SKILLS.filter(s => s.sub === subId && this.isSkillUnlocked(s)).map(s => s.id));
-        const items = shuffle(BANK.filter(q => unlockedIds.has(q.skill)));
-        this.runSession(`${sub.icon} ${sub.name} Practice`, items);
+        const items = shuffle(BANK.filter(q => SKILLS.find(s => s.id === q.skill)?.sub === subId));
+        const sparky = SPARKY_CHALLENGES.find(s => s.sub === subId);
+        this.runAct1(subId, `${sub.icon} ${sub.name} Conceptual Quest`, items, sparky);
       },
 
       startVault() {
-        if (!this.state.mistakes.length) { this.toast("🛡️ Mistake Vault is empty — great job!"); return; }
+        if (!this.state.mistakes.length) { this.toast("🛡️ Mistake Vault is empty — awesome!"); return; }
         const items = this.state.mistakes.map(m => BANK.find(q => q.id === m.id)).filter(Boolean);
-        this.runSession("🛡️ Mistake Vault (2-Hit Mastery)", items);
+        this.runAct2("🛡️ Mistake Vault (2-Hit Mastery)", items, null);
       },
 
-      /***********************************************************************
-       * MULTI-FORMAT INTERACTIVE RUNNER (cloze | sort | order | spot | mcq)
-       ***********************************************************************/
-      runSession(title, questions) {
+      // --- ACT 1: MICRO-CONCEPT SANDBOX ---
+      runAct1(subId, title, questions, sparky) {
+        const sb = SANDBOXES[subId];
+        if (!sb) { this.runAct2(title, questions, sparky); return; }
+        document.getElementById("app-root").innerHTML = `
+          <div class="max-w-2xl mx-auto">
+            <div class="flex items-center justify-between mb-3">
+              <button onclick="app.renderHome()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700">← Garden</button>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-teal-100 text-teal-800">ACT 1 OF 3 · DISCOVER</span>
+            </div>
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-teal-200">
+              <h2 class="font-display font-bold text-xl text-indigo-950 mb-1">${sb.title}</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mb-4">${sb.subtitle}</p>
+              <div id="sb-stage"></div>
+            </div>
+          </div>`;
+        sb.render(document.getElementById("sb-stage"), () => {
+          soundFX.play("correct");
+          app.addXP(10);
+          this.runAct2(title, questions, sparky);
+        });
+      },
+
+      // --- ACT 2: MISCONCEPTION-TARGETED TRANSFER PRACTICE ---
+      runAct2(title, questions, sparky) {
         const queue = questions.slice();
         let idx = 0, score = 0;
 
         const draw = () => {
           if (idx >= queue.length) {
-            const pct = Math.round((score / Math.max(1, queue.length)) * 100);
-            if (pct >= 70) { soundFX.play("celebrate"); launchConfetti(); }
-            document.getElementById("app-root").innerHTML = `
-              <div class="bg-white rounded-3xl p-6 text-center shadow-md border-2 border-emerald-200 max-w-xl mx-auto">
-                <div class="text-6xl mb-2">${pct >= 80 ? '🌻' : '🌱'}</div>
-                <h2 class="font-display font-bold text-2xl text-indigo-950">Session Complete!</h2>
-                <p class="text-lg font-extrabold text-emerald-600 mt-1">${score} / ${queue.length} mastered (${pct}%)</p>
-                <p class="text-sm text-slate-600 mt-2">Your spaced-repetition boxes and garden blooms are updated!</p>
-                <button onclick="app.renderHome()" class="btn-tactile mt-5 px-6 py-3 rounded-2xl bg-emerald-600 text-white font-display font-bold text-base">Back to Study Garden →</button>
-              </div>`;
+            if (sparky) { this.runAct3(title, sparky, score, queue.length); return; }
+            this.showFinish(score, queue.length, false);
             return;
           }
-
           const q = queue[idx];
           const sk = SKILLS.find(s => s.id === q.skill);
           const sub = SUBJECTS.find(s => s.id === sk.sub);
+          const isSpark = this.skillStage(sk) === "spark";
           let tries = 0, done = false;
 
           document.getElementById("app-root").innerHTML = `
             <div class="max-w-2xl mx-auto">
               <div class="flex items-center justify-between mb-3">
                 <button onclick="app.renderHome()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700">← Garden</button>
-                <span class="text-xs font-extrabold text-indigo-700">${title} • ${idx + 1}/${queue.length}</span>
+                <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">${sparky ? 'ACT 2 OF 3 · CONNECT' : title} • ${idx + 1}/${queue.length}</span>
               </div>
               <div class="h-2 bg-slate-200 rounded-full overflow-hidden mb-4">
-                <div class="h-full bg-emerald-500 transition-all" style="width:${Math.round((idx / queue.length) * 100)}%"></div>
+                <div class="h-full bg-indigo-500 transition-all" style="width:${Math.round((idx / queue.length) * 100)}%"></div>
               </div>
               <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-indigo-100">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-                  <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${sub.badge}">${sub.icon} ${sub.name} · ${sk.name.replace(' (Gradual Unlock)', '')}</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${sub.badge}">${sub.icon} ${sub.name} · ${sk.name}</span>
+                    ${isSpark ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">✨ New Topic Spark (Zero Penalty!)</span>` : ''}
+                  </div>
                   <button id="q-speak" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">🔊 Read</button>
                 </div>
                 <h3 class="font-display font-bold text-lg sm:text-xl text-indigo-950 mb-4 whitespace-pre-line">${q.prompt}</h3>
                 <div id="q-stage"></div>
                 <div id="q-fb" class="hidden mt-4 p-3.5 rounded-2xl text-sm font-bold"></div>
+                ${q.bridge ? `<div id="q-bridge" class="hidden mt-2.5 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-extrabold text-indigo-800">${q.bridge}</div>` : ''}
                 <div class="mt-4 text-right">
                   <button id="q-next" class="hidden btn-tactile px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">Next →</button>
                 </div>
@@ -760,24 +996,25 @@
           const complete = (ok, customMsg) => {
             if (done) return;
             done = true;
-            app.recordResult(q, ok);
+            if (!isSpark || ok) app.recordResult(q, ok);
             if (ok) { score++; soundFX.play("correct"); app.addXP(tries === 0 ? 15 : 8); }
             else { soundFX.play("wrong"); }
             fb.className = "mt-4 p-3.5 rounded-2xl text-sm font-bold " + (ok ? "bg-emerald-50 text-emerald-900 border border-emerald-200" : "bg-rose-50 text-rose-900 border border-rose-200");
-            fb.innerHTML = `${ok ? "✅ Awesome!" : "💡 Good try!"} ${customMsg || q.exp}`;
+            fb.innerHTML = `${ok ? "✅ Concept Nailed!" : "💡 Key Takeaway:"} ${customMsg || q.exp}`;
             fb.classList.remove("hidden");
+            const br = document.getElementById("q-bridge");
+            if (br) br.classList.remove("hidden");
             nextBtn.classList.remove("hidden");
           };
 
-          const showHint = () => {
+          const showHint = (customHint) => {
             fb.className = "mt-4 p-3.5 rounded-2xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-300";
-            fb.innerHTML = `🧭 <strong>Clue — Try Again:</strong> ${q.hint}`;
+            fb.innerHTML = `🧭 <strong>Clue — Try Again:</strong> ${customHint || q.hint}`;
             fb.classList.remove("hidden");
           };
 
-          // --- FORMAT 1: MCQ with 2-Step Socratic Scaffolding ---
           if (q.type === "mcq") {
-            const opts = shuffle(q.opts.map((t, i) => ({ t, right: i === q.ans })));
+            const opts = shuffle(q.opts.map((t, i) => ({ t, origIdx: i, right: i === q.ans })));
             stage.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${opts.map((o, i) => `<button data-i="${i}" class="mcq-btn btn-tactile text-left p-3.5 rounded-2xl border-2 border-indigo-100 bg-indigo-50/40 hover:bg-indigo-100 font-bold text-sm text-indigo-950">${o.t}</button>`).join("")}</div>`;
             stage.querySelectorAll(".mcq-btn").forEach((b, i) => {
               b.onclick = () => {
@@ -786,17 +1023,15 @@
                 else if (tries === 0) {
                   tries = 1; soundFX.play("wrong"); b.disabled = true;
                   b.classList.add("bg-rose-100", "text-rose-700", "line-through", "opacity-60", "animate-shake");
-                  showHint();
+                  const targeted = q.wrongTips && q.wrongTips[opts[i].origIdx];
+                  showHint(targeted || q.hint);
                 } else {
                   b.classList.add("bg-rose-500", "text-white", "border-rose-600");
                   complete(false, `Correct answer: <strong>${q.opts[q.ans]}</strong>. ${q.exp}`);
                 }
               };
             });
-          }
-
-          // --- FORMAT 2: CLOZE (Tap Keyword Chips into Blanks) ---
-          else if (q.type === "cloze") {
+          } else if (q.type === "cloze") {
             let step = 0;
             const chips = shuffle(q.answers.concat(q.distractors || []));
             const drawCloze = () => {
@@ -807,8 +1042,7 @@
                 if (cur === step) return `<span class="blank-slot">Blank #${cur + 1}</span>`;
                 return `<span class="blank-slot opacity-50">___</span>`;
               });
-              stage.innerHTML = `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-base font-bold leading-relaxed mb-4">${html}</div>
+              stage.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-base font-bold leading-relaxed mb-4">${html}</div>
                 <div class="flex flex-wrap gap-2">${chips.map(ch => `<button data-ch="${ch.replace(/"/g, '&quot;')}" class="cl-btn btn-tactile px-3.5 py-2 rounded-xl bg-white border-2 border-indigo-200 hover:border-indigo-500 text-sm font-extrabold text-indigo-950">${ch}</button>`).join("")}</div>`;
               stage.querySelectorAll(".cl-btn").forEach(b => {
                 b.onclick = () => {
@@ -817,111 +1051,138 @@
                     soundFX.play("correct"); step++;
                     if (step >= q.answers.length) { drawCloze(); complete(true); } else drawCloze();
                   } else {
-                    soundFX.play("wrong"); tries++;
-                    b.classList.add("bg-rose-100", "border-rose-400", "animate-shake");
-                    if (tries === 1) showHint();
-                    else complete(false, `Expected: <strong>${q.answers.join(" → ")}</strong>. ${q.exp}`);
+                    soundFX.play("wrong"); tries++; b.classList.add("bg-rose-100", "border-rose-400", "animate-shake");
+                    if (tries === 1) showHint(); else complete(false, `Expected: <strong>${q.answers.join(" → ")}</strong>. ${q.exp}`);
                   }
                 };
               });
             };
             drawCloze();
-          }
-
-          // --- FORMAT 3: 2-BUCKET CATEGORY SORT ---
-          else if (q.type === "sort") {
+          } else if (q.type === "sort") {
             const items = shuffle(q.items);
             let cur = 0, errs = 0;
             const placed = [[], []];
             const drawSort = () => {
               const active = items[cur];
-              stage.innerHTML = `
-                ${active ? `
-                  <div class="text-center mb-4">
-                    <div class="text-xs font-extrabold text-slate-500 mb-1">Tap the right bucket for (${cur + 1}/${items.length}):</div>
-                    <div class="inline-block px-5 py-3 rounded-2xl bg-indigo-600 text-white font-display font-bold text-lg shadow">${active.t}</div>
-                  </div>` : ''}
-                <div class="grid grid-cols-2 gap-3">
-                  ${q.buckets.map((bk, bi) => `
-                    <button data-bi="${bi}" class="bk-btn text-left p-3.5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 hover:bg-indigo-100 transition min-h-[105px]">
-                      <div class="font-display font-bold text-sm sm:text-base text-indigo-950 mb-2">${bk}</div>
-                      <div class="flex flex-wrap gap-1">${placed[bi].map(x => `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${x}</span>`).join("")}</div>
-                    </button>`).join("")}
-                </div>`;
+              stage.innerHTML = `${active ? `<div class="text-center mb-4"><div class="text-xs font-extrabold text-slate-500 mb-1">Tap the right bucket (${cur + 1}/${items.length}):</div><div class="inline-block px-5 py-3 rounded-2xl bg-indigo-600 text-white font-display font-bold text-lg shadow">${active.t}</div></div>` : ''}
+                <div class="grid grid-cols-2 gap-3">${q.buckets.map((bk, bi) => `<button data-bi="${bi}" class="bk-btn text-left p-3.5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 hover:bg-indigo-100 transition min-h-[105px]"><div class="font-display font-bold text-sm sm:text-base text-indigo-950 mb-2">${bk}</div><div class="flex flex-wrap gap-1">${placed[bi].map(x => `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${x}</span>`).join("")}</div></button>`).join("")}</div>`;
               stage.querySelectorAll(".bk-btn").forEach(b => {
                 b.onclick = () => {
                   if (done || !active) return;
                   const bi = Number(b.dataset.bi);
-                  if (bi === active.b) {
-                    soundFX.play("correct"); placed[bi].push(active.t); cur++;
-                    if (cur >= items.length) { drawSort(); complete(errs <= 1); } else drawSort();
-                  } else {
-                    soundFX.play("wrong"); errs++; tries++;
-                    b.classList.add("animate-shake", "border-rose-400");
-                    showHint();
-                  }
+                  if (bi === active.b) { soundFX.play("correct"); placed[bi].push(active.t); cur++; if (cur >= items.length) { drawSort(); complete(errs <= 1); } else drawSort(); }
+                  else { soundFX.play("wrong"); errs++; tries++; b.classList.add("animate-shake", "border-rose-400"); showHint(); }
                 };
               });
             };
             drawSort();
-          }
-
-          // --- FORMAT 4: SEQUENCE / ORDERING ---
-          else if (q.type === "order") {
-            const pool = shuffle(q.steps);
-            const picked = [];
+          } else if (q.type === "order") {
+            const pool = shuffle(q.steps), picked = [];
             const drawOrder = () => {
-              stage.innerHTML = `
-                <div class="space-y-2 mb-4">
-                  ${q.steps.map((_, i) => `
-                    <div class="p-2.5 rounded-xl border-2 ${picked[i] ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-dashed border-slate-300 text-slate-400'} text-sm font-extrabold">
-                      ${i + 1}. ${picked[i] || 'Tap next step below...'}
-                    </div>`).join("")}
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  ${pool.filter(s => !picked.includes(s)).map(s => `<button data-s="${s.replace(/"/g, '&quot;')}" class="ord-btn btn-tactile px-3.5 py-2 rounded-xl bg-white border-2 border-indigo-200 hover:border-indigo-500 text-xs sm:text-sm font-extrabold text-indigo-950">${s}</button>`).join("")}
-                </div>`;
+              stage.innerHTML = `<div class="space-y-2 mb-4">${q.steps.map((_, i) => `<div class="p-2.5 rounded-xl border-2 ${picked[i] ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-dashed border-slate-300 text-slate-400'} text-sm font-extrabold">${i + 1}. ${picked[i] || 'Tap next step below...'}</div>`).join("")}</div>
+                <div class="flex flex-wrap gap-2">${pool.filter(s => !picked.includes(s)).map(s => `<button data-s="${s.replace(/"/g, '&quot;')}" class="ord-btn btn-tactile px-3.5 py-2 rounded-xl bg-white border-2 border-indigo-200 hover:border-indigo-500 text-xs sm:text-sm font-extrabold text-indigo-950">${s}</button>`).join("")}</div>`;
               stage.querySelectorAll(".ord-btn").forEach(b => {
                 b.onclick = () => {
                   if (done) return;
                   const expected = q.steps[picked.length];
-                  if (b.dataset.s === expected) {
-                    soundFX.play("correct"); picked.push(expected);
-                    if (picked.length === q.steps.length) { drawOrder(); complete(true); } else drawOrder();
-                  } else {
-                    soundFX.play("wrong"); tries++;
-                    b.classList.add("bg-rose-100", "border-rose-400", "animate-shake");
-                    if (tries === 1) showHint();
-                    else complete(false, `Correct order: <strong>${q.steps.join(" → ")}</strong>. ${q.exp}`);
-                  }
+                  if (b.dataset.s === expected) { soundFX.play("correct"); picked.push(expected); if (picked.length === q.steps.length) { drawOrder(); complete(true); } else drawOrder(); }
+                  else { soundFX.play("wrong"); tries++; b.classList.add("bg-rose-100", "border-rose-400", "animate-shake"); if (tries === 1) showHint(); else complete(false, `Correct order: <strong>${q.steps.join(" → ")}</strong>. ${q.exp}`); }
                 };
               });
             };
             drawOrder();
-          }
-
-          // --- FORMAT 5: TAP-THE-WORD IN SENTENCE (SPOT) ---
-          else if (q.type === "spot") {
+          } else if (q.type === "spot") {
             const words = q.sentence.split(" ");
             stage.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 leading-loose">${words.map(w => `<span data-w="${w.replace(/[^a-zA-Z']/g, '')}" class="spot-word">${w}</span>`).join(" ")}</div>`;
             stage.querySelectorAll(".spot-word").forEach(sp => {
               sp.onclick = () => {
                 if (done) return;
-                if (sp.dataset.w.toLowerCase() === q.target.toLowerCase()) {
-                  sp.classList.add("!bg-emerald-500", "!text-white", "!border-emerald-600");
-                  complete(true);
-                } else if (tries === 0) {
-                  tries = 1; soundFX.play("wrong");
-                  sp.classList.add("!bg-rose-100", "!border-rose-400", "animate-shake");
-                  showHint();
-                } else {
-                  complete(false, `Target word: <strong>${q.target}</strong>. ${q.exp}`);
-                }
+                if (sp.dataset.w.toLowerCase() === q.target.toLowerCase()) { sp.classList.add("!bg-emerald-500", "!text-white", "!border-emerald-600"); complete(true); }
+                else if (tries === 0) { tries = 1; soundFX.play("wrong"); sp.classList.add("!bg-rose-100", "!border-rose-400", "animate-shake"); showHint(); }
+                else { complete(false, `Target word: <strong>${q.target}</strong>. ${q.exp}`); }
               };
             });
           }
         };
         draw();
+      },
+
+      // --- ACT 3: "FIX SPARKY'S MISTAKE" (FEYNMAN CAUSE -> EFFECT BUILDER) ---
+      runAct3(title, sp, score, total) {
+        const pool = shuffle(sp.steps), picked = [];
+        const draw = () => {
+          const solved = picked.length === sp.steps.length;
+          document.getElementById("app-root").innerHTML = `
+            <div class="max-w-2xl mx-auto">
+              <div class="flex items-center justify-between mb-3">
+                <button onclick="app.renderHome()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700">← Garden</button>
+                <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900">ACT 3 OF 3 · TEACH SPARKY (HOTS)</span>
+              </div>
+              <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-amber-300">
+                <div class="flex items-start gap-3 p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 mb-4">
+                  <div class="text-4xl float-slow shrink-0">🤖</div>
+                  <div>
+                    <div class="text-[11px] font-extrabold uppercase text-rose-700 mb-0.5">Sparky's Confused Claim</div>
+                    <p class="font-display font-bold text-base sm:text-lg text-rose-950">${sp.claim}</p>
+                  </div>
+                </div>
+                <p class="text-sm font-extrabold text-indigo-950 mb-3">${sp.prompt}</p>
+                <div class="space-y-2 mb-4">
+                  ${["Step 1 (Cause)", "Step 2 (What Happens Next)", "Step 3 (Final Conclusion)"].map((lbl, i) => `
+                    <div class="p-3 rounded-xl border-2 ${picked[i] ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-slate-50 border-dashed border-slate-300 text-slate-400'} text-sm font-extrabold">
+                      <span class="text-[11px] uppercase block opacity-75">${lbl}</span>
+                      ${picked[i] || 'Tap the right explanation card below...'}
+                    </div>`).join("")}
+                </div>
+                ${!solved ? `
+                  <div class="space-y-2">
+                    ${pool.filter(s => !picked.includes(s)).map(s => `<button data-s="${s.replace(/"/g, '&quot;')}" class="sp-btn btn-tactile w-full text-left p-3 rounded-xl bg-indigo-50/70 hover:bg-indigo-100 border-2 border-indigo-200 text-xs sm:text-sm font-extrabold text-indigo-950">${s}</button>`).join("")}
+                  </div>
+                ` : `
+                  <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm font-bold text-emerald-900 mb-3">
+                    🎉 <strong>Sparky gets it now!</strong> You just built a full CBSE "Give Reasons" answer!
+                    <div class="text-xs text-indigo-800 mt-1">${sp.bridge}</div>
+                  </div>
+                  <div class="text-right"><button id="sp-finish" class="btn-tactile px-6 py-3 rounded-2xl bg-emerald-600 text-white font-display font-bold text-base">Claim Daily Quest Reward 🏆</button></div>
+                `}
+              </div>
+            </div>`;
+          document.querySelectorAll(".sp-btn").forEach(b => {
+            b.onclick = () => {
+              if (b.dataset.s === sp.steps[picked.length]) {
+                soundFX.play("correct");
+                picked.push(b.dataset.s);
+                if (picked.length === sp.steps.length) {
+                  app.state.sparkyDone[sp.id] = true;
+                  app.addXP(25);
+                  soundFX.play("celebrate");
+                  launchConfetti();
+                }
+                draw();
+              } else {
+                soundFX.play("wrong");
+                b.classList.add("bg-rose-100", "border-rose-400", "animate-shake");
+                app.toast("Think: what is the FIRST cause before the final result?");
+              }
+            };
+          });
+          const fin = document.getElementById("sp-finish");
+          if (fin) fin.onclick = () => this.showFinish(score, total, true);
+        };
+        draw();
+      },
+
+      showFinish(score, total, taughtSparky) {
+        const pct = Math.round((score / Math.max(1, total)) * 100);
+        if (pct >= 70 || taughtSparky) { soundFX.play("celebrate"); launchConfetti(); }
+        document.getElementById("app-root").innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center shadow-md border-2 border-emerald-200 max-w-xl mx-auto">
+            <div class="text-6xl mb-2">🌻</div>
+            <h2 class="font-display font-bold text-2xl text-indigo-950">3-Act Daily Quest Complete!</h2>
+            <p class="text-lg font-extrabold text-emerald-600 mt-1">${score} / ${total} transfer checks (${pct}%)${taughtSparky ? ' + Sparky Taught! 🤖' : ''}</p>
+            <p class="text-sm text-slate-600 mt-2">Your spaced-repetition boxes, garden blooms, and parent insights are saved.</p>
+            <button onclick="app.renderHome()" class="btn-tactile mt-5 px-6 py-3 rounded-2xl bg-emerald-600 text-white font-display font-bold text-base">Back to Study Garden →</button>
+          </div>`;
       }
     };
 
