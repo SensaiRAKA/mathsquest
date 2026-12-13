@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Study Garden — All Subjects (Class IV)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="sync.js"></script>
+  <style>
+    :root { --font-display: 'Fredoka', system-ui, sans-serif; --font-body: 'Nunito', system-ui, sans-serif; }
+    body { font-family: var(--font-body); background: linear-gradient(180deg, #f0fdf4 0%, #eff6ff 55%, #fefce8 100%); min-height: 100vh; color: #1e1b4b; }
+    .font-display { font-family: var(--font-display); }
+    .btn-tactile { transition: transform 0.12s ease, box-shadow 0.12s ease; box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14); }
+    .btn-tactile:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14); }
+    @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+    .animate-shake { animation: shakeX 0.32s ease-in-out; }
+    .blank-slot { display:inline-block; min-width:64px; padding:1px 8px; margin:0 2px; border-bottom:2.5px dashed #4f46e5; background:#eef2ff; color:#4338ca; border-radius:8px; font-weight:800; }
+    .blank-slot.filled { border-bottom:2.5px solid #059669; background:#d1fae5; color:#065f46; }
+    .spot-word { display:inline-block; padding:3px 7px; margin:2px; border-radius:10px; border:2px solid #e2e8f0; background:#fff; font-weight:800; cursor:pointer; transition:all .15s; }
+    .spot-word:hover { border-color:#6366f1; background:#eef2ff; }
+    #confetti-canvas { position:fixed; inset:0; pointer-events:none; z-index:60; }
+  </style>
+</head>
+<body class="pb-16">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Top HUD -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-emerald-100 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 shrink-0">← Hub</a>
+        <div class="truncate">
+          <h1 class="font-display font-bold text-base sm:text-lg text-emerald-900 truncate">🌻 Daily Study Garden</h1>
+          <p class="text-[11px] font-bold text-slate-500 truncate">Class IV · All Subjects + Extra Classes</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold" title="Daily Streak">🔥 <span id="hud-streak">0</span>d</span>
+        <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 text-xs font-extrabold" title="Total XP">⭐ <span id="hud-xp">0</span></span>
+        <button id="btn-sound" onclick="app.toggleSound()" class="px-2.5 py-1 rounded-full bg-slate-100 text-xs font-extrabold">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3 pt-4" id="app-root"></main>
+
+  <!-- Sync Footer -->
+  <footer class="max-w-4xl mx-auto px-3 mt-8 text-center">
+    <div id="syncRow" style="display:none; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; font-size:0.8rem; font-weight:700; color:#64748b;">
+      <button id="syncCodeLabel" style="text-decoration:underline; font-weight:800;"></button>
+      <button id="syncChangeBtn" style="padding:4px 10px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; font-weight:800;">Use a different code</button>
+    </div>
+  </footer>
+
+  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORE_KEY = "diksha_daily_all_v1";
+    const STUDENT = "Diksha";
+
+    /*************************************************************************
+     * SOUND & CONFETTI
+     *************************************************************************/
+    const soundFX = {
+      enabled: true,
+      ctx: null,
+      play(type) {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = this.ctx.currentTime;
+          const tone = (freq, dur, delay = 0, wave = "triangle") => {
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.type = wave; o.frequency.setValueAtTime(freq, now + delay);
+            g.gain.setValueAtTime(0.11, now + delay);
+            g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(now + delay); o.stop(now + delay + dur);
+          };
+          if (type === "correct") { tone(523, 0.12, 0); tone(659, 0.16, 0.08); }
+          else if (type === "wrong") { tone(220, 0.18, 0, "sawtooth"); }
+          else if (type === "celebrate") { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, i * 0.09)); }
+          else { tone(440, 0.06, 0, "sine"); }
+        } catch (e) {}
+      }
+    };
+
+    function speakText(txt, lang = "en-IN") {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, " "));
+        u.lang = lang; u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const c = document.getElementById("confetti-canvas");
+      const ctx = c.getContext("2d");
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cols = ["#10b981", "#6366f1", "#f59e0b", "#ec4899", "#0ea5e9"];
+      const pts = Array.from({ length: 65 }, () => ({
+        x: Math.random() * c.width, y: -10 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 3.5,
+        r: 4 + Math.random() * 5, col: cols[Math.floor(Math.random() * cols.length)], a: 1
+      }));
+      let f = 0;
+      const step = () => {
+        ctx.clearRect(0, 0, c.width, c.height);
+        pts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.a = Math.max(0, p.a - 0.011);
+          ctx.globalAlpha = p.a; ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+        });
+        if (++f < 95) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
+      };
+      step();
+    }
+
+    const shuffle = arr => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    };
+
+    /*************************************************************************
+     * CURRICULUM: 7 SUBJECTS + EXTRA CLASSES (CORE + GRADUAL CLASS 4 UNLOCKS)
+     * Formats: cloze | sort | order | spot | mcq (<=40% MCQ!)
+     *************************************************************************/
+    const SUBJECTS = [
+      { id: "sci", name: "Science", icon: "🔬", color: "from-teal-500 to-emerald-600", badge: "bg-teal-100 text-teal-800", lang: "en-IN",
+        desc: "Plants, Reproduction, Safety, Force/Work/Energy + Matter, Weather & Solar System" },
+      { id: "sst", name: "Social Studies", icon: "🌍", color: "from-sky-500 to-indigo-600", badge: "bg-sky-100 text-sky-800", lang: "en-IN",
+        desc: "Landforms, Water, Minerals + Agriculture, Forests & Transport" },
+      { id: "eng", name: "English", icon: "✍️", color: "from-violet-500 to-purple-600", badge: "bg-violet-100 text-violet-800", lang: "en-IN",
+        desc: "Adjectives, Tenses, Conjunctions, Literature + Adverbs, Prepositions & Agreement" },
+      { id: "cs", name: "Computer Science", icon: "💻", color: "from-blue-600 to-cyan-600", badge: "bg-blue-100 text-blue-800", lang: "en-IN",
+        desc: "Memory, Scratch, MS Word, Internet + PowerPoint & Cyber Safety" },
+      { id: "hin", name: "Hindi (हिन्दी)", icon: "🏏", color: "from-orange-500 to-rose-500", badge: "bg-orange-100 text-orange-800", lang: "hi-IN",
+        desc: "विशेषण, वचन, अनेक शब्दों के एक शब्द, लिंग + पर्यायवाची, सर्वनाम व काल" },
+      { id: "san", name: "Sanskrit (संस्कृत)", icon: "🦜", color: "from-amber-500 to-orange-600", badge: "bg-amber-100 text-amber-800", lang: "hi-IN",
+        desc: "लिंग-वचन, दिन, पशु-पक्षी, धातुरूप + संख्यावाचक एवं फलानां नामानि" },
+      { id: "extra", name: "Extra Classes (UDAI / Ops)", icon: "🧠", color: "from-fuchsia-500 to-pink-600", badge: "bg-fuchsia-100 text-fuchsia-800", lang: "en-IN",
+        desc: "Series, Analogies, Coding-Decoding, Directions, ICSO Tech & Olympiad Reasoning" }
+    ];
+
+    // tier: "core" (unlocked immediately) | "next" (unlocks gradually at >=70% core mastery or parent toggle)
+    const SKILLS = [
+      // --- SCIENCE ---
+      { id: "sci_force", sub: "sci", tier: "core", name: "Force, Work & Energy (Ch 9)" },
+      { id: "sci_safety", sub: "sci", tier: "core", name: "Safety First & First Aid (Ch 7)" },
+      { id: "sci_repro", sub: "sci", tier: "core", name: "Reproduction & Plants (Ch 1–3)" },
+      { id: "sci_matter", sub: "sci", tier: "next", name: "States of Matter (Gradual Unlock)" },
+      { id: "sci_weather", sub: "sci", tier: "next", name: "Air, Water & Solar System (Gradual Unlock)" },
+
+      // --- SST ---
+      { id: "sst_water_min", sub: "sst", tier: "core", name: "Water & Mineral Resources (Ch 7–8)" },
+      { id: "sst_landforms", sub: "sst", tier: "core", name: "Mountains, Desert, Plateau & Coasts" },
+      { id: "sst_agri", sub: "sst", tier: "next", name: "Agriculture & Crops (Gradual Unlock)" },
+      { id: "sst_forest_trans", sub: "sst", tier: "next", name: "Forests & Transport (Gradual Unlock)" },
+
+      // --- ENGLISH ---
+      { id: "eng_tenses", sub: "eng", tier: "core", name: "Tenses & Conjunctions" },
+      { id: "eng_adj_lit", sub: "eng", tier: "core", name: "Adjectives, Negatives & Stories" },
+      { id: "eng_adv_prep", sub: "eng", tier: "next", name: "Adverbs & Prepositions (Gradual Unlock)" },
+      { id: "eng_agree", sub: "eng", tier: "next", name: "Subject-Verb Agreement (Gradual Unlock)" },
+
+      // --- COMPUTER SCIENCE ---
+      { id: "cs_word_net", sub: "cs", tier: "core", name: "MS Word 2019 & Internet" },
+      { id: "cs_mem_scratch", sub: "cs", tier: "core", name: "Memory, Storage & Scratch" },
+      { id: "cs_ppt_cyber", sub: "cs", tier: "next", name: "PowerPoint & Cyber Safety (Gradual Unlock)" },
+
+      // --- HINDI ---
+      { id: "hin_vyakaran", sub: "hin", tier: "core", name: "विशेषण, वचन और अनेक शब्दों के एक शब्द" },
+      { id: "hin_ling_vilom", sub: "hin", tier: "core", name: "लिंग और विलोम शब्द" },
+      { id: "hin_kaal_paryay", sub: "hin", tier: "next", name: "पर्यायवाची, सर्वनाम और काल (Gradual Unlock)" },
+
+      // --- SANSKRIT ---
+      { id: "san_core", sub: "san", tier: "core", name: "लिंग-वचन, पशु-पक्षी व धातुरूप" },
+      { id: "san_next", sub: "san", tier: "next", name: "संख्यावाचक 1–20 व फलानां नामानि (Gradual Unlock)" },
+
+      // --- EXTRA CLASSES (UDAI & SPECIAL OPS) ---
+      { id: "ex_series", sub: "extra", tier: "core", name: "Number & Letter Series (UDAI)" },
+      { id: "ex_logic", sub: "extra", tier: "core", name: "Analogies, Coding & Directions" },
+      { id: "ex_icso", sub: "extra", tier: "core", name: "ICSO & Olympiad Speed Maths" },
+      { id: "ex_puzzles", sub: "extra", tier: "next", name: "Mirror Logic & Multi-Step Puzzles (Gradual Unlock)" }
+    ];
+
+    const BANK = [
+      // ==================== SCIENCE ====================
+      { id: "s1", skill: "sci_force", type: "cloze",
+        prompt: "Complete the CBSE rule for Work:",
+        template: "Work is done only when an applied ___ makes an object ___ from its position.",
+        answers: ["force", "move"], distractors: ["heat", "glow", "wait"],
+        hint: "Pushing a wall that doesn't shift does zero work because there is no movement.",
+        exp: "Scientific work requires both an applied force AND movement (displacement)." },
+      { id: "s2", skill: "sci_force", type: "sort",
+        prompt: "Sort these energy sources into Renewable vs. Non-Renewable:",
+        buckets: ["♻️ Renewable", "⛽ Non-Renewable"],
+        items: [
+          { t: "Solar Energy", b: 0 }, { t: "Coal", b: 1 },
+          { t: "Wind Energy", b: 0 }, { t: "Petroleum", b: 1 }
+        ],
+        hint: "Renewable sources never run out naturally; fossil fuels take millions of years to form.",
+        exp: "Sun and Wind are renewable; Coal and Petroleum are limited fossil fuels." },
+      { id: "s3", skill: "sci_force", type: "mcq",
+        prompt: "Why does a screw hold two wooden planks tighter than a smooth nail?",
+        opts: ["Its spiral grooves (threads) grip tightly", "It is heavier than iron", "It uses magnetic force", "It reduces friction to zero"],
+        ans: 0, hint: "Look at the winding ridges around a screw's body.",
+        exp: "A screw is an inclined plane wrapped around a rod; its spiral grooves grip tightly." },
+      { id: "s4", skill: "sci_safety", type: "order",
+        prompt: "Put the First Aid steps for a minor cut in the right order:",
+        steps: ["Wash hands cleanly", "Wash the cut with cool water", "Apply antiseptic lotion", "Cover with a clean bandage"],
+        hint: "Always clean germs first before applying medicine or a bandage.",
+        exp: "Clean hands → rinse wound → antiseptic → sterile bandage prevents infection." },
+      { id: "s5", skill: "sci_safety", type: "mcq",
+        prompt: "Why should you NEVER throw water on an electrical fire?",
+        opts: ["Water conducts electricity and causes shock", "Water makes wires melt faster", "Water turns into petrol", "Water smells bad"],
+        ans: 0, hint: "Think about what happens when water touches live electric current.",
+        exp: "Water conducts electricity; switch off the mains and use sand or a fire extinguisher." },
+      { id: "s6", skill: "sci_repro", type: "order",
+        prompt: "Arrange the 4 stages of a Butterfly's life cycle in order:",
+        steps: ["Egg", "Larva (Caterpillar)", "Pupa (Chrysalis)", "Adult Butterfly"],
+        hint: "It starts as an egg and rests inside a cocoon/chrysalis right before becoming an adult.",
+        exp: "Butterflies undergo metamorphosis: Egg → Caterpillar → Pupa → Adult." },
+      { id: "s7", skill: "sci_repro", type: "sort",
+        prompt: "Sort these animals into Egg-Laying vs. Mammals (give birth to young ones):",
+        buckets: ["🥚 Egg-Laying", "🍼 Mammals"],
+        items: [
+          { t: "Frog", b: 0 }, { t: "Whale", b: 1 },
+          { t: "Crocodile", b: 0 }, { t: "Bat", b: 1 }
+        ],
+        hint: "Whales and bats nurse their babies with milk, even though one swims and one flies!",
+        exp: "Whales and bats are mammals; frogs and crocodiles lay eggs." },
+      { id: "s8", skill: "sci_matter", type: "sort",
+        prompt: "Sort properties into Solids vs. Gases:",
+        buckets: ["🧊 Solids", "💨 Gases"],
+        items: [
+          { t: "Fixed shape & volume", b: 0 }, { t: "Fills entire container", b: 1 },
+          { t: "Molecules tightly packed", b: 0 }, { t: "Molecules move freely far apart", b: 1 }
+        ],
+        hint: "Think of a brick versus air inside a balloon.",
+        exp: "Solids have tightly packed molecules and fixed shape; gases spread to fill any space." },
+      { id: "s9", skill: "sci_matter", type: "cloze",
+        prompt: "Complete the state-change rule:",
+        template: "When liquid water is heated, it changes into water vapour by ___; cooling vapour back to liquid is ___.",
+        answers: ["evaporation", "condensation"], distractors: ["freezing", "melting", "gravity"],
+        hint: "Heating dries puddles (e-vapor-ation); cool glass forms droplets (condensation).",
+        exp: "Liquid → Gas is evaporation; Gas → Liquid is condensation." },
+      { id: "s10", skill: "sci_weather", type: "order",
+        prompt: "Order these planets from CLOSEST to the Sun outward:",
+        steps: ["Mercury", "Venus", "Earth", "Mars"],
+        hint: "Remember: My Very Educated Mother...",
+        exp: "The 4 inner rocky planets in order are Mercury, Venus, Earth, Mars." },
+
+      // ==================== SOCIAL STUDIES ====================
+      { id: "g1", skill: "sst_water_min", type: "sort",
+        prompt: "Sort these minerals into Metallic vs. Non-Metallic:",
+        buckets: ["🔩 Metallic", "🪨 Non-Metallic"],
+        items: [
+          { t: "Iron ore", b: 0 }, { t: "Coal", b: 1 },
+          { t: "Copper", b: 0 }, { t: "Limestone", b: 1 }
+        ],
+        hint: "Metals like iron and copper are shiny and conduct heat/electricity.",
+        exp: "Iron and Copper are metallic minerals; Coal and Limestone are non-metallic." },
+      { id: "g2", skill: "sst_water_min", type: "cloze",
+        prompt: "Complete the Water Resources fact:",
+        template: "A wall built across a river to store water and generate ___ is called a ___.",
+        answers: ["hydroelectricity", "dam"], distractors: ["well", "canal", "solar heat"],
+        hint: "Bhakra Nangal and Hirakud are famous examples of this structure.",
+        exp: "Multi-purpose dams store river water for irrigation and produce hydroelectricity." },
+      { id: "g3", skill: "sst_landforms", type: "sort",
+        prompt: "Match each feature to the Great Indian Desert or Peninsular Plateau:",
+        buckets: ["🏜️ Thar Desert", "⛰️ Deccan Plateau"],
+        items: [
+          { t: "Sand dunes & Oasis", b: 0 }, { t: "Rich black soil & minerals", b: 1 },
+          { t: "Indira Gandhi Canal", b: 0 }, { t: "Triangular highland", b: 1 }
+        ],
+        hint: "The Thar Desert is in Rajasthan; the Deccan Plateau covers southern/central India.",
+        exp: "Thar has sand dunes and the Indira Gandhi Canal; the Plateau is a mineral-rich highland." },
+      { id: "g4", skill: "sst_landforms", type: "mcq",
+        prompt: "Which Indian island group lies in the Arabian Sea?",
+        opts: ["Lakshadweep Islands", "Andaman & Nicobar Islands", "Sri Lanka", "Majuli Island"],
+        ans: 0, hint: "Andaman & Nicobar is in the Bay of Bengal on the east side.",
+        exp: "Lakshadweep lies in the Arabian Sea (west); Andaman & Nicobar lies in the Bay of Bengal (east)." },
+      { id: "g5", skill: "sst_agri", type: "sort",
+        prompt: "Sort Indian crops into Kharif (Monsoon) vs. Rabi (Winter):",
+        buckets: ["🌧️ Kharif Crops", "❄️ Rabi Crops"],
+        items: [
+          { t: "Rice (Paddy)", b: 0 }, { t: "Wheat", b: 1 },
+          { t: "Cotton", b: 0 }, { t: "Mustard", b: 1 }
+        ],
+        hint: "Rice needs lots of monsoon rain; wheat and mustard grow in cool winter months.",
+        exp: "Kharif (June–Oct): Rice, Cotton, Maize. Rabi (Nov–Apr): Wheat, Mustard, Gram." },
+      { id: "g6", skill: "sst_forest_trans", type: "cloze",
+        prompt: "Complete the Forest & Transport fact:",
+        template: "Trees like Sundari that grow in marshy river deltas are called ___ forests, and the fastest mode of transport is ___.",
+        answers: ["mangrove", "airways"], distractors: ["thorn", "railways", "evergreen"],
+        hint: "Think of the Sundarbans delta in West Bengal and aeroplanes.",
+        exp: "Mangrove (tidal) forests grow in deltas like Sundarbans; Airways is the fastest transport." },
+
+      // ==================== ENGLISH ====================
+      { id: "e1", skill: "eng_tenses", type: "spot",
+        prompt: "Tap the WRONG verb word in this sentence:",
+        sentence: "Yesterday Diksha go to the library with her friends.",
+        target: "go",
+        hint: "'Yesterday' tells us the action already happened in the simple past tense.",
+        exp: "'go' should be 'went' because 'Yesterday' signals Simple Past Tense." },
+      { id: "e2", skill: "eng_tenses", type: "cloze",
+        prompt: "Pick the right conjunctions to join these ideas:",
+        template: "She carried an umbrella ___ it was raining, ___ she still reached school on time.",
+        answers: ["because", "and"], distractors: ["or", "unless", "although"],
+        hint: "The first blank gives a reason; the second adds a matching positive fact.",
+        exp: "'because' shows reason; 'and' connects two compatible ideas." },
+      { id: "e3", skill: "eng_adj_lit", type: "cloze",
+        prompt: "Fill the Comparative and Superlative degrees of 'good':",
+        template: "Riya's drawing is good, Meera's is ___, and Aarav's is the ___ of all.",
+        answers: ["better", "best"], distractors: ["gooder", "goodest", "more good"],
+        hint: "'good' is an irregular adjective — it never takes '-er' or '-est'!",
+        exp: "Degrees of comparison: good → better → best." },
+      { id: "e4", skill: "eng_adj_lit", type: "mcq",
+        prompt: "Which is the correct negative form of: 'She plays the piano well.'?",
+        opts: ["She does not play the piano well.", "She do not plays the piano well.", "She does not plays the piano well.", "She not play the piano well."],
+        ans: 0, hint: "After 'does not', the main verb drops its '-s'!",
+        exp: "With 'he/she/it', use 'does not + base verb' (does not play)." },
+      { id: "e5", skill: "eng_adv_prep", type: "sort",
+        prompt: "Sort these words into Adverbs (how/when) vs. Prepositions (position/relation):",
+        buckets: ["⚡ Adverbs", "📍 Prepositions"],
+        items: [
+          { t: "quickly", b: 0 }, { t: "under", b: 1 },
+          { t: "softly", b: 0 }, { t: "between", b: 1 }
+        ],
+        hint: "Words ending in '-ly' often describe HOW an action is done (adverbs).",
+        exp: "Adverbs modify verbs (quickly, softly); Prepositions show position (under, between)." },
+      { id: "e6", skill: "eng_agree", type: "spot",
+        prompt: "Tap the verb that does NOT agree with its subject:",
+        sentence: "The flock of birds are flying south for winter.",
+        target: "are",
+        hint: "The subject is 'The flock' (a singular collective noun), not 'birds'.",
+        exp: "'The flock' is singular, so it takes 'is flying', not 'are flying'." },
+
+      // ==================== COMPUTER SCIENCE ====================
+      { id: "c1", skill: "cs_word_net", type: "sort",
+        prompt: "Sort these into MS Word Shortcuts vs. Web Browsers:",
+        buckets: ["📝 Word Shortcuts", "🌐 Web Browsers"],
+        items: [
+          { t: "Ctrl + Z (Undo)", b: 0 }, { t: "Mozilla Firefox", b: 1 },
+          { t: "Ctrl + B (Bold)", b: 0 }, { t: "Google Chrome", b: 1 }
+        ],
+        hint: "Ctrl+key combinations edit text; Chrome and Firefox open websites.",
+        exp: "Ctrl+Z undoes and Ctrl+B bolds text in Word; Chrome and Firefox are browsers." },
+      { id: "c2", skill: "cs_word_net", type: "cloze",
+        prompt: "Complete the Internet terminology:",
+        template: "The unique address of a website is called its ___, and the first page of a website is its ___.",
+        answers: ["URL", "Home Page"], distractors: ["CPU", "Ribbon", "Modem"],
+        hint: "URL stands for Uniform Resource Locator.",
+        exp: "A website's address is its URL, and its opening page is the Home Page." },
+      { id: "c3", skill: "cs_mem_scratch", type: "sort",
+        prompt: "Sort into Primary Memory vs. Secondary Storage:",
+        buckets: ["⚡ Primary Memory", "💾 Secondary Storage"],
+        items: [
+          { t: "RAM", b: 0 }, { t: "Pen Drive", b: 1 },
+          { t: "ROM", b: 0 }, { t: "Hard Disk", b: 1 }
+        ],
+        hint: "RAM and ROM sit directly on the motherboard as main memory.",
+        exp: "RAM & ROM are primary memory; Hard Disk & Pen Drive are secondary storage." },
+      { id: "c4", skill: "cs_mem_scratch", type: "order",
+        prompt: "Order the IPO cycle of a computer:",
+        steps: ["Input (Keyboard / Mouse)", "Process (CPU)", "Output (Monitor / Printer)", "Storage (Hard Disk)"],
+        hint: "First data goes IN, then the CPU thinks, then results come OUT.",
+        exp: "Computers follow Input → Process → Output → Storage." },
+      { id: "c5", skill: "cs_ppt_cyber", type: "mcq",
+        prompt: "Which is the safest habit while using the Internet (Cyber Safety)?",
+        opts: ["Never share passwords or home address with strangers online", "Use '1234' as password on every site", "Click every flashing prize popup", "Share OTP codes in public chats"],
+        ans: 0, hint: "Personal information and passwords must always stay private.",
+        exp: "Keeping passwords, OTPs, and personal details private keeps you safe online." },
+
+      // ==================== HINDI ====================
+      { id: "h1", skill: "hin_vyakaran", type: "cloze",
+        prompt: "अनेक शब्दों के लिए एक शब्द चुनिए:",
+        template: "जो प्रतिदिन होता है उसे ___ कहते हैं, और जो चित्र बनाता है उसे ___ कहते हैं।",
+        answers: ["दैनिक", "चित्रकार"], distractors: ["मासिक", "लेखक", "गायक"],
+        hint: "दिन → दैनिक, चित्र → चित्रकार।",
+        exp: "प्रतिदिन होने वाला = दैनिक; चित्र बनाने वाला = चित्रकार।" },
+      { id: "h2", skill: "hin_vyakaran", type: "sort",
+        prompt: "एकवचन और बहुवचन शब्दों को अलग-अलग डिब्बे में डालिए:",
+        buckets: ["1️⃣ एकवचन", "🔢 बहुवचन"],
+        items: [
+          { t: "पुस्तक", b: 0 }, { t: "किताबें", b: 1 },
+          { t: "लड़का", b: 0 }, { t: "तितलियाँ", b: 1 }
+        ],
+        hint: "एक वस्तु = एकवचन, एक से अधिक = बहुवचन।",
+        exp: "पुस्तक और लड़का एकवचन हैं; किताबें और तितलियाँ बहुवचन हैं।" },
+      { id: "h3", skill: "hin_ling_vilom", type: "mcq",
+        prompt: "'बुद्धिमान' शब्द का सही स्त्रीलिंग क्या है?",
+        opts: ["बुद्धिमती", "बुद्धिमानी", "बुद्धिमानिनी", "बुद्धिवती"],
+        ans: 0, hint: "'मान' से समाप्त होने वाले शब्दों का स्त्रीलिंग अक्सर 'मती' बनता है।",
+        exp: "बुद्धिमान (पुल्लिंग) → बुद्धिमती (स्त्रीलिंग)।" },
+      { id: "h4", skill: "hin_kaal_paryay", type: "sort",
+        prompt: "वाक्यों को भूतकाल (बीता समय) और भविष्यत् काल (आने वाला समय) में बाँटिए:",
+        buckets: ["⏪ भूतकाल", "⏩ भविष्यत् काल"],
+        items: [
+          { t: "हम कल मेला गए थे।", b: 0 }, { t: "मैं कल स्कूल जाऊँगी।", b: 1 },
+          { t: "उसने गीत गाया।", b: 0 }, { t: "शाम को वर्षा होगी।", b: 1 }
+        ],
+        hint: "'था/गए/गाया' बीता समय दिखाते हैं; 'जाऊँगी/होगी' आने वाला समय।",
+        exp: "बीती क्रिया = भूतकाल; होने वाली क्रिया = भविष्यत् काल।" },
+
+      // ==================== SANSKRIT ====================
+      { id: "k1", skill: "san_core", type: "sort",
+        prompt: "पदानि पुल्लिंगे स्त्रीलिंगे च विभजत (Sort Masculine vs. Feminine):",
+        buckets: ["♂️ पुल्लिंगम्", "♀️ स्त्रीलिंगम्"],
+        items: [
+          { t: "बालकः", b: 0 }, { t: "बालिका", b: 1 },
+          { t: "शुकः (Parrot)", b: 0 }, { t: "लता", b: 1 }
+        ],
+        hint: "अकारान्त विसर्ग (ः) प्रायः पुल्लिंगम्, आकारान्त (आ) प्रायः स्त्रीलिंगम्।",
+        exp: "बालकः, शुकः पुल्लिंग हैं; बालिका, लता स्त्रीलिंग हैं।" },
+      { id: "k2", skill: "san_core", type: "cloze",
+        prompt: "लट् लकार (पठ् धातु) उचित रूप चुनिए:",
+        template: "सः पुस्तकं ___ , वयं सर्वे पुस्तकं ___।",
+        answers: ["पठति", "पठामः"], distractors: ["पठन्ति", "पठसि", "पठथ"],
+        hint: "सः (एकवचन प्रथम पुरुष) → पठति; वयम् (बहुवचन उत्तम पुरुष) → पठामः।",
+        exp: "सः पठति (He reads); वयं पठामः (We all read)।" },
+      { id: "k3", skill: "san_next", type: "order",
+        prompt: "संस्कृत संख्याः क्रमेण स्थापयत (Order 1 to 4):",
+        steps: ["एकम् (1)", "द्वे (2)", "त्रीणि (3)", "चत्वारि (4)"],
+        hint: "1 = एकम्, 2 = द्वे, 3 = त्रीणि, 4 = चत्वारि।",
+        exp: "नपुंसकलिंग संख्या: एकम्, द्वे, त्रीणि, चत्वारि।" },
+
+      // ==================== EXTRA CLASSES (UDAI / SPECIAL OPS) ====================
+      { id: "x1", skill: "ex_series", type: "mcq",
+        prompt: "Find the next number in the UDAI pattern:\n4, 9, 16, 25, 36, ___",
+        opts: ["49", "42", "45", "52"],
+        ans: 0, hint: "Look at the squares: 2×2=4, 3×3=9, 4×4=16, 5×5=25, 6×6=36...",
+        exp: "These are consecutive square numbers! Next is 7 × 7 = 49." },
+      { id: "x2", skill: "ex_series", type: "cloze",
+        prompt: "Complete the letter-number series:",
+        template: "A2, C4, E6, ___, ___",
+        answers: ["G8", "I10"], distractors: ["F7", "H8", "J12"],
+        hint: "Skip 1 letter each time (A, C, E...) and add +2 to the number!",
+        exp: "Letters jump by +2 (A→C→E→G→I) and numbers jump by +2 (2→4→6→8→10)." },
+      { id: "x3", skill: "ex_logic", type: "mcq",
+        prompt: "If CAT is coded as DBU (each letter +1), how is DOG coded?",
+        opts: ["EPH", "CNF", "EPG", "FQI"],
+        ans: 0, hint: "Move each letter 1 step forward in the alphabet: D→?, O→?, G→?",
+        exp: "D+1=E, O+1=P, G+1=H → EPH." },
+      { id: "x4", skill: "ex_logic", type: "mcq",
+        prompt: "Direction Sense: Diksha faces North. She turns RIGHT (90°), walks 10 m, then turns RIGHT again. Which direction is she facing now?",
+        opts: ["South", "East", "West", "North"],
+        ans: 0, hint: "North → 1st right turn = East → 2nd right turn = ?",
+        exp: "Two 90° right turns make a 180° U-turn: North → East → South." },
+      { id: "x5", skill: "ex_icso", type: "mcq",
+        prompt: "BODMAS Sprint: What is 24 − 6 × 3 + 4?",
+        opts: ["10", "58", "14", "2"],
+        ans: 0, hint: "In BODMAS, Multiply BEFORE you Subtract or Add!",
+        exp: "First 6 × 3 = 18. Then 24 − 18 + 4 = 6 + 4 = 10." },
+      { id: "x6", skill: "ex_puzzles", type: "sort",
+        prompt: "Mirror Symmetry Check: Sort letters that look IDENTICAL in a vertical mirror vs. DIFFERENT:",
+        buckets: ["🪞 Same in Mirror", "🔄 Flips in Mirror"],
+        items: [
+          { t: "A", b: 0 }, { t: "R", b: 1 },
+          { t: "M", b: 0 }, { t: "L", b: 1 }
+        ],
+        hint: "Imagine a vertical line down the middle of each capital letter.",
+        exp: "A and M have vertical symmetry so they look unchanged in a mirror; R and L flip." }
+    ];
+
+    /*************************************************************************
+     * STATE, SPACED REPETITION (LEITNER BOXES 1-5) & GRADUAL UNLOCK
+     *************************************************************************/
+    const BOX_DAYS = { 1: 0, 2: 2, 3: 4, 4: 8, 5: 16 };
+    const DEFAULT_STATE = {
+      xp: 0, streak: 0, days: {}, lastDay: "", updatedAt: 0,
+      boxes: {},         // { itemId: { box: 1..5, due: "YYYY-MM-DD" } }
+      mistakes: [],      // [{ id, topic, q, correctAns, hits }]
+      parentUnlockAll: false
+    };
+
+    const todayStr = () => new Date().toLocaleDateString("en-CA");
+    const addDays = (dateStr, n) => {
+      const d = new Date(dateStr + "T12:00:00");
+      d.setDate(d.getDate() + n);
+      return d.toLocaleDateString("en-CA");
+    };
+
+    const app = {
+      state: JSON.parse(JSON.stringify(DEFAULT_STATE)),
+
+      init() {
+        this.loadState();
+        this.updateHUD();
+        this.renderHome();
+        if (typeof DikshaSync !== "undefined" && DikshaSync.init()) {
+          DikshaSync.attachUI();
+          DikshaSync.pull(STORE_KEY).then(remote => {
+            if (remote && (remote.updatedAt || 0) > (this.state.updatedAt || 0)) {
+              this.state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...remote };
+              localStorage.setItem(STORE_KEY, JSON.stringify(this.state));
+              this.updateHUD();
+              this.renderHome();
+            }
+            DikshaSync.arm();
+            DikshaSync.push(STORE_KEY, this.state);
+          });
+        }
+      },
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) this.state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+        } catch (e) {}
+      },
+
+      saveState() {
+        this.state.updatedAt = Date.now();
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(this.state)); } catch (e) {}
+        if (typeof DikshaSync !== "undefined") DikshaSync.push(STORE_KEY, this.state);
+      },
+
+      toast(msg) {
+        const box = document.getElementById("toast-box");
+        const el = document.createElement("div");
+        el.className = "bg-indigo-950 text-white px-4 py-2 rounded-2xl shadow-lg text-xs font-extrabold";
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 250); }, 2300);
+      },
+
+      toggleSound() {
+        soundFX.enabled = !soundFX.enabled;
+        document.getElementById("btn-sound").textContent = soundFX.enabled ? "🔊" : "🔇";
+      },
+
+      addXP(pts) {
+        const td = todayStr();
+        const prev = this.state.lastDay;
+        if (prev !== td) {
+          this.state.streak = (prev === addDays(td, -1)) ? (this.state.streak || 0) + 1 : 1;
+          this.state.lastDay = td;
+        }
+        this.state.xp += pts;
+        this.state.days[td] = (this.state.days[td] || 0) + pts;
+        this.saveState();
+        this.updateHUD();
+      },
+
+      updateHUD() {
+        document.getElementById("hud-xp").textContent = this.state.xp;
+        document.getElementById("hud-streak").textContent = this.state.streak || 0;
+      },
+
+      isSkillUnlocked(skill) {
+        if (skill.tier === "core" || this.state.parentUnlockAll) return true;
+        // Unlock 'next' Class 4 topics automatically when >=70% of core items in that subject reach Box >= 2
+        const coreIds = SKILLS.filter(s => s.sub === skill.sub && s.tier === "core").map(s => s.id);
+        const coreItems = BANK.filter(q => coreIds.includes(q.skill));
+        if (!coreItems.length) return true;
+        const mastered = coreItems.filter(q => (this.state.boxes[q.id]?.box || 1) >= 2).length;
+        return (mastered / coreItems.length) >= 0.7;
+      },
+
+      subjectStats(subId) {
+        const skills = SKILLS.filter(s => s.sub === subId);
+        const unlockedSkills = skills.filter(s => this.isSkillUnlocked(s));
+        const unlockedIds = new Set(unlockedSkills.map(s => s.id));
+        const items = BANK.filter(q => unlockedIds.has(q.skill));
+        const td = todayStr();
+        const due = items.filter(q => (this.state.boxes[q.id]?.due || td) <= td).length;
+        const avgBox = items.length ? items.reduce((a, q) => a + (this.state.boxes[q.id]?.box || 1), 0) / items.length : 1;
+        const stage = avgBox >= 4 ? "🌻 Full Bloom" : avgBox >= 3 ? "🌷 Budding" : avgBox >= 2 ? "🌿 Growing" : avgBox > 1.1 ? "🌱 Sprout" : "🌰 Seed";
+        return { total: items.length, due, stage, unlockedCount: unlockedSkills.length, totalSkills: skills.length };
+      },
+
+      recordResult(item, ok) {
+        const td = todayStr();
+        const cur = this.state.boxes[item.id] || { box: 1, due: td };
+        const nextBox = ok ? Math.min(5, cur.box + 1) : 1;
+        this.state.boxes[item.id] = { box: nextBox, due: addDays(td, BOX_DAYS[nextBox]) };
+        if (!ok) {
+          if (!this.state.mistakes.some(m => m.id === item.id)) {
+            this.state.mistakes.push({ id: item.id, topic: item.skill, q: item.prompt, correctAns: item.exp, hits: 0 });
+          }
+        } else {
+          const m = this.state.mistakes.find(x => x.id === item.id);
+          if (m) {
+            m.hits = (m.hits || 0) + 1;
+            if (m.hits >= 2) this.state.mistakes = this.state.mistakes.filter(x => x.id !== item.id);
+          }
+        }
+        this.saveState();
+      },
+
+      toggleParentUnlock() {
+        this.state.parentUnlockAll = !this.state.parentUnlockAll;
+        this.saveState();
+        this.toast(this.state.parentUnlockAll ? "🔓 All upcoming Class 4 topics unlocked!" : "🌱 Gradual auto-unlock mode restored!");
+        this.renderHome();
+      },
+
+      renderHome() {
+        const td = todayStr();
+        const todayXP = this.state.days[td] || 0;
+        const goalPct = Math.min(100, Math.round((todayXP / 120) * 100));
+        const unlockedIds = new Set(SKILLS.filter(s => this.isSkillUnlocked(s)).map(s => s.id));
+        const dueCount = BANK.filter(q => unlockedIds.has(q.skill) && (this.state.boxes[q.id]?.due || td) <= td).length;
+
+        document.getElementById("app-root").innerHTML = `
+          <!-- Hero Daily Quest Card -->
+          <section class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 mb-5">
+            <div class="flex flex-wrap justify-between items-start gap-3">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">🌱 10–15 Min Smart Daily Session</span>
+                <h2 class="font-display font-bold text-2xl text-indigo-950">Hi ${STUDENT}! Ready to water your garden?</h2>
+                <p class="text-sm text-slate-600 mt-1">Blends <strong>all 7 subjects + Extra Classes</strong> using spaced repetition, interactive sorts, cloze chips &amp; gradual Class 4 unlocks.</p>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 min-w-[140px] text-center">
+                <div class="text-[11px] font-extrabold text-emerald-700 uppercase">Today's Goal</div>
+                <div class="font-display font-bold text-xl text-emerald-900">${todayXP} / 120 XP</div>
+                <div class="h-2 bg-emerald-200 rounded-full overflow-hidden mt-1.5"><div class="h-full bg-emerald-500 transition-all" style="width:${goalPct}%"></div></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5 mt-4">
+              <button onclick="app.startDailyMix()" class="btn-tactile px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-display font-bold text-base">🚀 Start Today's 10-Q Mixed Quest (${dueCount} due)</button>
+              <button onclick="app.startVault()" class="btn-tactile px-4 py-3 rounded-2xl bg-rose-600 text-white font-extrabold text-sm">🛡️ Mistake Vault (${this.state.mistakes.length})</button>
+              <a href="maths-daily.html" class="btn-tactile px-4 py-3 rounded-2xl bg-indigo-100 text-indigo-900 font-extrabold text-sm">🧮 Daily Maths Garden →</a>
+            </div>
+          </section>
+
+          <!-- Subject Garden Grid -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-display font-bold text-lg text-indigo-950">🌿 Subject Gardens (Tap any subject to practice)</h3>
+            <button onclick="app.toggleParentUnlock()" class="px-3 py-1.5 rounded-full text-xs font-extrabold border-2 ${this.state.parentUnlockAll ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-white text-slate-600 border-slate-200'}">
+              ${this.state.parentUnlockAll ? '🔓 Parent: All Class 4 Topics Unlocked' : '🔒 Gradual Unlock Active (Parent Toggle)'}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${SUBJECTS.map(sub => {
+              const st = this.subjectStats(sub.id);
+              const subSkills = SKILLS.filter(s => s.sub === sub.id);
+              return `
+                <div onclick="app.startSubject('${sub.id}')" class="cursor-pointer bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-100 hover:border-emerald-400 hover:shadow-md transition">
+                  <div class="flex items-start gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${sub.color} text-white flex items-center justify-center text-2xl shrink-0 shadow">${sub.icon}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <h4 class="font-display font-bold text-base text-indigo-950 truncate">${sub.name}</h4>
+                        <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${sub.badge} shrink-0">${st.stage}</span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-0.5 leading-snug">${sub.desc}</p>
+                      <div class="flex flex-wrap gap-1.5 mt-2.5">
+                        ${subSkills.map(sk => {
+                          const open = this.isSkillUnlocked(sk);
+                          return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${open ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-400'}">${open ? '✓' : '🔒'} ${sk.name.replace(' (Gradual Unlock)', '')}</span>`;
+                        }).join("")}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      },
+
+      startDailyMix() {
+        const td = todayStr();
+        const unlockedIds = new Set(SKILLS.filter(s => this.isSkillUnlocked(s)).map(s => s.id));
+        const pool = BANK.filter(q => unlockedIds.has(q.skill));
+        const due = shuffle(pool.filter(q => (this.state.boxes[q.id]?.due || td) <= td));
+        const rest = shuffle(pool.filter(q => !due.includes(q)));
+        // Pick up to 10 diverse items across subjects
+        const picked = [];
+        const seenSub = {};
+        for (const q of due.concat(rest)) {
+          const sub = SKILLS.find(s => s.id === q.skill)?.sub;
+          if ((seenSub[sub] || 0) < 2) { picked.push(q); seenSub[sub] = (seenSub[sub] || 0) + 1; }
+          if (picked.length >= 10) break;
+        }
+        this.runSession("🌱 Today's All-Subjects Daily Quest", picked);
+      },
+
+      startSubject(subId) {
+        const sub = SUBJECTS.find(s => s.id === subId);
+        const unlockedIds = new Set(SKILLS.filter(s => s.sub === subId && this.isSkillUnlocked(s)).map(s => s.id));
+        const items = shuffle(BANK.filter(q => unlockedIds.has(q.skill)));
+        this.runSession(`${sub.icon} ${sub.name} Practice`, items);
+      },
+
+      startVault() {
+        if (!this.state.mistakes.length) { this.toast("🛡️ Mistake Vault is empty — great job!"); return; }
+        const items = this.state.mistakes.map(m => BANK.find(q => q.id === m.id)).filter(Boolean);
+        this.runSession("🛡️ Mistake Vault (2-Hit Mastery)", items);
+      },
+
+      /***********************************************************************
+       * MULTI-FORMAT INTERACTIVE RUNNER (cloze | sort | order | spot | mcq)
+       ***********************************************************************/
+      runSession(title, questions) {
+        const queue = questions.slice();
+        let idx = 0, score = 0;
+
+        const draw = () => {
+          if (idx >= queue.length) {
+            const pct = Math.round((score / Math.max(1, queue.length)) * 100);
+            if (pct >= 70) { soundFX.play("celebrate"); launchConfetti(); }
+            document.getElementById("app-root").innerHTML = `
+              <div class="bg-white rounded-3xl p-6 text-center shadow-md border-2 border-emerald-200 max-w-xl mx-auto">
+                <div class="text-6xl mb-2">${pct >= 80 ? '🌻' : '🌱'}</div>
+                <h2 class="font-display font-bold text-2xl text-indigo-950">Session Complete!</h2>
+                <p class="text-lg font-extrabold text-emerald-600 mt-1">${score} / ${queue.length} mastered (${pct}%)</p>
+                <p class="text-sm text-slate-600 mt-2">Your spaced-repetition boxes and garden blooms are updated!</p>
+                <button onclick="app.renderHome()" class="btn-tactile mt-5 px-6 py-3 rounded-2xl bg-emerald-600 text-white font-display font-bold text-base">Back to Study Garden →</button>
+              </div>`;
+            return;
+          }
+
+          const q = queue[idx];
+          const sk = SKILLS.find(s => s.id === q.skill);
+          const sub = SUBJECTS.find(s => s.id === sk.sub);
+          let tries = 0, done = false;
+
+          document.getElementById("app-root").innerHTML = `
+            <div class="max-w-2xl mx-auto">
+              <div class="flex items-center justify-between mb-3">
+                <button onclick="app.renderHome()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700">← Garden</button>
+                <span class="text-xs font-extrabold text-indigo-700">${title} • ${idx + 1}/${queue.length}</span>
+              </div>
+              <div class="h-2 bg-slate-200 rounded-full overflow-hidden mb-4">
+                <div class="h-full bg-emerald-500 transition-all" style="width:${Math.round((idx / queue.length) * 100)}%"></div>
+              </div>
+              <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-indigo-100">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                  <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${sub.badge}">${sub.icon} ${sub.name} · ${sk.name.replace(' (Gradual Unlock)', '')}</span>
+                  <button id="q-speak" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">🔊 Read</button>
+                </div>
+                <h3 class="font-display font-bold text-lg sm:text-xl text-indigo-950 mb-4 whitespace-pre-line">${q.prompt}</h3>
+                <div id="q-stage"></div>
+                <div id="q-fb" class="hidden mt-4 p-3.5 rounded-2xl text-sm font-bold"></div>
+                <div class="mt-4 text-right">
+                  <button id="q-next" class="hidden btn-tactile px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">Next →</button>
+                </div>
+              </div>
+            </div>`;
+
+          document.getElementById("q-speak").onclick = () => speakText(q.prompt + (q.sentence ? " " + q.sentence : ""), sub.lang);
+          const stage = document.getElementById("q-stage");
+          const fb = document.getElementById("q-fb");
+          const nextBtn = document.getElementById("q-next");
+          nextBtn.onclick = () => { soundFX.play("click"); idx++; draw(); };
+
+          const complete = (ok, customMsg) => {
+            if (done) return;
+            done = true;
+            app.recordResult(q, ok);
+            if (ok) { score++; soundFX.play("correct"); app.addXP(tries === 0 ? 15 : 8); }
+            else { soundFX.play("wrong"); }
+            fb.className = "mt-4 p-3.5 rounded-2xl text-sm font-bold " + (ok ? "bg-emerald-50 text-emerald-900 border border-emerald-200" : "bg-rose-50 text-rose-900 border border-rose-200");
+            fb.innerHTML = `${ok ? "✅ Awesome!" : "💡 Good try!"} ${customMsg || q.exp}`;
+            fb.classList.remove("hidden");
+            nextBtn.classList.remove("hidden");
+          };
+
+          const showHint = () => {
+            fb.className = "mt-4 p-3.5 rounded-2xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-300";
+            fb.innerHTML = `🧭 <strong>Clue — Try Again:</strong> ${q.hint}`;
+            fb.classList.remove("hidden");
+          };
+
+          // --- FORMAT 1: MCQ with 2-Step Socratic Scaffolding ---
+          if (q.type === "mcq") {
+            const opts = shuffle(q.opts.map((t, i) => ({ t, right: i === q.ans })));
+            stage.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${opts.map((o, i) => `<button data-i="${i}" class="mcq-btn btn-tactile text-left p-3.5 rounded-2xl border-2 border-indigo-100 bg-indigo-50/40 hover:bg-indigo-100 font-bold text-sm text-indigo-950">${o.t}</button>`).join("")}</div>`;
+            stage.querySelectorAll(".mcq-btn").forEach((b, i) => {
+              b.onclick = () => {
+                if (done || b.disabled) return;
+                if (opts[i].right) { b.classList.add("bg-emerald-500", "text-white", "border-emerald-600"); complete(true); }
+                else if (tries === 0) {
+                  tries = 1; soundFX.play("wrong"); b.disabled = true;
+                  b.classList.add("bg-rose-100", "text-rose-700", "line-through", "opacity-60", "animate-shake");
+                  showHint();
+                } else {
+                  b.classList.add("bg-rose-500", "text-white", "border-rose-600");
+                  complete(false, `Correct answer: <strong>${q.opts[q.ans]}</strong>. ${q.exp}`);
+                }
+              };
+            });
+          }
+
+          // --- FORMAT 2: CLOZE (Tap Keyword Chips into Blanks) ---
+          else if (q.type === "cloze") {
+            let step = 0;
+            const chips = shuffle(q.answers.concat(q.distractors || []));
+            const drawCloze = () => {
+              let k = 0;
+              const html = q.template.replace(/___/g, () => {
+                const cur = k++;
+                if (cur < step) return `<span class="blank-slot filled">${q.answers[cur]}</span>`;
+                if (cur === step) return `<span class="blank-slot">Blank #${cur + 1}</span>`;
+                return `<span class="blank-slot opacity-50">___</span>`;
+              });
+              stage.innerHTML = `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-base font-bold leading-relaxed mb-4">${html}</div>
+                <div class="flex flex-wrap gap-2">${chips.map(ch => `<button data-ch="${ch.replace(/"/g, '&quot;')}" class="cl-btn btn-tactile px-3.5 py-2 rounded-xl bg-white border-2 border-indigo-200 hover:border-indigo-500 text-sm font-extrabold text-indigo-950">${ch}</button>`).join("")}</div>`;
+              stage.querySelectorAll(".cl-btn").forEach(b => {
+                b.onclick = () => {
+                  if (done) return;
+                  if (b.dataset.ch === q.answers[step]) {
+                    soundFX.play("correct"); step++;
+                    if (step >= q.answers.length) { drawCloze(); complete(true); } else drawCloze();
+                  } else {
+                    soundFX.play("wrong"); tries++;
+                    b.classList.add("bg-rose-100", "border-rose-400", "animate-shake");
+                    if (tries === 1) showHint();
+                    else complete(false, `Expected: <strong>${q.answers.join(" → ")}</strong>. ${q.exp}`);
+                  }
+                };
+              });
+            };
+            drawCloze();
+          }
+
+          // --- FORMAT 3: 2-BUCKET CATEGORY SORT ---
+          else if (q.type === "sort") {
+            const items = shuffle(q.items);
+            let cur = 0, errs = 0;
+            const placed = [[], []];
+            const drawSort = () => {
+              const active = items[cur];
+              stage.innerHTML = `
+                ${active ? `
+                  <div class="text-center mb-4">
+                    <div class="text-xs font-extrabold text-slate-500 mb-1">Tap the right bucket for (${cur + 1}/${items.length}):</div>
+                    <div class="inline-block px-5 py-3 rounded-2xl bg-indigo-600 text-white font-display font-bold text-lg shadow">${active.t}</div>
+                  </div>` : ''}
+                <div class="grid grid-cols-2 gap-3">
+                  ${q.buckets.map((bk, bi) => `
+                    <button data-bi="${bi}" class="bk-btn text-left p-3.5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 hover:bg-indigo-100 transition min-h-[105px]">
+                      <div class="font-display font-bold text-sm sm:text-base text-indigo-950 mb-2">${bk}</div>
+                      <div class="flex flex-wrap gap-1">${placed[bi].map(x => `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${x}</span>`).join("")}</div>
+                    </button>`).join("")}
+                </div>`;
+              stage.querySelectorAll(".bk-btn").forEach(b => {
+                b.onclick = () => {
+                  if (done || !active) return;
+                  const bi = Number(b.dataset.bi);
+                  if (bi === active.b) {
+                    soundFX.play("correct"); placed[bi].push(active.t); cur++;
+                    if (cur >= items.length) { drawSort(); complete(errs <= 1); } else drawSort();
+                  } else {
+                    soundFX.play("wrong"); errs++; tries++;
+                    b.classList.add("animate-shake", "border-rose-400");
+                    showHint();
+                  }
+                };
+              });
+            };
+            drawSort();
+          }
+
+          // --- FORMAT 4: SEQUENCE / ORDERING ---
+          else if (q.type === "order") {
+            const pool = shuffle(q.steps);
+            const picked = [];
+            const drawOrder = () => {
+              stage.innerHTML = `
+                <div class="space-y-2 mb-4">
+                  ${q.steps.map((_, i) => `
+                    <div class="p-2.5 rounded-xl border-2 ${picked[i] ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-dashed border-slate-300 text-slate-400'} text-sm font-extrabold">
+                      ${i + 1}. ${picked[i] || 'Tap next step below...'}
+                    </div>`).join("")}
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${pool.filter(s => !picked.includes(s)).map(s => `<button data-s="${s.replace(/"/g, '&quot;')}" class="ord-btn btn-tactile px-3.5 py-2 rounded-xl bg-white border-2 border-indigo-200 hover:border-indigo-500 text-xs sm:text-sm font-extrabold text-indigo-950">${s}</button>`).join("")}
+                </div>`;
+              stage.querySelectorAll(".ord-btn").forEach(b => {
+                b.onclick = () => {
+                  if (done) return;
+                  const expected = q.steps[picked.length];
+                  if (b.dataset.s === expected) {
+                    soundFX.play("correct"); picked.push(expected);
+                    if (picked.length === q.steps.length) { drawOrder(); complete(true); } else drawOrder();
+                  } else {
+                    soundFX.play("wrong"); tries++;
+                    b.classList.add("bg-rose-100", "border-rose-400", "animate-shake");
+                    if (tries === 1) showHint();
+                    else complete(false, `Correct order: <strong>${q.steps.join(" → ")}</strong>. ${q.exp}`);
+                  }
+                };
+              });
+            };
+            drawOrder();
+          }
+
+          // --- FORMAT 5: TAP-THE-WORD IN SENTENCE (SPOT) ---
+          else if (q.type === "spot") {
+            const words = q.sentence.split(" ");
+            stage.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 leading-loose">${words.map(w => `<span data-w="${w.replace(/[^a-zA-Z']/g, '')}" class="spot-word">${w}</span>`).join(" ")}</div>`;
+            stage.querySelectorAll(".spot-word").forEach(sp => {
+              sp.onclick = () => {
+                if (done) return;
+                if (sp.dataset.w.toLowerCase() === q.target.toLowerCase()) {
+                  sp.classList.add("!bg-emerald-500", "!text-white", "!border-emerald-600");
+                  complete(true);
+                } else if (tries === 0) {
+                  tries = 1; soundFX.play("wrong");
+                  sp.classList.add("!bg-rose-100", "!border-rose-400", "animate-shake");
+                  showHint();
+                } else {
+                  complete(false, `Target word: <strong>${q.target}</strong>. ${q.exp}`);
+                }
+              };
+            });
+          }
+        };
+        draw();
+      }
+    };
+
+    window.onload = () => app.init();
+  </script>
+</body>
+</html>
