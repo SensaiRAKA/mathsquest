@@ -1000,6 +1000,7 @@
         };
 
         document.getElementById("app-view").innerHTML = `
+          <button onclick="renderVault()" class="btn-tactile w-full mb-4 px-5 py-3 rounded-2xl bg-rose-600 text-white font-display font-bold text-lg">Mistake Vault (${this.state.mistakes.length})</button>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             ${renderCol(1, "📅 Day 1: Saturday", "Forces, Friction, Work & Watch Words")}
             ${renderCol(2, "📅 Day 2: Sunday", "Simple Machines, Energy & Monday Exam Prep")}
@@ -1955,6 +1956,67 @@
         document.getElementById("ws-next").onclick = () => { idx++; draw(); };
       };
       draw();
+    }
+
+
+    function renderVault() {
+      document.getElementById("btn-back-home").classList.remove("hidden");
+      app.currentView = "vault";
+      window.scrollTo({ top: 0 });
+      const view = document.getElementById("app-view");
+      const list = app.state.mistakes;
+      if (!list.length) {
+        view.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center shadow-md border-2 border-emerald-200">
+          <h3 class="font-display font-bold text-2xl text-indigo-950">Mistake Vault is empty</h3>
+          <p class="text-sm text-slate-600 mt-2">Wrong answers from quizzes, the boss, the practice test and the worksheet land here.</p></div>`;
+        return;
+      }
+      const miss = list[0];
+      const bank = [].concat(M1_QUIZ, M2_QUIZ, DAY1_BOSS_QS, M4_QUIZ, M5_QUIZ, MOCK_EXAM_QS);
+      const raw = bank.find(x => x.q === miss.q);
+      const item = raw ? mixOptions(raw) : null;
+      const btn = "btn-tactile p-3.5 rounded-2xl border-2 border-indigo-100 bg-indigo-50 font-bold text-indigo-950";
+      view.innerHTML = `<div class="bg-white rounded-3xl p-5 shadow-md border-2 border-rose-100 max-w-xl mx-auto">
+        <div class="text-xs font-extrabold text-rose-600 mb-2">MISTAKE VAULT &bull; ${list.length} left</div>
+        <h4 class="font-display font-bold text-xl text-indigo-950 mb-4 whitespace-pre-line">${miss.q}</h4>
+        <div class="grid grid-cols-1 gap-3" id="mv-opts"></div>
+        <div id="mv-fb" class="mt-4 text-sm font-bold"></div></div>`;
+      const box = document.getElementById("mv-opts");
+      const fb = document.getElementById("mv-fb");
+      const add = (label, fn) => {
+        const b = document.createElement("button");
+        b.className = btn;
+        b.textContent = label;
+        b.onclick = () => fn(b);
+        box.appendChild(b);
+        return b;
+      };
+      const finish = ok => {
+        box.querySelectorAll("button").forEach(b => { b.disabled = true; });
+        if (ok) { soundFX.play("correct"); app.addXP(10); app.clearMissed(miss.q); }
+        else {
+          soundFX.play("wrong"); app.resetStreak();
+          app.state.mistakes = app.state.mistakes.filter(m => m.q !== miss.q).concat(miss);
+          app.saveState();
+        }
+        fb.textContent = ok ? "Fixed! Removed from the vault." : "Answer: " + miss.correctAns + ". It will come back.";
+        const next = document.createElement("button");
+        next.className = "btn-tactile mt-4 px-5 py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-sm";
+        next.textContent = "Next";
+        next.onclick = renderVault;
+        fb.appendChild(document.createElement("br"));
+        fb.appendChild(next);
+      };
+      if (item) {
+        item.opts.forEach((o, i) => add(o, () => finish(i === item.ans)));
+      } else {
+        add("Say the answer, then tap to check", b => {
+          b.remove();
+          fb.textContent = "Answer: " + miss.correctAns;
+          add("I had it right", () => finish(true));
+          add("I had it wrong", () => finish(false));
+        });
+      }
     }
 
     const mission6 = {
