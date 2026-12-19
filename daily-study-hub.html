@@ -146,7 +146,7 @@
       { id: "san", name: "Sanskrit (संस्कृत)", icon: "🦜", color: "from-amber-500 to-orange-600", badge: "bg-amber-100 text-amber-800", lang: "hi-IN",
         desc: "लिंग-वचन, पशु-पक्षी, धातुरूप + संख्यावाचक एवं फलानां नामानि" },
       { id: "extra", name: "Extra Classes (UDAI / Ops)", icon: "🧠", color: "from-fuchsia-500 to-pink-600", badge: "bg-fuchsia-100 text-fuchsia-800", lang: "en-IN",
-        desc: "Series, Coding, Directions, BODMAS, ICSO Tech & Mirror Puzzles" }
+        desc: "Series, Coding, Directions & Mirror Puzzles" }
     ];
 
     const CONCEPT_META = {
@@ -162,7 +162,6 @@
       word_shortcuts: { title: "MS Word Shortcuts & Internet Terms", sub: "cs", dinnerTip: "Quiz 3 quick shortcuts at dinner: Ctrl+Z (Undo), Ctrl+B (Bold), Ctrl+S (Save)." },
       hindi_rules: { title: "Hindi वचन, लिंग और काल के नियम", sub: "hin", dinnerTip: "Give 2 words ending in 'ई' (तितली, नदी) and ask how the मात्रा becomes छोटी 'इ' + 'याँ' in बहुवचन." },
       sanskrit_verb: { title: "Sanskrit कर्ता–क्रिया मेल (लट् लकार)", sub: "san", dinnerTip: "Pair 3 quick pronouns: सः → ति, त्वम् → सि, अहम् → मि (e.g. अहं पठामि)." },
-      bodmas_order: { title: "BODMAS Grouping Before Left-to-Right", sub: "extra", dinnerTip: "Ask what 10 − 2 × 3 equals — remind her multiplication locks together like a bracket before subtracting!" },
       pattern_logic: { title: "Number/Letter Series & Mirror Symmetry", sub: "extra", dinnerTip: "Write a letter like A, M, R, or L on paper and hold it near a mirror to test vertical symmetry." }
     };
 
@@ -190,7 +189,6 @@
       { id: "san_next", sub: "san", tier: "next", name: "संख्यावाचक (1–20)" },
       { id: "ex_series", sub: "extra", tier: "core", name: "Number & Letter Series" },
       { id: "ex_logic", sub: "extra", tier: "core", name: "Coding & Directions" },
-      { id: "ex_icso", sub: "extra", tier: "core", name: "BODMAS & Speed Maths" },
       { id: "ex_puzzles", sub: "extra", tier: "next", name: "Mirror & Logic Puzzles" }
     ];
 
@@ -228,11 +226,11 @@
         prompt: "स्पार्की को कर्ता और क्रिया का सही मेल सिखाइए:",
         steps: ["'अहम्' (मैं) उत्तम पुरुष एकवचन कर्ता है", "उत्तम पुरुष एकवचन में धातु के साथ 'आमि' जुड़ता है", "इसलिए शुद्ध वाक्य 'अहं पुस्तकं पठामि' होगा!"],
         bridge: "🔗 पठ् धातु नियम: सः पठति · त्वं पठसि · अहं पठामि!" },
-      { id: "sp_extra", sub: "extra", concept: "bodmas_order",
-        claim: "Sparky says: \"20 − 4 × 3 equals 48 because 20 − 4 = 16, and 16 × 3 = 48!\"",
-        prompt: "Show Sparky why BODMAS protects the answer from left-to-right traps:",
-        steps: ["In BODMAS, Multiplication always happens before Subtraction", "Lock 4 × 3 together first to get 12", "Now subtract 20 − 12 to get the true answer: 8!"],
-        bridge: "🔗 Connects Special Classes BODMAS ↔ UDAI Speed Maths!" }
+      { id: "sp_extra", sub: "extra", concept: "pattern_logic",
+        claim: "Sparky says: \"If I face North and turn RIGHT two times, I am facing North again!\"",
+        prompt: "Show Sparky where he really ends up facing:",
+        steps: ["Start facing North", "One RIGHT turn makes him face East", "A second RIGHT turn makes him face South, not North!"],
+        bridge: "🔗 Two right turns = turn around. Four right turns bring you back to where you started!" }
     ];
 
     /*************************************************************************
@@ -433,16 +431,6 @@
         exp: "संस्कृत संख्याएँ: एकम्, द्वे, त्रीणि, चत्वारि।" },
 
       // --- EXTRA CLASSES (UDAI / SPECIAL OPS) ---
-      { id: "x1", skill: "ex_icso", concept: "bodmas_order", type: "mcq",
-        prompt: "BODMAS Trap Check: What is 24 − 6 × 3 + 4?",
-        opts: ["10", "58", "14", "2"],
-        wrongTips: {
-          1: "You went left-to-right (24−6=18, then ×3=54+4=58)! Lock 6 × 3 together FIRST!",
-          2: "Close! 6 × 3 = 18. Now compute 24 − 18 (= 6), then + 4!",
-          3: "Watch the sign before 4: it's +4, not −4! (24 − 18 + 4 = 10)."
-        },
-        ans: 0, hint: "Multiply 6 × 3 first (= 18), then solve 24 − 18 + 4.",
-        exp: "6 × 3 = 18 → 24 − 18 + 4 = 6 + 4 = 10." },
       { id: "x2", skill: "ex_series", concept: "pattern_logic", type: "cloze",
         prompt: "Crack the UDAI letter-number pattern:",
         template: "A2, C4, E6, ___, ___",
@@ -645,24 +633,25 @@
         }
       },
       extra: {
-        title: "🧠 Olympiad Lab: BODMAS Lock-Box",
-        subtitle: "Watch why 24 − 6 × 3 + 4 is 10 (NOT 58!) when Multiplication locks together first:",
+        title: "🪞 Reasoning Lab: Magic Mirror",
+        subtitle: "Tap each letter to hold it up to a mirror. Which ones still look the same?",
         render(el, onReady) {
-          let locked = false;
+          const letters = ["A", "R", "M", "L", "H", "S", "T", "E"];
+          const seen = new Set();
+          const same = { A: true, M: true, H: true, T: true };
           const draw = () => {
             el.innerHTML = `
-              <div class="p-4 rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-200 text-center mb-3">
-                <div class="font-display font-bold text-2xl text-indigo-950">
-                  ${locked ? `24 − <span class="px-2.5 py-0.5 rounded-xl bg-emerald-200 text-emerald-950">18</span> + 4 = <span class="text-emerald-700">10 ✅</span>`
-                    : `24 − <span class="px-2.5 py-0.5 rounded-xl bg-amber-200 text-amber-950 border-2 border-dashed border-amber-500">6 × 3</span> + 4 = ?`}
-                </div>
-                <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2">${locked ? "Step 1: 6 × 3 = 18. Step 2: 24 − 18 = 6. Step 3: 6 + 4 = 10!" : "Tap below to lock Multiplication first (BODMAS)!"}</p>
-              </div>
-              <div class="flex flex-wrap justify-between gap-2">
-                <button id="ex-l" class="btn-tactile px-4 py-2 rounded-xl bg-fuchsia-600 text-white font-extrabold text-xs sm:text-sm">${locked ? '🔄 Reset' : '🔒 Solve 6 × 3 First!'}</button>
-                <button id="sb-done" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">Got BODMAS! Start Practice →</button>
+              <div class="grid grid-cols-4 gap-2 mb-3">${letters.map(L => `
+                <button data-l="${L}" class="mir btn-tactile p-2 rounded-2xl border-2 ${seen.has(L) ? (same[L] ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300') : 'bg-white border-slate-200'}">
+                  <div class="font-display font-bold text-3xl text-indigo-950">${L}</div>
+                  ${seen.has(L) ? `<div class="font-display font-bold text-3xl text-sky-600" style="transform:scaleX(-1)">${L}</div><div class="text-[11px] font-extrabold ${same[L] ? 'text-emerald-700' : 'text-rose-700'}">${same[L] ? 'Same!' : 'Flipped'}</div>` : `<div class="text-[11px] font-extrabold text-slate-400 mt-1">tap me</div>`}
+                </button>`).join("")}</div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-950 mb-3">💡 A letter looks the same in a mirror when its left half and right half match (A, M, H, T).</div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-fuchsia-700">Letters tested: ${seen.size} / ${letters.length}</span>
+                <button id="sb-done" class="btn-tactile px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">I See Why! Continue to Practice →</button>
               </div>`;
-            document.getElementById("ex-l").onclick = () => { soundFX.play("click"); locked = !locked; draw(); };
+            el.querySelectorAll(".mir").forEach(b => b.onclick = () => { soundFX.play("click"); seen.add(b.dataset.l); draw(); });
             document.getElementById("sb-done").onclick = onReady;
           };
           draw();
@@ -702,6 +691,7 @@
           DikshaSync.pull(STORE_KEY).then(remote => {
             if (remote && (remote.updatedAt || 0) > (this.state.updatedAt || 0)) {
               this.state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...remote };
+              this.dropRemoved();
               localStorage.setItem(STORE_KEY, JSON.stringify(this.state));
               this.updateHUD();
               this.renderHome();
@@ -717,6 +707,16 @@
           const raw = localStorage.getItem(STORE_KEY);
           if (raw) this.state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
         } catch (e) {}
+        this.dropRemoved();
+      },
+
+      // Maths moved to the Daily Maths Garden (Dec 2026): drop leftovers of the removed BODMAS item
+      dropRemoved() {
+        const gone = ["x1"];
+        const st = this.state;
+        if (Array.isArray(st.mistakes)) st.mistakes = st.mistakes.filter(m => gone.indexOf(m.id) < 0);
+        if (st.boxes) gone.forEach(id => { delete st.boxes[id]; });
+        if (st.conceptMisses) delete st.conceptMisses.bodmas_order;
       },
 
       saveState() {
@@ -832,7 +832,6 @@
             <div class="flex flex-wrap gap-2.5 mt-4">
               <button onclick="app.startThreeAct('${spotlightSub.id}')" class="btn-tactile px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-display font-bold text-base">🚀 Start Today's 3-Act Quest</button>
               <button onclick="app.startVault()" class="btn-tactile px-4 py-3 rounded-2xl bg-rose-600 text-white font-extrabold text-sm">🛡️ Mistake Vault (${this.state.mistakes.length})</button>
-              <a href="maths-daily.html" class="btn-tactile px-4 py-3 rounded-2xl bg-indigo-100 text-indigo-900 font-extrabold text-sm">🧮 Daily Maths Garden →</a>
             </div>
           </section>
 
