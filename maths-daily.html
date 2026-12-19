@@ -273,6 +273,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
 .ptitle{margin:4px 0 6px;font-size:21px}
 .pask{font-size:16.5px;line-height:1.55;margin-bottom:10px}
 .hl{color:var(--sun)}
+.play .ex{background:#11203a;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:16px;line-height:1.6}
 .plmsg{margin-top:12px;background:#1c2f55;border:1px solid #3b6fb0;border-radius:14px;padding:11px 13px;font-size:15.5px;line-height:1.6}
 .plmsg.good{background:#123f31;border-color:#2f7d61}
 .hint{background:#3b2f14;border:1px solid #7a6127;border-radius:12px;padding:9px 12px;font-size:15px;line-height:1.5;margin:8px 0 0}
@@ -336,6 +337,65 @@ svg.choc{width:100%;height:auto;display:block}
 .labcard.hot .lm{color:var(--sun)}
 .whybtn{margin-top:10px}
 
+/* slice 2 labs */
+.dim{color:var(--dim);font-size:13px}
+.pile{background:#161d3a;border:1.5px solid #4a5da0;border-radius:14px;padding:10px;margin-bottom:10px}
+.pile .pl{font-size:15px;margin-bottom:4px}
+.pile .pe{font-size:20px;line-height:1.25;word-break:break-all}
+.friends{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.fr1{background:#1a2347;border:1.5px solid #4a5da0;border-radius:14px;padding:6px;width:86px;text-align:center}
+.fr1 .ff{font-size:32px}
+.fr1 .fp{font-size:13px;min-height:34px;word-break:break-all;line-height:1.2}
+.fr1 b{font-size:20px;color:var(--sun)}
+.shelf{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.sh1{background:#161d3a;border:1.5px solid #4a5da0;border-radius:12px;width:54px;padding:4px 0;font-size:26px;text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center}
+.sh1 span{font-size:11.5px;font-weight:800;color:var(--sun)}
+.shelf.buy .sh1.on{background:#134b39;border-color:var(--ok)}
+.ctile{width:54px;height:68px;margin:0 3px;background:#161d3a;border:2px solid #4a5da0;border-radius:12px;color:var(--ink);font-size:34px;font-weight:900;padding:0;position:relative}
+.ctile.on{background:#4a3f12;border-color:var(--sun);font-size:30px}
+.ctile.on span{position:absolute;top:2px;left:0;right:0;font-size:12px;color:var(--dim)}
+.chip.fit{background:#134b39;border-color:var(--ok)}
+.chip.nofit{background:#4b1d2a;border-color:var(--bad)}
+.cuts.center{justify-content:center;margin-top:10px}
+.arr{background:#161d3a;border-radius:12px;padding:8px;margin:6px 0;text-align:center;font-size:20px;line-height:1.25;overflow-x:auto}
+.arr div{white-space:nowrap}
+.arr.sm{font-size:14px;padding:4px;margin:0;background:transparent;text-align:left}
+.arr .lo{opacity:.55;filter:grayscale(.3);outline:2px dashed var(--bad);border-radius:6px}
+.srow.pr{flex-wrap:wrap}
+.srow.pr .bk{flex:1;min-width:130px}
+.prr{flex:1 1 100%;font-size:14px}
+.tree2{display:flex;justify-content:center;margin:6px 0;overflow-x:auto}
+.tn{display:flex;flex-direction:column;align-items:center}
+.tkids{display:flex;gap:10px;margin-top:8px;padding-top:8px;border-top:2px solid #5b70b8}
+.tnode{min-width:52px;height:44px;border-radius:22px;border:2px solid #7f93d6;background:#161d3a;color:var(--ink);font-size:20px;font-weight:900;padding:0 10px}
+.tnode.sel{border-color:var(--pink);background:#3a2e63;box-shadow:0 0 0 3px rgba(255,126,182,.3)}
+.tnode.prime{border-color:var(--ok);background:#134b39}
+.ladder{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.rung{display:flex;align-items:center;gap:10px;background:#161d3a;border:1.5px solid #4a5da0;border-radius:10px;padding:6px 12px;min-height:40px}
+.rung b{width:48px;font-size:18px}
+.rung span{font-size:17px;font-weight:800}
+.rung.goal{border-color:var(--sun);border-style:dashed}
+.rung.here{background:#3a2e63;border-color:var(--pink)}
+.bags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:60px;align-items:center}
+.bag{background:#1a2347;border:1.5px solid #4a5da0;border-radius:12px;padding:6px 10px;font-size:30px;text-align:center}
+.bag span{display:block;font-size:12px;font-weight:800;color:var(--sun)}
+.ribs{display:flex;flex-direction:column;gap:12px;margin:10px 0}
+.rib{height:46px;border-radius:10px;color:#1b1030;font-weight:900;font-size:17px;text-align:left;padding:0 12px}
+.rib.pink{background:linear-gradient(90deg,#ff9ec9,#ff6fa8)}
+.rib.blue{background:linear-gradient(90deg,#8fd8ff,#5ec8ff)}
+@media (min-width:700px){
+  .dim{font-size:16px}
+  .pile .pl{font-size:19px} .pile .pe{font-size:28px}
+  .fr1{width:116px} .fr1 .ff{font-size:44px} .fr1 .fp{font-size:18px;min-height:46px} .fr1 b{font-size:26px}
+  .sh1{width:76px;font-size:38px} .sh1 span{font-size:15px}
+  .ctile{width:76px;height:96px;font-size:50px} .ctile.on{font-size:42px} .ctile.on span{font-size:16px}
+  .arr{font-size:30px} .arr.sm{font-size:20px} .prr{font-size:18px}
+  .tnode{min-width:70px;height:58px;border-radius:29px;font-size:27px}
+  .tkids{gap:16px}
+  .rung{min-height:56px;padding:8px 16px} .rung b{width:64px;font-size:24px} .rung span{font-size:22px}
+  .bag{font-size:42px} .bag span{font-size:15px}
+  .rib{height:64px;font-size:23px}
+}
 /* portrait tablet (about 700px and wider) */
 @media (min-width:700px){
   .wrap{max-width:900px;padding:18px 24px}
@@ -384,6 +444,7 @@ svg.choc{width:100%;height:auto;display:block}
   .badge{font-size:15px;padding:9px 14px}
   .week{gap:9px} .wd b{font-size:14px} .wd span{font-size:19px;height:24px}
   .ptitle{font-size:27px}
+  .play .ex{font-size:21px;padding:13px 16px}
   .pask{font-size:21px}
   .plmsg{font-size:19.5px;padding:15px 17px}
   .hint{font-size:19px;padding:12px 15px}
@@ -3599,6 +3660,345 @@ var LABS = {
     tags:["ch5"], skills:["shade","ftypes","m2i","i2m","equiv","simplest","cmpfr","orderfr","addfr","fracof","fstory","ch5facts"]}
 };
 var LAB_ORDER = ["house","pizza"];
+
+/* =======================================================================
+   SLICE 2 LABS: Laddoo Party, Rainbow Pairs, Measuring Ladder
+   ======================================================================= */
+var FRIENDS=["&#128103;","&#128102;","&#129490;","&#128103;&#127997;","&#128102;&#127997;","&#129490;&#127997;"];
+function rep(s, n){ var o=""; for(var i=0;i<n;i++) o+=s; return o; }
+
+/* --- Laddoo Party 1: share equally, see the remainder --- */
+SC.share = {
+  title:"&#127852; Share the laddoos",
+  make:function(){ var k=ri(2,6), q=ri(2,6), r=Math.random()<0.25?0:ri(1,k-1); return {N:k*q+r, k:k}; },
+  start:function(d){ PL.N=d.N; PL.k=d.k; PL.pile=d.N; PL.each=0; },
+  draw:function(){
+    var k=PL.k, q=PL.each;
+    document.getElementById("plAsk").innerHTML='Share <b class="hl">'+PL.N+'</b> laddoos equally among <b class="hl">'+k+'</b> friends. Tap <b>Give one to everyone</b>.';
+    var h='<div class="pile"><div class="pl">Laddoos left in the box: <b>'+PL.pile+'</b></div><div class="pe">'+(rep("&#128992;",PL.pile)||"&nbsp;")+'</div></div><div class="friends">';
+    for(var i=0;i<k;i++) h+='<div class="fr1"><div class="ff">'+FRIENDS[i]+'</div><div class="fp">'+(rep("&#128992;",q)||"&nbsp;")+'</div><b>'+q+'</b></div>';
+    h+='</div>';
+    if(PL.pile>=k) h+='<button class="btn warm" onclick="shareTap()">&#127852; Give one to everyone</button>';
+    document.getElementById("plZone").innerHTML=h;
+    if(PL.pile<k){
+      var r=PL.pile;
+      plDone('&#127881; Everyone got <b>'+q+'</b>. '+(r ? '<b>'+r+'</b> left over. That is fewer than '+k+' friends, so there is no full round left.' : 'Nothing is left over: the remainder is <b>0</b>.')+
+        '<br><span style="font-size:20px"><b>'+PL.N+' &divide; '+k+' = '+q+'</b>, remainder <b>'+r+'</b></span><br>Check: '+k+' &times; '+q+' + '+r+' = '+PL.N+' &#10003;');
+    }
+  }
+};
+function shareTap(){ if(!PL || PL.pile===undefined || R.lock || PL.done || PL.pile<PL.k) return; PL.pile-=PL.k; PL.each++; SC.share.draw(); }
+
+/* --- Laddoo Party 2: find ONE, then MANY (unitary method) --- */
+var SHOP=[["bananas","&#127820;"],["pencils","&#9999;&#65039;"],["apples","&#127822;"],["balloons","&#127880;"]];
+SC.unit = {
+  title:"&#128722; One, then many",
+  make:function(){ var n=ri(4,12), m=until(function(){ var x=ri(2,12); return x!==n ? x : null; }); return {p:ri(2,9), n:n, m:m, s:ri(0,SHOP.length-1)}; },
+  start:function(d){ PL.p=d.p; PL.n=d.n; PL.m=d.m; PL.s=d.s; PL.step=0; PL.pick={}; },
+  draw:function(){
+    var it=SHOP[PL.s], p=PL.p, n=PL.n, T=p*n, c=Object.keys(PL.pick).length, h='';
+    document.getElementById("plAsk").innerHTML='<b class="hl">'+n+' '+it[0]+'</b> cost <b class="hl">&#8377;'+T+'</b>. How much do <b class="hl">'+PL.m+' '+it[0]+'</b> cost?';
+    h+='<div class="shelf">';
+    for(var i=0;i<n;i++) h+='<div class="sh1">'+it[1]+(PL.step>0?'<span>&#8377;'+p+'</span>':'')+'</div>';
+    h+='</div><div class="ex center">'+(PL.step>0 ? '&#8377;'+T+' &divide; '+n+' = <b>&#8377;'+p+'</b> for ONE' : 'All '+n+' together: &#8377;'+T)+'</div>';
+    if(PL.step===0) h+='<button class="btn warm" onclick="unitStep()">Step 1: find the price of ONE</button>';
+    else {
+      h+='<div class="askq">Step 2: tap '+PL.m+' '+it[0]+' to buy them</div><div class="shelf buy">';
+      for(var j=0;j<12;j++) h+='<button class="sh1'+(PL.pick[j]?" on":"")+'" onclick="unitPick('+j+')">'+it[1]+'<span>&#8377;'+p+'</span></button>';
+      h+='</div><div class="ex center">In your basket: <b>'+c+'</b> &times; &#8377;'+p+' = <b>&#8377;'+(c*p)+'</b></div>';
+    }
+    document.getElementById("plZone").innerHTML=h;
+    if(PL.step>0 && c===PL.m) plDone('&#127881; <b>Step 1</b> found ONE: &#8377;'+p+'. <b>Step 2</b> found MANY: '+PL.m+' &times; &#8377;'+p+' = <b>&#8377;'+(PL.m*p)+'</b>. Never stop after step 1!');
+    else if(PL.step>0) plMsg(c ? (PL.m-c)+' more to go.' : '', false);
+  }
+};
+function unitStep(){ if(!PL || PL.step===undefined || R.lock) return; PL.step=1; SC.unit.draw(); }
+function unitPick(j){ if(!PL || PL.pick===undefined || !PL.step || R.lock || PL.done) return; if(PL.pick[j]) delete PL.pick[j]; else PL.pick[j]=1; SC.unit.draw(); }
+
+/* --- Laddoo Party 3: divide by 10, 100, 1000 by covering digits --- */
+SC.cover = {
+  title:"&#9995; Cover the digits",
+  make:function(){ return {dg:randDigits(5), k:ri(1,3)}; },
+  start:function(d){ PL.dg=d.dg; PL.k=d.k; PL.cov={}; },
+  draw:function(){
+    var dg=PL.dg, k=PL.k, n=dg.length, B=pow10(k), N=+dg.join("");
+    document.getElementById("plAsk").innerHTML='Pack <b class="hl">'+fmtIN(N)+'</b> laddoos into boxes of <b class="hl">'+fmtIN(B)+'</b>. '+fmtIN(B)+' has <b>'+plural(k,"zero")+'</b>, so cover that many digits with your hand. Tap them.';
+    var h='<div class="cline">';
+    for(var i=0;i<n;i++) h+='<button class="ctile'+(PL.cov[i]?" on":"")+'" onclick="coverTap('+i+')">'+(PL.cov[i]?'<span>'+dg[i]+'</span>&#9995;':dg[i])+'</button>';
+    h+='</div>';
+    var keys=Object.keys(PL.cov).map(Number), right=keys.length===k && keys.every(function(i){ return i>=n-k; });
+    document.getElementById("plZone").innerHTML=h;
+    if(right){
+      var Q=+dg.slice(0,n-k).join(""), Rm=+dg.slice(n-k).join("");
+      plDone('&#127881; The digits you can still see are the full boxes: <b>Quotient = '+Q+'</b>. The hidden ones are the loose laddoos: <b>Remainder = '+Rm+'</b>.<br>'+
+        fmtIN(N)+' &divide; '+fmtIN(B)+' = '+Q+', remainder '+Rm);
+    } else if(keys.some(function(i){ return i<n-k; })) plMsg('Always cover from the <b>right end</b> (the ones side).', false);
+    else if(keys.length) plMsg('Cover '+plural(k,"digit")+' in all.', false);
+    else plMsg('', false);
+  }
+};
+function coverTap(i){ if(!PL || PL.cov===undefined || R.lock || PL.done) return; if(PL.cov[i]) delete PL.cov[i]; else PL.cov[i]=1; SC.cover.draw(); }
+
+/* --- Rainbow Pairs 1: teddies in equal rows --- */
+SC.arrays = {
+  title:"&#129528; Teddies in equal rows",
+  make:function(){ return {N:pick([12,16,18,20,24,28,30,36])}; },
+  start:function(d){ PL.N=d.N; PL.tried={}; PL.last=0; },
+  pairs:function(){ var o=[]; for(var i=1;i*i<=PL.N;i++){ if(PL.N%i===0) o.push(i); } return o; },
+  found:function(a){ return PL.tried[a]===1 || PL.tried[PL.N/a]===1; },
+  draw:function(){
+    var N=PL.N, chips=[]; for(var c=1;c<=Math.min(12,N);c++) chips.push(c); if(N>12) chips.push(N);
+    document.getElementById("plAsk").innerHTML='<b class="hl">'+N+'</b> teddies want to stand in <b>equal rows</b>. Tap a number to put that many in each row.';
+    var h='<div class="cuts">'+chips.map(function(c){ var t=PL.tried[c]; return '<button class="chip'+(t===1?" fit":(t===2?" nofit":""))+'" onclick="arrTap('+c+')">'+c+'</button>'; }).join("")+'</div>';
+    var r=PL.last;
+    if(r){
+      var full=Math.floor(N/r), left=N%r, rows=[], i;
+      if(!left){ var a=Math.min(r, N/r), b=Math.max(r, N/r); for(i=0;i<a;i++) rows.push(rep("&#129528;", b)); }
+      else { for(i=0;i<full;i++) rows.push(rep("&#129528;", r)); rows.push('<span class="lo">'+rep("&#129528;", left)+'</span>'); }
+      h+='<div class="arr">'+rows.map(function(x){ return '<div>'+x+'</div>'; }).join("")+'</div>';
+      h+='<div class="ex center">'+(left ? r+' in a row does <b>not</b> work: '+full+' full rows and <b>'+left+' left over</b>.' : r+' in a row works! <b>'+r+' &times; '+(N/r)+' = '+N+'</b>')+'</div>';
+    }
+    var pr=SC.arrays.pairs(), got=pr.filter(SC.arrays.found);
+    h+='<div class="rainbow">'+got.map(function(a){ return '<b>'+a+'</b> &times; <b>'+(N/a)+'</b>'; }).join(", ")+(got.length<pr.length?' <span class="dim">&middot; '+plural(pr.length-got.length,"pair")+' still hiding</span>':'')+'</div>';
+    document.getElementById("plZone").innerHTML=h;
+    if(got.length===pr.length){
+      var fs=factorsOf(N);
+      plDone('&#127752; You found every pair! The factors of '+N+' are <b>'+fs.join(", ")+'</b>. Factors always come in <b>pairs</b>, like the ends of a rainbow.');
+    }
+  }
+};
+function arrTap(c){ if(!PL || PL.tried===undefined || R.lock) return; PL.tried[c]=(PL.N%c===0)?1:2; PL.last=c; SC.arrays.draw(); }
+
+/* --- Rainbow Pairs 2: one line or a rectangle? (prime or composite) --- */
+SC.prime = {
+  title:"&#11088; One line or a rectangle?",
+  make:function(){ return {ns:shuffle(take([5,7,11,13,17,19],2).concat(take([6,8,9,10,12,14,15],2)))}; },
+  start:function(d){ PL.ns=d.ns; PL.ans={}; },
+  draw:function(){
+    document.getElementById("plAsk").innerHTML='Can these teddies make a <b>rectangle</b> (2 or more equal rows), or only <b>one long line</b>? Guess, then see.';
+    var h='';
+    PL.ns.forEach(function(n, i){
+      var a=PL.ans[i], pr=isPrime(n), sf=pr?n:primeFactors(n)[0];
+      h+='<div class="srow pr'+(a?(a.ok?" good":" bad"):"")+'"><span class="w">'+n+'</span>';
+      if(!a) h+='<button class="bk" onclick="primeAns('+i+',1)">&#10134; One line only</button><button class="bk" onclick="primeAns('+i+',0)">&#129001; A rectangle</button>';
+      else h+='<div class="prr"><div class="arr sm">'+(pr ? '<div>'+rep("&#129528;", n)+'</div>' : rep('<div>'+rep("&#129528;", n/sf)+'</div>', sf))+'</div>'+
+        (pr ? '<b>Only 1 &times; '+n+'. PRIME</b>' : '<b>'+sf+' rows of '+(n/sf)+'. COMPOSITE</b>')+'</div>';
+      h+='</div>';
+    });
+    document.getElementById("plZone").innerHTML=h;
+    if(Object.keys(PL.ans).length===PL.ns.length) plDone('&#127881; Numbers that can only make <b>one line</b> are <b>prime</b>: just 2 factors, 1 and itself. Numbers that make a <b>rectangle</b> are <b>composite</b>. (1 teddy is just 1: neither!)');
+  }
+};
+function primeAns(i, line){ if(!PL || PL.ans===undefined || R.lock || PL.ans[i]) return; PL.ans[i]={ok:(line===1)===isPrime(PL.ns[i])}; SC.prime.draw(); }
+
+/* --- Rainbow Pairs 3: grow a factor tree --- */
+SC.tree = {
+  title:"&#127795; Grow a factor tree",
+  make:function(){ return {N:pick([24,30,36,40,42,48,60,72,84,90])}; },
+  start:function(d){ PL.nodes=[{v:d.N, k:null}]; PL.sel=0; PL.N=d.N; PL.err=""; },
+  leaves:function(){ var o=[]; (function walk(i){ var nd=PL.nodes[i]; if(nd.k){ walk(nd.k[0]); walk(nd.k[1]); } else o.push(i); })(0); return o; },
+  html:function(i){
+    var nd=PL.nodes[i], pr=isPrime(nd.v), cls="tnode"+(pr?" prime":"")+(i===PL.sel?" sel":"");
+    var h='<div class="tn"><button class="'+cls+'" onclick="treeSel('+i+')">'+(pr?'&#11088;':'')+nd.v+'</button>';
+    if(nd.k) h+='<div class="tkids">'+SC.tree.html(nd.k[0])+SC.tree.html(nd.k[1])+'</div>';
+    return h+'</div>';
+  },
+  draw:function(){
+    document.getElementById("plAsk").innerHTML='Break <b class="hl">'+PL.N+'</b> into prime numbers. Pick a box, then tap a prime that divides it exactly.';
+    var h='<div class="tree2">'+SC.tree.html(0)+'</div>';
+    h+='<div class="cuts center">'+[2,3,5,7].map(function(p){ return '<button class="chip" onclick="treeSplit('+p+')">&divide; '+p+'</button>'; }).join("")+'</div>';
+    document.getElementById("plZone").innerHTML=h;
+    var lv=SC.tree.leaves().map(function(i){ return PL.nodes[i].v; });
+    if(lv.every(isPrime)){
+      lv.sort(function(a,b){ return a-b; });
+      var run=lv[0], chain=[];
+      for(var j=1;j<lv.length;j++){ chain.push(run+" &times; "+lv[j]+" = "+(run*lv[j])); run*=lv[j]; }
+      plDone('&#127881; <b>'+PL.N+' = '+lv.join(" &times; ")+'</b><br>Multiply back to check: '+chain.join(", ")+' &#10003;<br>Always write it with <b>&times;</b>, never with +.');
+    } else plMsg(PL.err, false);
+  }
+};
+function treeSel(i){ if(!PL || !PL.nodes || R.lock || PL.done) return; if(PL.nodes[i].k || isPrime(PL.nodes[i].v)) return; PL.sel=i; PL.err=""; SC.tree.draw(); }
+function treeSplit(p){
+  if(!PL || !PL.nodes || R.lock || PL.done) return;
+  var nd=PL.nodes[PL.sel];
+  if(!nd || nd.k) return;
+  if(nd.v===p || isPrime(nd.v)){ PL.err=nd.v+' is already prime. Pick another box.'; SC.tree.draw(); return; }
+  if(nd.v%p){ PL.err=p+' does not go into '+nd.v+' exactly. Try another prime.'; SC.tree.draw(); return; }
+  var a=PL.nodes.length; PL.nodes.push({v:p, k:null}); PL.nodes.push({v:nd.v/p, k:null}); nd.k=[a, a+1];
+  var nxt=SC.tree.leaves().filter(function(i){ return !isPrime(PL.nodes[i].v); });
+  PL.sel = nxt.length ? nxt[0] : -1; PL.err="";
+  SC.tree.draw();
+}
+
+/* --- Measuring Ladder 1: the monkey ladder --- */
+/* [family, from rung, to rung]: rung 0 = km/kg/kL ... 3 = m/g/L ... 6 = mm/mg/mL */
+var LAD=[["len",3,5],["len",3,6],["len",0,3],["len",5,6],["wt",0,3],["cap",3,6],["len",5,3],["wt",3,0],["cap",6,3],["len",6,3]];
+SC.ladder = {
+  title:"&#128018; The monkey ladder",
+  make:function(){
+    var c=pick(LAD), hops=Math.abs(c[2]-c[1]), v = c[2]>c[1] ? ri(2,19) : ri(2,19)*pow10(hops);
+    return {fam:c[0], from:c[1], to:c[2], v:v};
+  },
+  start:function(d){ PL.fam=d.fam; PL.from=d.from; PL.to=d.to; PL.cur=d.from; PL.val=d.v; PL.v0=d.v; PL.err=""; },
+  draw:function(){
+    var u=UL[PL.fam].n, h='<div class="ladder">';
+    document.getElementById("plAsk").innerHTML='Change <b class="hl">'+PL.v0+' '+u[PL.from]+'</b> into <b class="hl">'+u[PL.to]+'</b>. Every step down the ladder is &times; 10, every step up is &divide; 10.';
+    for(var i=0;i<7;i++){
+      var here=i===PL.cur, goal=i===PL.to;
+      h+='<div class="rung'+(here?" here":"")+(goal?" goal":"")+'"><b>'+u[i]+'</b><span>'+(here?'&#128018; '+fmtIN(PL.val)+' '+u[i]:(goal?'&#127919;':''))+'</span></div>';
+    }
+    h+='</div><div class="row"><button class="btn ghost" onclick="ladMove(-1)">&#11014;&#65039; Up (&divide; 10)</button><button class="btn ghost" onclick="ladMove(1)">&#11015;&#65039; Down (&times; 10)</button></div>';
+    document.getElementById("plZone").innerHTML=h;
+    if(PL.cur===PL.to){
+      var hops=Math.abs(PL.to-PL.from), down=PL.to>PL.from;
+      plDone('&#127881; '+plural(hops,"step")+' '+(down?"down":"up")+' = '+(down?"&times; ":"&divide; ")+fmtIN(pow10(hops))+'.<br><b>'+PL.v0+' '+u[PL.from]+' = '+fmtIN(PL.val)+' '+u[PL.to]+'</b><br>'+
+        (down ? 'Smaller units, so you need <b>more</b> of them: the number grew.' : 'Bigger units, so you need <b>fewer</b> of them: the number shrank.'));
+    } else plMsg(PL.err, false);
+  }
+};
+function ladMove(s){
+  if(!PL || PL.cur===undefined || R.lock || PL.done) return;
+  var n=PL.cur+s; if(n<0 || n>6) return;
+  if(s<0 && PL.val%10){ PL.err="That would not be a whole number. Your target is the other way."; SC.ladder.draw(); return; }
+  PL.val = s>0 ? PL.val*10 : PL.val/10; PL.cur=n;
+  PL.err = Math.abs(PL.to-n) > Math.abs(PL.to-(n-s)) ? "Oops, the &#127919; is the other way!" : "";
+  SC.ladder.draw();
+}
+
+/* --- Measuring Ladder 2: fill the bags (small unit to big + small) --- */
+var BAGS={wt:["sugar","g","kg",1000,"&#128717;&#65039;","bag"], cap:["juice","mL","L",1000,"&#129380;","bottle"], len:["ribbon","cm","m",100,"&#127872;","roll"]};
+SC.bags = {
+  title:"&#128717;&#65039; Fill the bags",
+  make:function(){ var f=pick(["wt","cap","len"]), F=BAGS[f][3], small=Math.random()<0.4 ? ri(1, F===1000?99:9) : ri(1,F-1); return {f:f, T:ri(1,4)*F+small}; },
+  start:function(d){ PL.f=d.f; PL.T=d.T; PL.left=d.T; PL.n=0; },
+  draw:function(){
+    var b=BAGS[PL.f], F=b[3];
+    document.getElementById("plAsk").innerHTML='You have <b class="hl">'+PL.T+' '+b[1]+'</b> of '+b[0]+'. One '+b[5]+' holds <b>1 '+b[2]+' = '+F+' '+b[1]+'</b>. Tap <b>Fill a '+b[5]+'</b>.';
+    var h='<div class="bags">'+(rep('<div class="bag">'+b[4]+'<span>1 '+b[2]+'</span></div>', PL.n)||'<div class="dim">No '+b[5]+'s filled yet</div>')+'</div>'+
+      '<div class="ex center">Still loose: <b style="font-size:22px">'+PL.left+' '+b[1]+'</b></div>';
+    if(PL.left>=F) h+='<button class="btn warm" onclick="bagFill()">'+b[4]+' Fill a '+b[5]+'</button>';
+    document.getElementById("plZone").innerHTML=h;
+    if(PL.left<F){
+      var pad = F===1000 ? ("00"+PL.left).slice(-3) : ("0"+PL.left).slice(-2);
+      plDone('&#127881; <b>'+PL.T+' '+b[1]+' = '+PL.n+' '+b[2]+' '+PL.left+' '+b[1]+'</b><br>Full '+b[5]+'s are the big unit, what is left is the small unit.<br>Going back: '+PL.n+' '+b[2]+' '+PL.left+' '+b[1]+' = '+PL.n+'&times;'+F+' + '+PL.left+' = '+PL.T+'. '+
+        'See how '+PL.left+' sits in '+(F===1000?3:2)+' places: '+PL.n+'<b>'+pad+'</b>.');
+    }
+  }
+};
+function bagFill(){ if(!PL || PL.left===undefined || R.lock || PL.done) return; var F=BAGS[PL.f][3]; if(PL.left<F) return; PL.left-=F; PL.n++; SC.bags.draw(); }
+
+/* --- Measuring Ladder 3: ribbon race (compare after making units the same) --- */
+SC.ribbon = {
+  title:"&#127872; Ribbon race",
+  make:function(){
+    return until(function(){
+      /* the trap (2 m 5 cm vs 25 cm) only makes sense when the cm part is one digit */
+      var a=ri(1,3), trap=Math.random()<0.35, b=trap ? ri(1,9) : ri(1,95), A=a*100+b, c=trap ? a*10+b : pick([A+ri(5,60), A-ri(5,60)]);
+      if(c<=10 || c===A || c>=500) return null;
+      return {a:a, b:b, c:c};
+    });
+  },
+  start:function(d){ PL.a=d.a; PL.b=d.b; PL.c=d.c; PL.conv=false; PL.err=""; },
+  draw:function(){
+    var A=PL.a*100+PL.b, C=PL.c, mx=Math.max(A,C);
+    document.getElementById("plAsk").innerHTML='Pink ribbon: <b class="hl">'+PL.a+' m '+PL.b+' cm</b>. Blue ribbon: <b class="hl">'+C+' cm</b>. Which one is longer?';
+    var h='';
+    if(!PL.conv) h+='<button class="btn warm" onclick="ribConv()">First, turn '+PL.a+' m '+PL.b+' cm into cm</button>';
+    else {
+      h+='<div class="ex center">'+PL.a+' m = '+(PL.a*100)+' cm, + '+PL.b+' = <b>'+A+' cm</b></div>';
+      h+='<div class="ribs"><button class="rib pink" style="width:'+Math.max(12,Math.round(A/mx*100))+'%" onclick="ribPick(0)">'+A+' cm</button>'+
+         '<button class="rib blue" style="width:'+Math.max(12,Math.round(C/mx*100))+'%" onclick="ribPick(1)">'+C+' cm</button></div>'+
+         '<div class="askq">Tap the longer ribbon</div>';
+    }
+    document.getElementById("plZone").innerHTML=h;
+    if(!PL.done) plMsg(PL.err, false);
+  }
+};
+function ribConv(){ if(!PL || PL.conv===undefined || R.lock) return; PL.conv=true; SC.ribbon.draw(); }
+function ribPick(w){
+  if(!PL || !PL.conv || R.lock || PL.done) return;
+  var A=PL.a*100+PL.b, right = A>PL.c ? 0 : 1;
+  if(w!==right){ PL.err="Look at the numbers now that both are in cm."; SC.ribbon.draw(); return; }
+  SC.ribbon.draw();
+  plDone('&#127881; <b>'+(right===0 ? A+' cm &gt; '+PL.c+' cm' : PL.c+' cm &gt; '+A+' cm')+'</b>. Always make the units the <b>same</b> before you compare.'+
+    (PL.b<10 && PL.c===PL.a*10+PL.b ? '<br>Did you notice? '+PL.a+' m '+PL.b+' cm is <b>not</b> '+PL.c+' cm. 1 m is 100 cm!' : ''));
+}
+
+/* ---------------- guided tries ---------------- */
+GUIDE.unitary = function(){
+  var it=pick(SHOP), p=ri(2,9), n=ri(4,12), m=until(function(){ var x=ri(2,12); return x!==n ? x : null; });
+  return NUM(n+" "+it[0]+" cost &#8377;"+(p*n)+". What do "+m+" "+it[0]+" cost?", String(p*m),
+    "One: &#8377;"+(p*n)+" &divide; "+n+" = &#8377;"+p+". Many: "+m+" &times; &#8377;"+p+" = <b>&#8377;"+(p*m)+"</b>.",
+    {lab:true, sk:"unitary", pre:"&#8377; ", hints:["Step 1: find the price of ONE. Divide &#8377;"+(p*n)+" by "+n+".", "One costs &#8377;"+p+". Step 2: multiply by "+m+".", "Do not stop at step 1!"]});
+};
+GUIDE.div10 = function(){
+  var dg=randDigits(5), k=ri(1,3), n=dg.length, Q=+dg.slice(0,n-k).join(""), Rm=+dg.slice(n-k).join(""), N=+dg.join("");
+  return QR(fmtIN(N)+" &divide; "+fmtIN(pow10(k))+" = ?", String(Q), String(Rm),
+    "Cover the last "+plural(k,"digit")+": quotient <b>"+Q+"</b>, remainder <b>"+Rm+"</b>.",
+    {lab:true, sk:"div10", hints:[fmtIN(pow10(k))+" has "+plural(k,"zero")+". Cover that many digits on the right.", "The digits you can still see are the quotient.", "The covered digits are the remainder (drop any 0 at the front)."]});
+};
+GUIDE.hcf = function(){
+  var r=until(function(){ var g=ri(2,6), x=ri(2,9), y=ri(2,9); if(x===y || gcd(x,y)!==1 || g*x>60 || g*y>60) return null; return [g*x, g*y, g]; });
+  return NUM("What is the HCF of <b>"+r[0]+"</b> and <b>"+r[1]+"</b>?", String(r[2]),
+    "Factors of "+r[0]+": "+factorsOf(r[0]).join(", ")+". Factors of "+r[1]+": "+factorsOf(r[1]).join(", ")+". The biggest one in both lists is <b>"+r[2]+"</b>.",
+    {lab:true, sk:"hcf", hints:["Find the factor pairs of "+r[0]+" (like the teddy rows).", "Now the factors of "+r[1]+".", "Which is the <b>biggest</b> number in both lists?"]});
+};
+GUIDE.tree = function(){
+  var N=pick([24,30,36,40,42,48,60,72,84,90]), pf=primeFactors(N), last=pf[pf.length-1];
+  return BL("Finish the prime factorisation.", N+" = "+pf.slice(0,-1).join(" &times; ")+" &times; [[0]]", [String(last)],
+    pf.slice(0,-1).join(" &times; ")+" = "+(N/last)+", and "+N+" &divide; "+(N/last)+" = <b>"+last+"</b>. Check: "+pf.join(" &times; ")+" = "+N+".",
+    {lab:true, sk:"pf", hints:["Multiply the primes you already have: "+pf.slice(0,-1).join(" &times; ")+" = "+(N/last)+".", "What times "+(N/last)+" makes "+N+"?"]});
+};
+GUIDE.m8small = function(){
+  var big=ri(2,19), small=Math.random()<0.5 ? ri(1,99) : ri(100,999), T=big*1000+small;
+  return NUM("<b>"+big+" km "+small+" m</b> = how many metres?", String(T),
+    big+" km = "+(big*1000)+" m, + "+small+" = <b>"+T+" m</b>.", {lab:true, sk:"m8small", post:" m", w:{0:6},
+    hints:["1 km = 1000 m, so "+big+" km = "+big+" &times; 1000.", "Now add the "+small+" m.", "The metres take 3 places: "+big+" then "+("00"+small).slice(-3)+"."]});
+};
+GUIDE.m8split = function(){
+  var big=ri(1,9), small=Math.random()<0.4 ? ri(1,99) : ri(100,999), T=big*1000+small;
+  return BL("Write <b>"+T+" g</b> in kg and g.", "[[0]] kg [[1]] g", [String(big), String(small)],
+    "Fill bags of 1000 g: "+big+" full bags and "+small+" g loose = <b>"+big+" kg "+small+" g</b>.",
+    {lab:true, sk:"m8split", hints:["How many full bags of 1000 g fit in "+T+" g?", "What is left over after "+big+" bags? "+T+" &minus; "+(big*1000)+"."]});
+};
+
+/* ---------------- why checks ---------------- */
+WHY.laddoo = [
+  function(){ return shufMK("Why can we NOT share 10 laddoos among <b>0</b> friends?", "There is nobody to give them to, so it cannot be done",
+    ["Everyone gets 0", "Everyone gets 10"], "Dividing by 0 is not possible. There are no plates to put the laddoos on!"); },
+  function(){ return shufMK("In 17 &divide; 5 = 3 remainder 2, why must the remainder be <b>smaller than 5</b>?", "If 5 or more were left, everyone could get one more",
+    ["Because 2 is a small number", "The remainder is always 2"], "With 5 or more left over you could do another full round, so the remainder is always less than the divisor."); },
+  function(){ return shufMK("12 bananas cost &#8377;48. Why do we find the price of <b>ONE</b> banana first?", "Once we know one, we can multiply for any number",
+    ["Because 1 is the smallest number", "So we can add 12 and 48"], "That is the unitary method: find ONE, then MANY."); }
+];
+WHY.rainbow = [
+  function(){ return shufMK("Why is <b>7</b> a prime number?", "7 teddies only fit in one line: 1 &times; 7",
+    ["7 is an odd number", "7 is a small number"], "7 has just 2 factors, 1 and 7. (9 is odd too, but 3 rows of 3 works, so 9 is composite.)"); },
+  function(){ return shufMK("Why is <b>1</b> neither prime nor composite?", "It has only one factor: itself",
+    ["It is too small to count", "It is an odd number"], "Prime means exactly 2 factors. 1 has only 1 factor."); },
+  function(){ return shufMK("Why do we write 45 = 3 &times; 3 &times; 5, and not 3 + 3 + 5?", "Multiplying the primes back must give 45",
+    ["Plus signs are not allowed in maths", "3 + 3 + 5 is also 45"], "3 &times; 3 &times; 5 = 45, but 3 + 3 + 5 = 11. A factor tree is about multiplying."); }
+];
+WHY.ladder = [
+  function(){ return shufMK("Why do we multiply by 1000 to change 3 km into metres?", "Each km has 1000 m, and smaller units need more of them",
+    ["Because km is a long word", "We always multiply by 1000"], "3 km = 3 &times; 1000 = 3000 m. Going to a smaller unit makes the number bigger."); },
+  function(){ return shufMK("Going <b>down</b> the ladder to a smaller unit, the number gets...", "Bigger, because small units need more of them",
+    ["Smaller, because the unit is smaller", "It stays the same"], "Every step down is &times; 10."); },
+  function(){ return shufMK("Why is 18 km 75 m written as <b>18075 m</b> and not 1875 m?", "The metres need 3 places, so 75 is written 075",
+    ["Because 18 + 75 = 18075", "Both are the same"], "18 km = 18000 m. Add 75 and you get 18075 m."); }
+];
+
+LABS.laddoo={icon:"&#127852;", name:"Laddoo Party", kid:"Share laddoos, buy bananas, cover digits",
+  scenes:["share","unit","cover"], guide:["unitary","div10"], card:{unitary:"unitary", div10:"zeros"},
+  tags:["ch3"], skills:["div10","ldiv1","ldiv2","unitary","rows","ch3facts"]};
+LABS.rainbow={icon:"&#127752;", name:"Rainbow Pairs", kid:"Teddy rows, prime lines, factor trees",
+  scenes:["arrays","prime","tree"], guide:["hcf","tree"], card:{hcf:"hcflcm", tree:"pf"},
+  tags:["ch4"], skills:["factors","primes","tree","pf","hcf","ch4facts","copr"]};
+LABS.ladder={icon:"&#128207;", name:"Measuring Ladder", kid:"Monkey ladder, sugar bags, ribbon race",
+  scenes:["ladder","bags","ribbon"], guide:["m8small","m8split"], card:{m8small:"m8comp", m8split:"m8comp"},
+  tags:["ch8"], skills:["m8ladder","m8small","m8split","m8cmp","m8add","m8sub","m8wrong"]};
+LAB_ORDER.push("laddoo","rainbow","ladder");
+
 function labOfSkill(sk){ for(var i=0;i<LAB_ORDER.length;i++){ if(LABS[LAB_ORDER[i]].skills.indexOf(sk)>=0) return LAB_ORDER[i]; } return null; }
 function labOf(it){
   if(!it) return null;
