@@ -268,6 +268,144 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
 .tog{background:#2a3458;border:1.5px solid #4a5da0;border-radius:999px;color:var(--dim);padding:5px 12px;font-size:12px;font-weight:800}
 .tog.on{background:#16503d;border-color:var(--ok);color:#9ff3d0}
 
+/* concept labs */
+.play{background:linear-gradient(160deg,#2a2347,#3b2f5f);border-color:#8b6fe0}
+.ptitle{margin:4px 0 6px;font-size:21px}
+.pask{font-size:16.5px;line-height:1.55;margin-bottom:10px}
+.hl{color:var(--sun)}
+.plmsg{margin-top:12px;background:#1c2f55;border:1px solid #3b6fb0;border-radius:14px;padding:11px 13px;font-size:15.5px;line-height:1.6}
+.plmsg.good{background:#123f31;border-color:#2f7d61}
+.hint{background:#3b2f14;border:1px solid #7a6127;border-radius:12px;padding:9px 12px;font-size:15px;line-height:1.5;margin:8px 0 0}
+.hintbtn{margin-top:10px}
+.pack{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.pcol{background:#161d3a;border:1.5px solid #4a5da0;border-radius:14px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.pcol .ph{font-size:22px;line-height:1.2}
+.pcol .ph b{display:block;font-size:13.5px}
+.pcol .ph span{display:block;font-size:11px;color:var(--dim)}
+.pcol .pn{font-size:30px;font-weight:900;color:var(--sun)}
+.pcol .pi{font-size:13px;line-height:1.15;min-height:32px;word-break:break-all}
+.pcol .pb{display:flex;gap:6px}
+.pcol .pb button{flex:1;background:#2a3765;border:1.5px solid #4a5da0;border-radius:12px;color:var(--ink);font-size:24px;font-weight:900;padding:8px 0}
+.pcol .pb button:active{background:#3a4a86}
+table.pvt.big td{font-size:24px;min-width:44px}
+.house{background:#1a2347;border:1.5px solid #4a5da0;border-radius:16px;padding:10px;margin-bottom:6px}
+.roof{text-align:center;font-weight:900;font-size:16px;color:var(--sun);margin-bottom:6px}
+.floors{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.floor{border:2px solid #5b70b8;border-radius:12px;padding:6px}
+.floor .fl{font-size:11px;font-weight:800;color:var(--dim);text-align:center;margin-bottom:4px}
+.rms{display:flex;gap:5px}
+.room{width:52px;background:#0f1530;border:2px solid #4a5da0;border-radius:10px;color:var(--ink);padding:3px 0 5px;display:flex;flex-direction:column;align-items:center}
+.room i{font-style:normal;font-size:12px;height:15px}
+.room b{font-size:26px}
+.room span{font-size:10.5px;color:var(--dim);font-weight:800}
+.room.right{background:#4a3f12;border-color:var(--sun)}
+.room.sel{background:#3a2e63;border-color:var(--pink)}
+.room.seen i{opacity:.35}
+.cline{display:flex;justify-content:center;align-items:flex-end;flex-wrap:nowrap;margin:8px 0 10px}
+.cd{font-size:32px;font-weight:900;width:28px;text-align:center}
+.gap{width:22px;height:46px;margin:0 1px;background:#161d3a;border:1.5px dashed #5163a3;border-radius:8px;color:var(--sun);font-size:30px;font-weight:900;line-height:30px;padding:0}
+.gap.on{border-style:solid;border-color:var(--ok);background:#134b39}
+.gap.bad{border-color:var(--bad);background:#4b1d2a;animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cuts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip.sel{background:var(--sun);border-color:var(--sun);color:#3a2200}
+.pzrow{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.pzbox{width:min(58vw,260px)}
+.pzbox.sm{width:min(30vw,150px)}
+svg.pz{width:100%;height:auto;display:block}
+.pzs{fill:#ffe08a;stroke:#b86b1f;stroke-width:2}
+.pzs.on{fill:#ffb26b}
+.pzs.live{cursor:pointer}
+.pzn{font-size:22px;font-weight:900;fill:#3b0520}
+.bigfr{display:flex;align-items:center;gap:10px}
+.bigfr .bf{font-size:40px}
+.bigfr .bfl{font-size:13px;color:var(--dim);line-height:2.2}
+.party{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:10px}
+.chocbox{margin:6px 0}
+svg.choc{width:100%;height:auto;display:block}
+.chp{fill:#4a2c1a;stroke:#2a170c;stroke-width:2}
+.chp.on{fill:#a0522d}
+.askq{font-weight:800;font-size:17px;margin:14px 0 8px;text-align:center}
+.labs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.labcard{background:linear-gradient(160deg,#2a2347,#3b2f5f);border:1.5px solid #6a55b8;border-radius:18px;padding:12px;color:var(--ink);text-align:left}
+.labcard.hot{border-color:var(--sun);box-shadow:0 0 0 2px rgba(255,209,102,.35),0 0 18px rgba(255,209,102,.25)}
+.labcard .li{font-size:34px}
+.labcard .lt{font-weight:900;font-size:16px;margin-top:2px}
+.labcard .ld{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.4}
+.labcard .lm{font-size:12.5px;font-weight:800;margin-top:8px;color:var(--mint)}
+.labcard.hot .lm{color:var(--sun)}
+.whybtn{margin-top:10px}
+
+/* portrait tablet (about 700px and wider) */
+@media (min-width:700px){
+  .wrap{max-width:900px;padding:18px 24px}
+  .hud-in{max-width:900px}
+  .avatar{width:54px;height:54px;font-size:30px}
+  .hud-top{font-size:16px} .hud-top b{font-size:18px}
+  .xpbar{height:12px}
+  .streak{font-size:17px;padding:8px 13px}
+  h1{font-size:31px} h2{font-size:24px}
+  .sub{font-size:17px}
+  .card{padding:20px;border-radius:22px}
+  .btn{font-size:21px;padding:18px 18px;border-radius:18px}
+  .qtop .back{font-size:20px;padding:11px 18px}
+  .dt{width:13px;height:13px}
+  .timer{font-size:19px}
+  .qtype{font-size:14px}
+  .qtext{font-size:26px}
+  .opts{gap:12px}
+  .opt{font-size:23px;padding:18px 20px;border-radius:18px}
+  .opt.big{font-size:38px}
+  .fb{font-size:19px;padding:16px} .fb b.h{font-size:20px}
+  .work{font-size:19px}
+  .tplbox{font-size:28px}
+  .slot{min-width:64px;height:58px;line-height:54px;font-size:28px;border-radius:13px}
+  .pad{gap:11px}
+  .pad button{font-size:32px;padding:17px 0;border-radius:16px}
+  .pad .fn,.pad .nx{font-size:20px}
+  table.col td{width:52px;height:60px;font-size:30px}
+  .chip{font-size:21px;padding:14px 20px}
+  .oslot{font-size:21px;min-height:60px}
+  .mi{font-size:21px;padding:16px}
+  .srow .w{font-size:23px}
+  .bk{font-size:18px;padding:11px 16px}
+  .pk{font-size:24px;padding:16px 4px}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+  .step{font-size:19px;padding:14px}
+  .learn h3{font-size:25px}
+  .learn p{font-size:20px} .learn ul{font-size:19.5px} .learn .ex{font-size:20px}
+  .learn .oops,.learn .yay{font-size:18px}
+  table.pvt td{font-size:24px;min-width:44px;padding:8px} table.pvt th{font-size:14px;padding:6px}
+  .tool .t{font-size:19px} .tool .d{font-size:15px} .tool{padding:16px}
+  .tbig{font-size:26px}
+  .garden{grid-template-columns:repeat(4,1fr);gap:12px}
+  .plant .pe{font-size:46px} .plant .pn{font-size:16px} .plant .ps{font-size:14px}
+  .scard .t{font-size:19px}
+  .badge{font-size:15px;padding:9px 14px}
+  .week{gap:9px} .wd b{font-size:14px} .wd span{font-size:19px;height:24px}
+  .ptitle{font-size:27px}
+  .pask{font-size:21px}
+  .plmsg{font-size:19.5px;padding:15px 17px}
+  .hint{font-size:19px;padding:12px 15px}
+  .pack{gap:12px}
+  .pcol .ph{font-size:32px} .pcol .ph b{font-size:17px} .pcol .ph span{font-size:14px}
+  .pcol .pn{font-size:42px}
+  .pcol .pi{font-size:18px;min-height:44px}
+  .pcol .pb button{font-size:32px;padding:12px 0}
+  table.pvt.big td{font-size:32px;min-width:64px}
+  .roof{font-size:21px}
+  .floor .fl{font-size:14px}
+  .room{width:76px;padding:6px 0 8px}
+  .room i{font-size:16px;height:20px}
+  .room b{font-size:38px}
+  .room span{font-size:14px}
+  .cd{font-size:48px;width:42px}
+  .gap{width:32px;height:66px;font-size:42px;line-height:42px}
+  .pzbox{width:340px} .pzbox.sm{width:200px}
+  .bigfr .bf{font-size:58px} .bigfr .bfl{font-size:17px}
+  .askq{font-size:22px}
+  .labcard{padding:18px} .labcard .li{font-size:46px} .labcard .lt{font-size:21px} .labcard .ld{font-size:16px} .labcard .lm{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -1670,23 +1808,24 @@ function qHeader(){
 function confirmQuit(){
   var el=document.getElementById("quitZone"); if(!el) return;
   el.innerHTML='<div class="card"><p class="sub" style="margin:0 0 10px">Leave now? Answers you already gave are saved, but today only counts when you finish.</p>'+
-    '<div class="row"><button class="btn warm" onclick="clearTimer();home()">Leave</button><button class="btn ghost" onclick="document.getElementById(\'quitZone\').innerHTML=\'\'">Stay</button></div></div>';
+    '<div class="row"><button class="btn warm" onclick="leaveRun()">Leave</button><button class="btn ghost" onclick="document.getElementById(\'quitZone\').innerHTML=\'\'">Stay</button></div></div>';
 }
 var TYPELABEL={mcq:"Choose one", blanks:"Fill in", order:"Put in order", match:"Match", sort:"Sort them", pickall:"Tap all that are right", shade:"Shade it", task:"Notebook task", learn:"Learn"};
 function renderQ(){
   if(!R || R.ended) return;
   if(R.i >= R.items.length){ finish(false); return; }
-  R.lock=false;
+  R.lock=false; HINT=0; PL=null;
   var it=R.items[R.i], h=qHeader()+'<div id="quitZone"></div>';
+  if(it.t==="play"){ renderPlay(it); return; }
   if(it.t==="learn"){
     var l=LS[it.id];
-    h+='<div class="card learn"><div class="qtype" style="color:var(--sky)">Learn &middot; '+l.ch+'</div><h3>'+l.title+'</h3>'+l.html+'</div>'+
+    h+='<div class="card learn"><div class="qtype" style="color:var(--sky)">'+(it.school?'&#9999;&#65039; Now write it the school way':'Learn &middot; '+l.ch)+'</div><h3>'+l.title+'</h3>'+l.html+'</div>'+
        '<button class="btn mint" id="gotIt" onclick="gotIt()">Got it! &#10003;</button>';
     app.innerHTML=h; window.scrollTo(0,0); return;
   }
   var lbl = it.build ? "Build it" : (it.t==="mcq" && it.big ? "Pick the sign" : TYPELABEL[it.t]);
   h+='<div class="card'+(it.t==="task"?" task":"")+'"><div class="qtype">'+lbl+(it.src?'<span class="src">'+it.src.toUpperCase()+'</span>':'')+'</div>'+
-     '<div class="qtext">'+it.q+'</div><div id="body"></div></div><div id="fb"></div><div id="nextZone"></div>';
+     '<div class="qtext">'+it.q+'</div><div id="body"></div>'+(it.hints?'<div id="hintZone"></div><button class="btn ghost hintbtn" id="hintBtn" onclick="showHint()">&#128161; Need a hint?</button>':'')+'</div><div id="fb"></div><div id="nextZone"></div>';
   app.innerHTML=h; window.scrollTo(0,0);
   ({mcq:rMcq, blanks:rBlanks, order:rOrder, match:rMatch, sort:rSort, pickall:rPick, shade:rShade, task:rTask})[it.t](it);
 }
@@ -2655,7 +2794,7 @@ var KEY = "diksha_maths_daily_v1";
 var MIDTERM_KEY = "diksha_maths_midterm_v1";
 function blank(){
   return {v:1, xp:0, streak:0, best:0, lastDay:"", days:{}, sk:{}, wrong:{}, fixed:0, badges:[], log:[],
-          off:{}, n:12, done:{}, reads:0, perfect:0, tasks:{}, imp:0, updatedAt:0};
+          off:{}, n:12, done:{}, reads:0, perfect:0, tasks:{}, imp:0, labs:{}, updatedAt:0};
 }
 function load(){
   var d=blank();
@@ -2704,18 +2843,24 @@ function importMidterm(){
 /* ---------------- spaced review ---------------- */
 var GAPS=[0,1,2,4,7,14,30];        /* days until the next review for box 0..6 */
 var STRONG=4;                      /* box 4 = a 7-day gap = "strong" */
-function skState(id){ return S.sk[id] || {b:0, due:"", n:0, r:0, w:0, last:"", lw:false}; }
+function skState(id){ return S.sk[id] || {b:0, due:"", n:0, r:0, w:0, last:"", lw:false, h:0}; }
+/* a question she could get right by luck: Yes/No, True/False, a sign, or 3 choices */
+function guessable(it){ return !!it && it.t==="mcq" && it.o && it.o.length<=3; }
 /* mode "daily": a right answer moves the skill up one box, but only on the
    first try of the day. Any wrong answer, in any mode, drops it two boxes
-   (never below 1) and brings it back tomorrow. Returns +1, -1 or 0. */
-function gradeSkill(id, ok, mode){
+   (never below 1) and brings it back tomorrow.
+   A right answer on a guessable question only counts half: it takes two of
+   them (or one non-guessable right answer) to move the skill up.
+   Returns +1, -1 or 0. */
+function gradeSkill(id, ok, mode, guess){
   if(!SK[id]) return 0;
   var st=skState(id), t=todayISO(), move=0;
   var firstToday = st.last!==t;
   st.n++; if(ok) st.r++; else st.w++;
   if(SK[id].daily){ /* tables are drilled every day; keep stats only */ }
-  else if(!ok){ var nb=Math.max(1, st.b-2); if(nb!==st.b) move=-1; st.b=nb; st.due=addDays(t,1); }
-  else if(mode==="daily" && firstToday){ st.b = st.b===0 ? 3 : Math.min(6, st.b+1); st.due=addDays(t, GAPS[st.b]); move=1; }
+  else if(!ok){ var nb=Math.max(1, st.b-2); if(nb!==st.b) move=-1; st.b=nb; st.due=addDays(t,1); st.h=0; }
+  else if(mode==="daily" && firstToday && guess && !st.h){ st.h=1; if(st.b===0) st.b=1; st.due=addDays(t, GAPS[st.b]); }
+  else if(mode==="daily" && firstToday){ st.b = st.b===0 ? 3 : Math.min(6, st.b+1); st.due=addDays(t, GAPS[st.b]); st.h=0; move=1; }
   else if(st.b===0){ st.b=1; st.due=addDays(t,1); }
   st.last=t; st.lw=!ok;
   S.sk[id]=st;
@@ -2778,7 +2923,9 @@ function buildSession(total, extra){
     g.items.push(makeItem(c.sk));
     groups.push(g);
   });
-  var mist=p.mist.map(function(k){ try{ var it=JSON.parse(S.wrong[k].j); it.fromBank=1; return {ch:it.ch||it.tag||"mist", items:[it], mist:true}; }catch(e){ return null; } }).filter(Boolean);
+  var looked={};
+  var mist=p.mist.map(function(k){ try{ var it=JSON.parse(S.wrong[k].j); it.fromBank=1; var g={ch:it.ch||it.tag||"mist", items:[it], mist:true};
+    var l=labOf(it); if(l && !looked[l]){ looked[l]=1; g.items.unshift(quickLook(l)); } return g; }catch(e){ return null; } }).filter(Boolean);
   var warm=groups.filter(function(g){ return g.warm; }), main=interleave(groups.filter(function(g){ return !g.warm; }));
   /* mistakes go in the middle, never first */
   mist.forEach(function(m, k){ var at=Math.min(main.length, 2+k*4); main.splice(at, 0, m); });
@@ -2836,7 +2983,8 @@ var BADGES = {
   s14:["&#127941;","2 Weeks","A 14-day streak"], s30:["&#127942;","30 Days","A 30-day streak"],
   perfect:["&#127919;","Bullseye","A perfect daily practice"], buster:["&#128170;","Mistake Buster","Fixed 10 mistakes"],
   explorer:["&#129517;","Explorer","Tried every skill once"], bloom:["&#127800;","First Bloom","One whole chapter strong"],
-  garden:["&#127966;&#65039;","Full Garden","Every chapter strong"], reader:["&#128218;","Rule Reader","Opened 10 rule cards"]
+  garden:["&#127966;&#65039;","Full Garden","Every chapter strong"], reader:["&#128218;","Rule Reader","Opened 10 rule cards"],
+  lab:["&#129514;","Lab Explorer","Finished 3 different Concept Labs"]
 };
 function grant(id){ if(BADGES[id] && S.badges.indexOf(id)<0){ S.badges.push(id); return true; } return false; }
 function chapterSkills(ch){ return SKILLS.filter(function(s){ return s.ch===ch && !s.daily; }); }
@@ -2885,7 +3033,7 @@ function weekStrip(){
 }
 var WEEKDAY_FMT = {weekday:"short"};
 function home(){
-  clearTimer(); R=null;
+  clearTimer(); R=null; STASH=null; PL=null;
   var p=plan(S.n, false), t=todayISO();
   var rev=p.chosen.filter(function(c){ return c.why==="review"; }).length, nw=p.chosen.filter(function(c){ return c.why==="first" || c.why==="new"; }).length;
   var tot=p.units.length+p.chosen.length+p.mist.length;
@@ -2907,6 +3055,7 @@ function home(){
   h+='<div class="tools">'+
      '<button class="tool" onclick="startFix()"><div class="t">&#128170; Fix My Mistakes</div><div class="d">'+(wrongCount()?wrongCount()+' waiting':'Nothing waiting. Great!')+'</div></button>'+
      '<button class="tool" onclick="library()"><div class="t">&#128218; Rule Book</div><div class="d">Every rule, with practice</div></button></div>';
+  h+=labShelf();
   h+='<h2>My garden</h2><p class="sub" style="margin-top:-4px">Each chapter is a plant. Answer its questions right on different days and it grows into a flower.</p><div class="garden">';
   CHAPTERS.forEach(function(c){
     if(S.off[c.id] || !chapterSkills(c.id).length) return;
@@ -2928,7 +3077,7 @@ function papaHtml(){
   var sc=0, mx=0; last7.forEach(function(e){ sc+=e.s; mx+=e.m; });
   h+='<p class="sub" style="margin-top:10px"><b>Last 7 days:</b> '+last7.length+' of 7 days practised'+(mx?' &middot; '+Math.round(sc/mx*100)+'% right':'')+
      ' &middot; '+wrongCount()+' mistakes waiting.</p>';
-  h+='<p class="sub"><b>How it works:</b> each skill sits in a box from 0 to 6. A right answer moves it up one box and pushes the next review further away (1, 2, 4, 7, 14, then 30 days). A skill she gets right the very first time starts at the 4-day gap, because she has already learnt it in class. A wrong answer drops it two boxes and brings it back tomorrow with its rule card first. Green = strong (7+ days).</p>';
+  h+='<p class="sub"><b>How it works:</b> each skill sits in a box from 0 to 6. A right answer moves it up one box and pushes the next review further away (1, 2, 4, 7, 14, then 30 days). A skill she gets right the very first time starts at the 4-day gap, because she has already learnt it in class. A right answer on a question she could guess (Yes/No, True/False, a sign, or 3 choices) only counts half: it takes two of those to move a skill up. A wrong answer drops it two boxes and brings it back tomorrow with its rule card first. Green = strong (7+ days).</p>';
   h+='<div class="sktable">';
   CHAPTERS.forEach(function(c){
     var l=SKILLS.filter(function(s){ return s.ch===c.id; }); if(!l.length) return;
@@ -2943,6 +3092,8 @@ function papaHtml(){
   h+='</div>';
   h+='<p class="sub" style="margin-top:12px"><b>Questions per day</b> (2 tables, up to 2 mistakes, the rest from the schedule):</p><div class="row">'+
      [8,12,16].map(function(n){ return '<button class="btn '+(S.n===n?'warm':'ghost')+'" onclick="setN('+n+')">'+n+'</button>'; }).join("")+'</div>';
+  h+='<p class="sub" style="margin-top:12px"><b>Concept Labs:</b> each lab lets her play with a picture (laddoos, rooms, pizzas), then do one question with hints, then read the school method, then answer a &#34;why&#34; question. Labs never change the review boxes. Before an old mistake comes back, the first picture of its lab is shown, and every wrong answer offers &#34;Show me why&#34;. Labs played: '+
+     LAB_ORDER.map(function(id){ return LABS[id].name+' '+((S.labs&&S.labs[id])?S.labs[id].n:0); }).join(", ")+'.</p>';
   h+='<p class="sub" style="margin-top:12px"><b>Adding a lesson:</b> when a new chapter starts in class, share its worksheets with Claude in the Diksha study project and ask to add it to Daily Maths. New skills enter 2 a day, each with its rule card first, and join the schedule.</p>';
   h+='<div class="card"><button class="btn ghost" onclick="resetAsk()">Reset all progress</button><div id="resetZone"></div></div>';
   return h;
@@ -3018,7 +3169,9 @@ function startFix(){
     return;
   }
   keys.sort(function(a,b){ return S.wrong[b].n-S.wrong[a].n; });
-  var list=shuffle(keys.slice(0,10).map(function(k){ try{ var it=JSON.parse(S.wrong[k].j); it.fromBank=1; return it; }catch(e){ return null; } }).filter(Boolean));
+  var raw=shuffle(keys.slice(0,10).map(function(k){ try{ var it=JSON.parse(S.wrong[k].j); it.fromBank=1; return it; }catch(e){ return null; } }).filter(Boolean));
+  var list=[], looked={};
+  raw.forEach(function(it){ var l=labOf(it); if(l && !looked[l]){ looked[l]=1; list.push(quickLook(l)); } list.push(it); });
   runItems({id:"fix", mode:"practice", fixmode:true, title:"Fix My Mistakes"}, list);
 }
 
@@ -3029,10 +3182,11 @@ function feedback(ok, it, extra){
   if(R.lock) return; R.lock=true;
   R.results[R.i]=ok; R.max+=1;
   var fixedNow=false, t=todayISO();
-  if(ok){ R.score+=1; addXP(10); fixedNow=noteRight(it); }
-  else { addXP(2); noteWrong(it); }
-  if(it.sk){
-    var mv=gradeSkill(it.sk, ok, it.fromBank ? "practice" : R.s.mode);
+  if(ok){ R.score+=1; addXP(10); if(!it.lab) fixedNow=noteRight(it); }
+  else { addXP(2); if(!it.lab) noteWrong(it); }
+  var hb=document.getElementById("hintBtn"); if(hb) hb.classList.add("hide");
+  if(it.sk && !it.lab){
+    var mv=gradeSkill(it.sk, ok, it.fromBank ? "practice" : R.s.mode, guessable(it));
     if(mv>0) R.up=(R.up||0)+1;
     if(mv<0) R.down=(R.down||0)+1;
   }
@@ -3043,7 +3197,8 @@ function feedback(ok, it, extra){
   if(it.slip) h+='<div class="fb bad" style="background:#3b1d2e;border-color:#8a3a62"><b class="h">&#128269; An old slip</b>'+it.slip+'</div>';
   if(it.work) h+='<div class="work"><div class="wt">&#9999;&#65039; Model working</div>'+it.work+'</div>';
   var s=SK[it.sk];
-  if(!ok && s && s.learn && LS[s.learn]) h+='<button class="btn ghost" style="margin-top:10px" id="ruleBtn" onclick="toggleRule()">&#128216; Show me the rule</button><div id="ruleZone"></div>';
+  if(!ok && !it.lab && labOf(it)) h+='<button class="btn mint whybtn" id="whyBtn" onclick="showWhy()">&#128161; Show me why (play it)</button>';
+  if(!ok && !it.lab && s && s.learn && LS[s.learn]) h+='<button class="btn ghost" style="margin-top:10px" id="ruleBtn" onclick="toggleRule()">&#128216; Show me the rule</button><div id="ruleZone"></div>';
   document.getElementById("fb").innerHTML=h;
   nextBtn();
 }
@@ -3069,9 +3224,15 @@ function finish(){
     if(R.max && R.score===R.max){ S.perfect=(S.perfect||0)+1; addXP(20); bonus+=20; if(grant("perfect")) newB.push("perfect"); }
     if(grant("first")) newB.push("first");
   }
+  if(s.id==="lab"){
+    S.labs=S.labs||{}; var lr=S.labs[s.lab]||{n:0, last:""}; lr.n++; lr.last=t; S.labs[s.lab]=lr;
+    bonus=15; addXP(15);
+    if(Object.keys(S.labs).length>=3 && grant("lab")) newB.push("lab");
+  }
   checkBadges(newB);
   save();
-  if(pct>=70 && R.max) confetti(pct>=90?140:80);
+  if(s.id==="lab") confetti(90);
+  else if(pct>=70 && R.max) confetti(pct>=90?140:80);
   var tomorrow=SKILLS.filter(function(x){ var st=skState(x.id); return !x.daily && enabled(x) && st.b>0 && st.due<=addDays(t,1); }).length;
   var msg = !R.max ? "All read. Nice!" : pct>=90 ? "Brilliant. Your garden loves this." : pct>=70 ? "Strong work. The misses will come back tomorrow so you can beat them." :
             pct>=50 ? "Good effort. Read the rule cards for the red ones." : "Tricky day. That is how brains grow. These come back tomorrow with their rules first.";
@@ -3080,7 +3241,8 @@ function finish(){
     return '<div class="card" style="padding:11px"><div style="font-size:14.5px;font-weight:600">'+it.q+'</div>'+
       '<div style="font-size:14.5px;color:#7ee0b5;margin-top:6px">&#10141; '+ansText(it)+'</div></div>';
   }).join("");
-  var h='<h1>'+(s.id==="daily"?"Today&#39;s practice done!":(s.extra?"Extra round done":"Round done"))+'</h1>'+
+  if(s.id==="lab") msg = R.score===R.max ? "You played it, tried it and explained it. That is real understanding!" : "Good playing! Read the green answers below, then try this lab again another day.";
+  var h='<h1>'+(s.id==="lab"?LABS[s.lab].icon+" Lab done!":(s.id==="daily"?"Today&#39;s practice done!":(s.extra?"Extra round done":"Round done")))+'</h1>'+
     '<div class="card center"><div class="big" style="color:'+(pct>=70?"#3ddc97":"#ffd166")+'">'+R.score+'/'+R.max+'</div>'+
     '<p class="sub" style="margin:8px 0 0">'+msg+'</p>'+
     (bonus?'<p class="sub" style="margin:6px 0 0">+'+bonus+' XP bonus &middot; &#128293; '+S.streak+'-day streak</p>':'')+'</div>';
@@ -3088,14 +3250,413 @@ function finish(){
     (R.up?R.up+' skill'+(R.up>1?'s':'')+' grew':'')+(R.up&&R.down?' &middot; ':'')+(R.down?R.down+' will come back tomorrow':'')+'.'+
     (tomorrow?' Tomorrow: '+tomorrow+' review'+(tomorrow>1?'s':'')+' waiting.':'')+'</p></div>';
   if(newB.length) h+='<div class="card"><b>New badges!</b><div style="margin-top:8px">'+newB.map(function(b){ return '<span class="badge new">'+BADGES[b][0]+' '+BADGES[b][1]+'</span>'; }).join("")+'</div></div>';
-  if(wrong) h+='<h2>Look at these once more</h2><p class="sub">They are saved in <b>Fix My Mistakes</b>.</p>'+wrong;
+  if(wrong) h+='<h2>Look at these once more</h2><p class="sub">'+(s.id==="lab"?'Lab questions do not go into Fix My Mistakes.':'They are saved in <b>Fix My Mistakes</b>.')+'</p>'+wrong;
   else if(R.max) h+='<div class="card center"><div style="font-size:34px">&#11088;</div><b>Nothing wrong. Clean sweep!</b></div>';
   h+='<div class="row" style="margin-top:14px">';
-  if(s.mode==="practice" && s.card) h+='<button class="btn" onclick="startPractice(\''+s.card+'\')">5 more</button>';
+  if(s.id==="lab" && STASH) h+='<button class="btn" onclick="resumeStash()">Back to my practice &#9654;</button>';
+  else if(s.id==="lab") h+='<button class="btn" onclick="openLab(\''+s.lab+'\')">Play again</button>';
+  else if(s.mode==="practice" && s.card) h+='<button class="btn" onclick="startPractice(\''+s.card+'\')">5 more</button>';
   else if(s.fixmode) h+='<button class="btn" onclick="startFix()">Again</button>';
   else if(doneToday()) h+='<button class="btn" onclick="startExtra()">Extra round</button>';
-  h+='<button class="btn ghost" onclick="home()">Home</button></div>';
+  if(!(s.id==="lab" && STASH)) h+='<button class="btn ghost" onclick="home()">Home</button>';
+  h+='</div>';
   app.innerHTML=h; window.scrollTo(0,0); paintHud();
+}
+
+/* =======================================================================
+   CONCEPT LABS (added Dec 2026)
+   Each lab: Play scenes (tap a picture to see the idea) -> one guided try
+   with hints -> the school way (the rule card) -> a "why" check.
+   Lab items never touch the review boxes or the Mistakes Bank: the labs are
+   for understanding, the daily practice is what measures.
+   Before a banked mistake comes back, the first Play scene of its lab
+   ("quick look") is shown once per session. A wrong answer anywhere offers
+   "Show me why", which opens the lab and then returns to the same spot.
+   To add a lab: add scenes to SC, then one LABS entry (skills it explains,
+   chapter tag for old imported mistakes, guided items, why bank, card).
+   ======================================================================= */
+var PL = null;     /* state of the Play scene on screen */
+var STASH = null;  /* the practice run paused while a lab is open */
+
+function plDone(msg){
+  if(!PL || PL.done) { if(msg) plMsg(msg, true); return; }
+  PL.done=true;
+  if(msg) plMsg(msg, true);
+  document.getElementById("nextZone").innerHTML='<button class="btn mint" id="playNext" onclick="playNext()">I see it! &#10003;</button>';
+}
+function plMsg(html, good){
+  var z=document.getElementById("plMsg"); if(!z) return;
+  z.innerHTML = html ? '<div class="plmsg'+(good?" good":"")+'">'+html+'</div>' : "";
+}
+function playNext(){ if(!R || R.lock) return; R.lock=true; R.results[R.i]="L"; addXP(5); goNext(); }
+function renderPlay(it){
+  var sc=SC[it.sc], lab=LABS[it.lab];
+  PL={it:it, done:false};
+  var h=qHeader()+'<div id="quitZone"></div>'+
+    '<div class="card play"><div class="qtype" style="color:var(--sun)">'+(it.quick?"Quick look":"Play")+' &middot; '+lab.icon+' '+lab.name+'</div>'+
+    '<h3 class="ptitle">'+sc.title+'</h3><div class="pask" id="plAsk"></div><div id="plZone"></div><div id="plMsg"></div></div>'+
+    '<div id="nextZone"></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+  sc.start(it.d);
+  sc.draw();
+}
+
+/* ---------------- shared pictures ---------------- */
+function slicePath(cx, cy, r, i, parts){
+  if(parts===1) return {d:null, lx:cx, ly:cy};
+  var a0=(i/parts)*2*Math.PI-Math.PI/2, a1=((i+1)/parts)*2*Math.PI-Math.PI/2, am=(a0+a1)/2;
+  var x0=cx+r*Math.cos(a0), y0=cy+r*Math.sin(a0), x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+  return {d:'M'+cx+' '+cy+' L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+r+' '+r+' 0 '+((a1-a0)>Math.PI?1:0)+' 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z',
+          lx:cx+r*0.6*Math.cos(am), ly:cy+r*0.6*Math.sin(am)};
+}
+/* a pizza: parts slices, on = {k:1} taken, labels = {k:text}, tapFn = name of global fn(k) or "" */
+function pizzaSvg(parts, on, labels, tapFn, idp){
+  var S2=200, cx=100, cy=100, r=88, h='<svg class="pz" viewBox="0 0 '+S2+' '+S2+'">';
+  h+='<circle cx="'+cx+'" cy="'+cy+'" r="96" fill="#d98a3a"/>';
+  for(var i=0;i<parts;i++){
+    var p=slicePath(cx, cy, r, i, parts), cls='pzs'+(on[i]?" on":"")+(tapFn?" live":"");
+    var tap=tapFn ? ' onclick="'+tapFn+'('+i+')" id="'+idp+i+'"' : '';
+    h+= p.d ? '<path class="'+cls+'"'+tap+' d="'+p.d+'"/>' : '<circle class="'+cls+'"'+tap+' cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>';
+    if(on[i] && !labels[i]) h+='<circle cx="'+p.lx.toFixed(1)+'" cy="'+p.ly.toFixed(1)+'" r="'+(parts>6?7:10)+'" fill="#b3261e" pointer-events="none"/>';
+    if(labels[i]) h+='<text x="'+p.lx.toFixed(1)+'" y="'+(p.ly+8).toFixed(1)+'" text-anchor="middle" class="pzn" pointer-events="none">'+labels[i]+'</text>';
+  }
+  return h+'</svg>';
+}
+/* a chocolate bar: parts pieces, the first `shaded` are yours */
+function chocSvg(parts, shaded){
+  var W=320, H=80, pw=W/parts, h='<svg class="choc" viewBox="0 0 '+(W+8)+' '+(H+8)+'">';
+  for(var i=0;i<parts;i++) h+='<rect x="'+(4+i*pw).toFixed(1)+'" y="4" width="'+pw.toFixed(1)+'" height="'+H+'" rx="4" class="chp'+(i<shaded?" on":"")+'"/>';
+  return h+'</svg>';
+}
+function bigFrac(n, d, top, bot){
+  return '<div class="bigfr"><div class="bf">'+F('<b>'+n+'</b>','<b>'+d+'</b>')+'</div>'+
+    (top?'<div class="bfl"><div>&#11014;&#65039; '+top+'</div><div>&#11015;&#65039; '+bot+'</div></div>':'')+'</div>';
+}
+function plural(n, one, many){ return n+" "+(n===1?one:(many||one+"s")); }
+
+/* =======================================================================
+   SCENES
+   ======================================================================= */
+var SC = {};
+
+/* --- Number House 1: pack laddoos in trucks, crates, boxes and loose --- */
+var PACK=[["th","&#128666;","Trucks","1,000 each",1000],["h","&#128230;","Crates","100 each",100],["t","&#127873;","Boxes","10 each",10],["o","&#128992;","Loose","1 each",1]];
+SC.pack = {
+  title:"&#128992; The Laddoo Shop",
+  make:function(){
+    var z=pick(["h","t"]), d={th:ri(1,9), h:ri(1,9), t:ri(1,9), o:ri(1,9)}; d[z]=0;
+    return {N:d.th*1000+d.h*100+d.t*10+d.o, zero:z};
+  },
+  start:function(d){ PL.N=d.N; PL.zero=d.zero; PL.c={th:0,h:0,t:0,o:0}; },
+  total:function(){ return PL.c.th*1000+PL.c.h*100+PL.c.t*10+PL.c.o; },
+  draw:function(){
+    document.getElementById("plAsk").innerHTML='Diksha&#39;s shop must send exactly <b class="hl">'+fmtIN(PL.N)+'</b> laddoos to a party. Tap <b>+</b> and <b>&minus;</b> to pack them.';
+    var h='<div class="pack">';
+    PACK.forEach(function(p){
+      var n=PL.c[p[0]], icons=""; for(var i=0;i<n;i++) icons+=p[1];
+      h+='<div class="pcol"><div class="ph">'+p[1]+'<b>'+p[2]+'</b><span>'+p[3]+'</span></div>'+
+         '<div class="pn" id="pk_'+p[0]+'">'+n+'</div><div class="pi">'+(icons||"&nbsp;")+'</div>'+
+         '<div class="pb"><button onclick="packTap(\''+p[0]+'\',-1)">&minus;</button><button onclick="packTap(\''+p[0]+'\',1)">+</button></div></div>';
+    });
+    h+='</div>';
+    var T=SC.pack.total(), c=PL.c;
+    h+='<table class="pvt big"><tr><th>Th</th><th>H</th><th>T</th><th>O</th></tr><tr>'+
+       ["th","h","t","o"].map(function(k){ return '<td'+(c[k]===0&&T>=1000?' class="hl"':'')+'>'+c[k]+'</td>'; }).join("")+'</tr></table>';
+    h+='<div class="ex center">'+c.th+' &times; 1000 + '+c.h+' &times; 100 + '+c.t+' &times; 10 + '+c.o+' = <b>'+fmtIN(T)+'</b></div>';
+    document.getElementById("plZone").innerHTML=h;
+    if(T===PL.N){
+      var room = PL.zero==="h" ? "Hundreds" : "Tens", short = String(PL.N).replace("0","");
+      plDone('&#127881; Packed! No '+(PL.zero==="h"?"crates":"boxes")+' this time, so the <b>'+room+'</b> room gets a <b>0</b>. '+
+        'Without that 0 the number would shrink to '+fmtIN(+short)+'. A zero keeps the room so nobody slides over.');
+    } else if(!PL.done){
+      plMsg(T>PL.N ? 'Too many laddoos! Take some out.' : (T===0 ? '' : 'Packed '+fmtIN(T)+' so far. Keep going!'), false);
+    }
+  }
+};
+function packTap(k, s){ if(!PL || !PL.c || R.lock || PL.done) return; var v=PL.c[k]+s; if(v<0||v>9) return; PL.c[k]=v; SC.pack.draw(); }
+
+/* --- Number House 2: each digit lives in a room --- */
+var ROOMS=["Lakhs","Ten Thousands","Thousands","Hundreds","Tens","Ones"], ROOMSH=["L","TTh","Th","H","T","O"];
+SC.rooms = {
+  title:"&#127968; The Number House",
+  make:function(){
+    return until(function(){
+      var d=randDigits(6), z=ri(1,4); d[z]=0;
+      var nz=[]; for(var i=0;i<6;i++){ if(d[i]!==0 && i<5) nz.push(i); }
+      if(nz.length<3) return null;
+      return {dg:d, stars:shuffle(nz).slice(0,3).sort()};
+    });
+  },
+  start:function(d){ PL.dg=d.dg; PL.stars=d.stars; PL.seen={}; PL.sel=-1; },
+  draw:function(){
+    var dg=PL.dg, N=+dg.join("");
+    document.getElementById("plAsk").innerHTML='Every digit of <b class="hl">'+fmtIN(N)+'</b> lives in its own room. Tap each &#11088; digit to see what it is really worth.';
+    var cell=function(i){
+      var cls="room"+(i===PL.sel?" sel":"")+(PL.sel>=0 && i>PL.sel?" right":"")+(PL.seen[i]?" seen":"");
+      return '<button class="'+cls+'" onclick="roomTap('+i+')">'+(PL.stars.indexOf(i)>=0?'<i>&#11088;</i>':'<i>&nbsp;</i>')+'<b>'+dg[i]+'</b><span>'+ROOMSH[i]+'</span></button>';
+    };
+    var h='<div class="house"><div class="roof">&#127968; Number House</div><div class="floors">'+
+      '<div class="floor"><div class="fl">Lakhs floor</div><div class="rms">'+cell(0)+'</div></div>'+
+      '<div class="floor"><div class="fl">Thousands floor</div><div class="rms">'+cell(1)+cell(2)+'</div></div>'+
+      '<div class="floor"><div class="fl">Ones floor</div><div class="rms">'+cell(3)+cell(4)+cell(5)+'</div></div></div></div>';
+    document.getElementById("plZone").innerHTML=h;
+    var left=PL.stars.filter(function(i){ return !PL.seen[i]; }).length;
+    if(PL.sel>=0){
+      var i=PL.sel, k=5-i, v=dg[i];
+      var msg = v===0 ? '<b>0</b> lives in the <b>'+ROOMS[i]+'</b> room. 0 of anything is 0, but it holds the room so the other digits stay put.'
+        : '<b>'+v+'</b> lives in the <b>'+ROOMS[i]+'</b> room. It has <b>'+plural(k,"digit")+'</b> on its right (the yellow rooms), so write '+v+' and '+plural(k,"zero")+': <b class="hl">'+fmtIN(v*pow10(k))+'</b>';
+      if(!left) plDone(msg+'<br><br>&#127881; That is the zero trick: <b>count the rooms on the right, write that many zeros.</b>');
+      else plMsg(msg+(PL.stars.indexOf(i)>=0?'<br>'+left+' more &#11088; to go.':''), false);
+    }
+  }
+};
+function roomTap(i){ if(!PL || !PL.dg || R.lock) return; PL.sel=i; PL.seen[i]=1; SC.rooms.draw(); }
+
+/* --- Number House 3: commas are the floor lines --- */
+SC.commas = {
+  title:"&#128207; Where do the commas go?",
+  make:function(){ return {dg:randDigits(7), sys:Math.random()<0.6?"IN":"INT"}; },
+  start:function(d){
+    PL.dg=d.dg; PL.sys=d.sys; PL.put={}; PL.bad=-1;
+    var s=fmt(d.sys, +d.dg.join("")), pos=0, need=[];
+    for(var i=0;i<s.length;i++){ if(s.charAt(i)===",") need.push(pos); else pos++; }
+    PL.need=need; /* gap g sits before digit g */
+  },
+  draw:function(){
+    var IN=PL.sys==="IN", N=+PL.dg.join("");
+    document.getElementById("plAsk").innerHTML='<b>'+(IN?"Indian":"International")+' system.</b> '+
+      (IN?'Count 3 digits from the right, then every 2.':'Count 3 digits from the right, then every 3.')+' Tap the gaps where commas go.';
+    var h='<div class="cline">';
+    for(var g=0; g<PL.dg.length; g++){
+      if(g>0){
+        var on=PL.put[g], cls="gap"+(on?" on":"")+(PL.bad===g?" bad":"");
+        h+='<button class="'+cls+'" onclick="gapTap('+g+')">'+(on?",":"")+'</button>';
+      }
+      h+='<span class="cd">'+PL.dg[g]+'</span>';
+    }
+    h+='</div>';
+    var all=PL.need.every(function(g){ return PL.put[g]; });
+    if(all) h+='<div class="ex center" style="font-size:22px"><b>'+fmt(PL.sys, N)+'</b></div>';
+    document.getElementById("plZone").innerHTML=h;
+    if(all) plDone('&#127881; Each comma is a floor line. Now read it floor by floor:<br><b>'+cap(IN?nameIN(N):nameINT(N))+'</b>');
+    else if(PL.bad>=0) plMsg('Not there. Start at the <b>right end</b> and count '+(IN?'3, then 2':'3, then 3')+'.', false);
+    else plMsg('', false);
+  }
+};
+function gapTap(g){
+  if(!PL || !PL.need || R.lock || PL.done) return;
+  if(PL.need.indexOf(g)>=0){ PL.put[g]=1; PL.bad=-1; } else PL.bad=g;
+  SC.commas.draw();
+}
+
+/* --- Pizza Kitchen 1: cut and take --- */
+SC.cut = {
+  title:"&#127829; Cut the pizza",
+  make:function(){ var b=pick([3,4,6,8]); return {a:ri(1,b-1), b:b}; },
+  start:function(d){ PL.a=d.a; PL.b=d.b; PL.cut=1; PL.on={}; },
+  count:function(){ return Object.keys(PL.on).length; },
+  draw:function(){
+    document.getElementById("plAsk").innerHTML='Your plate needs <b class="hl">'+F(PL.a,PL.b)+'</b> of a pizza. First choose the cut, then tap the slices you take.';
+    var n=SC.cut.count();
+    var h='<div class="cuts">'+[1,2,3,4,6,8].map(function(c){ return '<button class="chip'+(PL.cut===c?" sel":"")+'" onclick="cutTap('+c+')">'+(c===1?"whole":c+" slices")+'</button>'; }).join("")+'</div>'+
+      '<div class="pzrow"><div class="pzbox">'+pizzaSvg(PL.cut, PL.on, {}, "sliceTap", "pz")+'</div>'+
+      bigFrac(n, PL.cut, "top: slices on your plate", "bottom: equal slices in the pizza")+'</div>';
+    document.getElementById("plZone").innerHTML=h;
+    if(PL.cut===PL.b && n===PL.a) plDone('&#127881; '+F(PL.a,PL.b)+' means the pizza is cut into <b>'+PL.b+' equal slices</b> (the bottom) and you took <b>'+PL.a+'</b> (the top).');
+    else if(PL.cut!==PL.b && n>0) plMsg('Look at the bottom number: how many equal slices should the pizza have?', false);
+    else plMsg('', false);
+  }
+};
+function cutTap(c){ if(!PL || PL.cut===undefined || R.lock || PL.done) return; PL.cut=c; PL.on={}; SC.cut.draw(); }
+function sliceTap(k){ if(!PL || PL.on===undefined || R.lock || PL.done) return; if(PL.on[k]) delete PL.on[k]; else PL.on[k]=1; SC.cut.draw(); }
+
+/* --- Pizza Kitchen 2: more pieces, same chocolate --- */
+SC.more = {
+  title:"&#127851; More pieces, same chocolate",
+  make:function(){ var p=pick([[1,2],[1,3],[2,3],[1,4],[3,4]]); return {n:p[0], d:p[1]}; },
+  start:function(d){ PL.n=d.n; PL.d=d.d; PL.k=1; PL.asked=false; PL.wrong=false; },
+  draw:function(){
+    var n=PL.n, d=PL.d, k=PL.k, canCut=d*k*2<=16;
+    document.getElementById("plAsk").innerHTML='You own <b class="hl">'+F(n,d)+'</b> of this chocolate bar. Tap <b>Cut every piece in 2</b> and watch.';
+    var list=[]; for(var m=1;m<=k;m*=2) list.push(F(n*m, d*m));
+    var h='<div class="chocbox">'+chocSvg(d*k, n*k)+'</div><div class="ex center" style="font-size:22px">'+list.join(" = ")+'</div>';
+    if(canCut && !PL.done) h+='<button class="btn warm" onclick="chocCut()">&#9986;&#65039; Cut every piece in 2</button>';
+    if(k>=4 || (!canCut && k>=2)){
+      h+='<div class="askq">Did your chocolate get any bigger?</div><div class="row"><button class="btn ghost" onclick="chocAns(1)">Yes, more!</button><button class="btn ghost" onclick="chocAns(0)">No, the same</button></div>';
+    }
+    document.getElementById("plZone").innerHTML=h;
+    if(PL.done) return;
+    if(PL.wrong) plMsg('Look again: the shaded part covers exactly the same length of the bar. You have <b>more pieces</b>, but each piece is <b>smaller</b>.', false);
+  }
+};
+function chocCut(){ if(!PL || !PL.k || R.lock || PL.done) return; if(PL.d*PL.k*2>16) return; PL.k*=2; SC.more.draw(); }
+function chocAns(yes){
+  if(!PL || !PL.k || R.lock || PL.done) return;
+  if(yes){ PL.wrong=true; SC.more.draw(); return; }
+  SC.more.draw();
+  plDone('&#127881; Same chocolate! Each time, the <b>top and the bottom were both multiplied by 2</b>. That is why '+F(PL.n,PL.d)+' = '+F(PL.n*PL.k, PL.d*PL.k)+'. These are <b>equivalent fractions</b>.');
+}
+
+/* --- Pizza Kitchen 3: a pizza party (mixed to improper) --- */
+SC.party = {
+  title:"&#127881; Pizza party: count the slices",
+  make:function(){ var d=pick([3,4]), W=ri(1,2); return {W:W, d:d, n:ri(1,d-1)}; },
+  start:function(d){ PL.W=d.W; PL.d=d.d; PL.n=d.n; PL.cutDone=false; PL.lab={}; PL.cnt=0; },
+  draw:function(){
+    var W=PL.W, d=PL.d, n=PL.n, T=W*d+n;
+    document.getElementById("plAsk").innerHTML='The party has <b class="hl">'+MX(W,n,d)+'</b> pizzas: '+plural(W,"whole pizza")+' and '+F(n,d)+' of one more. '+
+      (PL.cutDone ? 'Now tap every pepperoni slice to count it.' : 'Cut the whole pizzas the same way first.');
+    var h='<div class="party">';
+    for(var w=0; w<W; w++){
+      var on={}, lb={}; for(var i=0;i<(PL.cutDone?d:1);i++){ on[i]=1; if(PL.lab["w"+w+"_"+i]) lb[i]=PL.lab["w"+w+"_"+i]; }
+      h+='<div class="pzbox sm">'+pizzaSvg(PL.cutDone?d:1, on, lb, PL.cutDone?"partyTapW"+w:"", "pw"+w+"_")+'</div>';
+    }
+    var on2={}, lb2={}; for(var j=0;j<n;j++){ on2[j]=1; if(PL.lab["p_"+j]) lb2[j]=PL.lab["p_"+j]; }
+    h+='<div class="pzbox sm">'+pizzaSvg(d, on2, lb2, PL.cutDone?"partyTapP":"", "pp_")+'</div></div>';
+    if(!PL.cutDone) h+='<button class="btn warm" onclick="partyCut()">&#9986;&#65039; Cut the whole pizzas into '+d+' slices too</button>';
+    else h+='<div class="ex center">Slices counted: <b style="font-size:24px">'+PL.cnt+'</b></div>';
+    document.getElementById("plZone").innerHTML=h;
+    if(PL.cnt===T) plDone('&#127881; <b>'+W+' &times; '+d+' = '+(W*d)+'</b> slices from the whole pizzas, <b>+ '+n+'</b> more = <b>'+T+'</b> slices. '+
+      'Every slice is still '+F(1,d)+' of a pizza, so the bottom stays <b>'+d+'</b>:<br><span style="font-size:22px">'+MX(W,n,d)+' = '+F(T,d)+'</span>');
+  }
+};
+function partyCut(){ if(!PL || PL.W===undefined || R.lock) return; PL.cutDone=true; SC.party.draw(); }
+function partyCount(key){
+  if(!PL || !PL.cutDone || R.lock || PL.done || PL.lab[key]) return;
+  PL.cnt++; PL.lab[key]=String(PL.cnt); SC.party.draw();
+}
+function partyTapP(k){ partyCount("p_"+k); }
+function partyTapW0(k){ partyCount("w0_"+k); }
+function partyTapW1(k){ partyCount("w1_"+k); }
+
+/* =======================================================================
+   GUIDED TRIES AND WHY CHECKS
+   ======================================================================= */
+var LX={lab:true};
+function shufMK(q, right, wrongs, why){ return MQ(q, right, wrongs, why, {lab:true}); }
+var GUIDE = {
+  pv:function(){
+    /* the asked digit must appear only once, or the question has two answers */
+    var r=until(function(){ var d=randDigits(6), i=ri(0,3); if(d[i]===0) return null;
+      return d.filter(function(x){ return x===d[i]; }).length===1 ? {d:d, i:i} : null; });
+    var d=r.d, i=r.i, N=+d.join(""), k=5-i, v=d[i]*pow10(k);
+    return NUM("What is the <b>place value</b> of <b>"+d[i]+"</b> in <b>"+fmtIN(N)+"</b>? (no commas needed)", String(v),
+      d[i]+" sits in the "+ROOMS[i]+" room, with "+plural(k,"digit")+" on its right, so it is "+d[i]+" with "+plural(k,"zero")+" = <b>"+fmtIN(v)+"</b>.",
+      {lab:true, sk:"pv", w:{0:7}, hints:["Which room does "+d[i]+" live in? Point at it with your pencil.",
+        "Count the digits on its <b>right</b>: "+plural(k,"digit")+".", "Write "+d[i]+" and then "+plural(k,"zero")+"."]});
+  },
+  expand:function(){
+    var d=randDigits(6), z=ri(1,4); d[z]=0;
+    var N=+d.join(""), parts=[];
+    for(var i=0;i<6;i++){ if(d[i]) parts.push(d[i]+" &times; "+fmtIN(pow10(5-i))); }
+    return NUM("Write as one number: <b>"+parts.join(" + ")+"</b>", String(N),
+      "Fill each room, and put 0 in any room nobody lives in: <b>"+fmtIN(N)+"</b>.",
+      {lab:true, sk:"expand", w:{0:7}, hints:["This number has 6 rooms: L, TTh, Th, H, T, O.", "Which room has <b>nobody</b> in it? It gets a <b>0</b>.",
+        "Write the digits from the Lakhs room down to the Ones room."]});
+  },
+  m2i:function(){
+    var d=ri(3,9), W=ri(1,4), n=ri(1,d-1), T=W*d+n;
+    return FRA("Turn "+MX(W,n,d)+" into an improper fraction.", String(T), String(d),
+      W+" &times; "+d+" = "+(W*d)+", + "+n+" = "+T+". The slices are still "+F(1,d)+" each, so the bottom stays "+d+": <b>"+F(T,d)+"</b>.",
+      {lab:true, sk:"m2i", hints:["Each whole pizza has <b>"+d+"</b> slices. How many slices in "+plural(W,"whole pizza")+"? "+W+" &times; "+d+".",
+        "Now add the extra "+n+" slices.", "The bottom number <b>never changes</b>. It stays "+d+"."]});
+  },
+  equiv:function(){
+    var p=pick([[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[3,5]]), k=ri(2,5);
+    return BL("Fill the missing number.", F(p[0],p[1])+" = "+F("[[0]]", p[1]*k), [String(p[0]*k)],
+      "The bottom went from "+p[1]+" to "+(p[1]*k)+": that is &times; "+k+". Do the same to the top: "+p[0]+" &times; "+k+" = <b>"+(p[0]*k)+"</b>.",
+      {lab:true, sk:"equiv", hints:["What did the bottom get multiplied by? "+p[1]+" &times; ? = "+(p[1]*k), "Cutting every piece into "+k+" means the top is multiplied by "+k+" too."]});
+  }
+};
+var WHY = {
+  house:[
+    function(){ return shufMK("In <b>3,056</b>, why do we write a <b>0</b>?", "It keeps the hundreds room, so 5 and 6 stay in their rooms",
+      ["It makes the number look neat", "It makes the number bigger"], "Without the 0, 3,056 would become 356. The 0 says &#34;no crates of 100&#34; and keeps every digit in its room."); },
+    function(){ return shufMK("The 4 in <b>4,20,000</b> is worth 4,00,000, not 4. Why?", "It lives in the lakhs room, so it counts 4 lakhs",
+      ["4 is the biggest digit", "The first digit is always worth the most zeros"], "A digit&#39;s value depends on its room. 4 has 5 digits on its right, so it is 4 with 5 zeros."); },
+    function(){ return shufMK("Why do we put commas in big numbers?", "They mark the floors (periods), so the number is easy to read",
+      ["They make the number bigger", "They show where to stop counting"], "Commas are floor lines: ones, thousands, lakhs. They do not change the number."); }
+  ],
+  pizza:[
+    function(){ return shufMK("When "+MX(2,3,4)+" becomes "+F(11,4)+", why does the bottom stay <b>4</b>?", "Every slice is still a quarter of a pizza",
+      ["Because we added 4", "The bottom always stays the same as the whole number"], "We only counted the slices. Their size did not change, so the bottom stays 4."); },
+    function(){ return shufMK("One pizza is shared by <b>3</b> friends. Another is shared by <b>5</b> friends. Who gets the bigger slice?", "The 3 friends: fewer people, bigger slices",
+      ["The 5 friends: 5 is bigger", "Both slices are the same"], "Same top, so look at the bottom: the smaller bottom gives the bigger slice. "+F(1,3)+" &gt; "+F(1,5)+"."); },
+    function(){ return shufMK("Why is "+F(1,2)+" the same as "+F(4,8)+"?", "Same amount of pizza, just cut into more, smaller slices",
+      ["4 and 8 are bigger numbers", "They are not the same"], "Top and bottom were both multiplied by 4. The amount did not change."); }
+  ]
+};
+
+/* =======================================================================
+   THE LABS
+   ======================================================================= */
+var LABS = {
+  house:{icon:"&#127968;", name:"Number House", kid:"Laddoo shop, rooms and commas",
+    scenes:["pack","rooms","commas"], guide:["pv","expand"], card:{pv:"pvfv", expand:"zero"},
+    tags:["ch1"], skills:["pv","pvsum","period","names","figures","expand","make","succ","order","ch1facts"]},
+  pizza:{icon:"&#127829;", name:"Pizza Kitchen", kid:"Cut pizzas, share chocolate, count slices",
+    scenes:["cut","more","party"], guide:["m2i","equiv"], card:{m2i:"mad", equiv:"equiv"},
+    tags:["ch5"], skills:["shade","ftypes","m2i","i2m","equiv","simplest","cmpfr","orderfr","addfr","fracof","fstory","ch5facts"]}
+};
+var LAB_ORDER = ["house","pizza"];
+function labOfSkill(sk){ for(var i=0;i<LAB_ORDER.length;i++){ if(LABS[LAB_ORDER[i]].skills.indexOf(sk)>=0) return LAB_ORDER[i]; } return null; }
+function labOf(it){
+  if(!it) return null;
+  if(it.sk) return labOfSkill(it.sk);
+  var tag=it.tag||it.ch;
+  for(var i=0;i<LAB_ORDER.length;i++){ if(LABS[LAB_ORDER[i]].tags.indexOf(tag)>=0) return LAB_ORDER[i]; }
+  return null;
+}
+function playItem(lab, sc, quick){ return {t:"play", lab:lab, sc:sc, d:SC[sc].make(), quick:!!quick}; }
+function quickLook(lab){ return playItem(lab, LABS[lab].scenes[0], true); }
+function buildLab(id){
+  var L=LABS[id], list=L.scenes.map(function(sc){ return playItem(id, sc, false); });
+  var g=pick(L.guide);
+  list.push(GUIDE[g]());
+  list.push({t:"learn", id:L.card[g], school:true});
+  list.push(pick(WHY[id])());
+  return list;
+}
+/* how many banked mistakes each lab explains */
+function labMistakes(){
+  var out={};
+  Object.keys(S.wrong).forEach(function(k){
+    var it=null; try{ it=JSON.parse(S.wrong[k].j); }catch(e){}
+    var l=labOf(it); if(l) out[l]=(out[l]||0)+1;
+  });
+  return out;
+}
+function openLab(id){
+  if(!LABS[id]) return;
+  STASH = (R && !R.ended && R.s.mode!=="lab") ? R : null;
+  runItems({id:"lab", mode:"lab", lab:id, title:LABS[id].name}, buildLab(id));
+}
+function showWhy(){ var it=R && R.items[R.i], l=labOf(it); if(l) openLab(l); }
+function resumeStash(){
+  if(!STASH) return home();
+  R=STASH; STASH=null; R.ended=false;
+  goNext();
+}
+function leaveRun(){ clearTimer(); if(STASH && R && R.s.mode==="lab"){ resumeStash(); return; } STASH=null; home(); }
+var HINT=0;
+function showHint(){
+  var it=R && R.items[R.i]; if(!it || !it.hints || R.lock) return;
+  if(HINT>=it.hints.length) return;
+  var z=document.getElementById("hintZone");
+  z.innerHTML+='<div class="hint">&#128161; '+it.hints[HINT]+'</div>';
+  HINT++;
+  var b=document.getElementById("hintBtn");
+  if(b){ if(HINT>=it.hints.length) b.classList.add("hide"); else b.innerHTML="&#128161; Another hint"; }
+}
+function labShelf(){
+  var mm=labMistakes(), ids=LAB_ORDER.slice().sort(function(a,b){ return (mm[b]||0)-(mm[a]||0); });
+  var h='<h2>&#129514; Concept Labs</h2><p class="sub" style="margin-top:-4px">Play with the idea first. Then try it, then write it the school way.</p><div class="labs">';
+  ids.forEach(function(id){
+    var L=LABS[id], m=mm[id]||0, done=(S.labs && S.labs[id]) ? S.labs[id].n : 0;
+    h+='<button class="labcard'+(m?" hot":"")+'" onclick="openLab(\''+id+'\')"><div class="li">'+L.icon+'</div><div class="lt">'+L.name+'</div><div class="ld">'+L.kid+'</div>'+
+       '<div class="lm">'+(m ? '&#128170; '+plural(m,"mistake")+' to beat. Start here!' : (done ? '&#10003; Played '+plural(done,"time") : '&#10024; New'))+'</div></button>';
+  });
+  return h+'</div>';
 }
 
 /* =======================================================================
