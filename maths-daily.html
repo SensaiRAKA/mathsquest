@@ -340,8 +340,16 @@ svg.choc{width:100%;height:auto;display:block}
 .labcard .lm{font-size:12.5px;font-weight:800;margin-top:8px;color:var(--tmint)}
 .labcard.hot .lm{color:var(--tsun)}
 .whybtn{margin-top:10px}
+.pred{background:#2e2b1f;border:1.5px dashed var(--sun);border-radius:14px;padding:11px 13px;margin:6px 0 10px}
+.pred .pq{font-size:16px;line-height:1.5}
+.pred .po{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pred.done{border-style:solid;opacity:.9}
+html.day .pred{background:#fff8e6}
+.verdict{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(127,127,127,.4)}
+.play.mini{margin-top:10px}
+.play.mini .room{width:46px}
 .retry{background:var(--h3b2f14);border:1.5px solid var(--hc9a33a);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:15.5px;line-height:1.55}
-.retry b{font-size:17px;display:block;margin-bottom:2px}
+.retry>b{font-size:17px;display:block;margin-bottom:2px}
 .retry .row{margin-top:8px}
 .opt.gone,.chip.gone{opacity:.35;text-decoration:line-through}
 .xpp{float:right;font-size:13px;background:rgba(255,209,102,.18);color:var(--tsun);border-radius:999px;padding:2px 9px;margin-left:8px}
@@ -458,7 +466,9 @@ svg.choc{width:100%;height:auto;display:block}
   .play .ex{font-size:21px;padding:13px 16px}
   .pask{font-size:21px}
   .plmsg{font-size:19.5px;padding:15px 17px}
-  .retry{font-size:19px;padding:15px 18px} .retry b{font-size:21px}
+  .retry{font-size:19px;padding:15px 18px} .retry>b{font-size:21px}
+  .pred .pq{font-size:20px} .pred{padding:14px 17px}
+  .play.mini .room{width:64px}
   .xpp{font-size:16px}
   .hint{font-size:19px;padding:12px 15px}
   .pack{gap:12px}
@@ -1999,11 +2009,11 @@ function retryBanner(it){
   if(it.t==="mcq" && it.gone){ Object.keys(it.gone).forEach(function(k){ var el=document.getElementById("o"+k); if(el){ el.disabled=true; el.classList.add("gone"); } }); }
   var s=SK[it.sk], l=labOf(it), h='<div class="retry"><b>&#129300; Not yet! Have one more go.</b><div>'+(NUDGE[it.t]||"Try once more.")+'</div><div class="row">';
   if(s && s.learn && LS[s.learn]) h+='<button class="btn ghost" id="ruleBtn" onclick="toggleRule()">&#128216; Peek at the rule</button>';
-  if(l && !it.lab && SHOWME[l]) h+='<button class="btn ghost" id="picBtn" onclick="showPicture()">&#128444;&#65039; Show me a picture</button>';
+  if(!it.lab && picSpec(it)) h+='<button class="btn ghost" id="picBtn" onclick="showPicture()">&#128444;&#65039; Show me a picture</button>';
   h+='</div><div id="ruleZone"></div><div id="picZone"></div></div>';
   var c=document.querySelector("#app .card"); if(c) c.insertAdjacentHTML("afterend", h);
 }
-var SHOWME={};
+
 function gotIt(){ if(!R || R.lock) return; R.lock=true; R.results[R.i]="L"; addXP(3); goNext(); }
 function nextBtn(){ document.getElementById("nextZone").innerHTML='<button class="btn" id="nextBtn" onclick="goNext()">'+(R.i===R.items.length-1?"See results":"Next")+' &#8594;</button>'; }
 function goNext(){ if(!R || R.ended) return; R.i++; renderQ(); }
@@ -3417,8 +3427,10 @@ function feedback(ok, it, extra){
   if(it.work) h+='<div class="work"><div class="wt">&#9999;&#65039; Model working</div>'+it.work+'</div>';
   var s=SK[it.sk];
   if(!firstOk && !it.lab && labOf(it)) h+='<button class="btn mint whybtn" id="whyBtn" onclick="showWhy()">&#128161; Play the whole lab</button>';
+  if(!firstOk && !it.lab && picSpec(it)) h+='<button class="btn ghost" style="margin-top:10px" id="picBtn" onclick="showPicture()">&#128444;&#65039; Show me with my numbers</button><div id="picZone"></div>';
   if(!ok && !it.lab && s && s.learn && LS[s.learn]) h+='<button class="btn ghost" style="margin-top:10px" id="ruleBtn2" onclick="toggleRule(2)">&#128216; Show me the rule</button><div id="ruleZone2"></div>';
   var rt=document.querySelector(".retry"); if(rt) rt.parentNode.removeChild(rt);
+  PL=null;
   document.getElementById("fb").innerHTML=h;
   nextBtn();
 }
@@ -3504,9 +3516,16 @@ var PL = null;     /* state of the Play scene on screen */
 var STASH = null;  /* the practice run paused while a lab is open */
 
 function plDone(msg){
-  if(!PL || PL.done) { if(msg) plMsg(msg, true); return; }
+  if(!PL) return;
+  if(PL.done){ if(msg) plMsg(msg+(PL.verdict||""), true); return; }
   PL.done=true;
+  if(PL.pred && PL.predDone){
+    if(PL.predOk) addXP(2);
+    PL.verdict='<div class="verdict">'+(PL.predOk ? '&#127919; Your guess <b>'+PL.pred.o[PL.predK]+'</b> was right!' : 'You guessed '+PL.pred.o[PL.predK]+'. The answer was <b>'+PL.pred.o[PL.pred.a]+'</b>. Now you know why!')+'</div>';
+    msg=(msg||"")+PL.verdict;
+  }
   if(msg) plMsg(msg, true);
+  if(PL.inline) return;
   document.getElementById("nextZone").innerHTML='<button class="btn mint" id="playNext" onclick="playNext()">I see it! &#10003;</button>';
 }
 function plMsg(html, good){
@@ -3516,14 +3535,14 @@ function plMsg(html, good){
 function playNext(){ if(!R || R.lock) return; R.lock=true; R.results[R.i]="L"; addXP(5); goNext(); }
 function renderPlay(it){
   var sc=SC[it.sc], lab=LABS[it.lab];
-  PL={it:it, done:false};
+  PL={it:it, done:false, pred:makePred(it.sc, it.d), predDone:false};
   var h=qHeader()+'<div id="quitZone"></div>'+
     '<div class="card play"><div class="qtype" style="color:var(--tsun)">'+(it.quick?"Quick look":"Play")+' &middot; '+lab.icon+' '+lab.name+'</div>'+
-    '<h3 class="ptitle">'+sc.title+'</h3><div class="pask" id="plAsk"></div><div id="plZone"></div><div id="plMsg"></div></div>'+
+    '<h3 class="ptitle">'+sc.title+'</h3><div id="predZone">'+(PL.pred?predHtml():'')+'</div><div class="pask" id="plAsk"></div><div id="plZone"></div><div id="plMsg"></div></div>'+
     '<div id="nextZone"></div>';
   app.innerHTML=h; window.scrollTo(0,0);
   sc.start(it.d);
-  sc.draw();
+  if(!PL.pred) sc.draw();
 }
 
 /* ---------------- shared pictures ---------------- */
@@ -3598,7 +3617,7 @@ SC.pack = {
     }
   }
 };
-function packTap(k, s){ if(!PL || !PL.c || R.lock || PL.done) return; var v=PL.c[k]+s; if(v<0||v>9) return; PL.c[k]=v; SC.pack.draw(); }
+function packTap(k, s){ if(!PL || !PL.c || (R.lock && !PL.inline) || PL.done) return; var v=PL.c[k]+s; if(v<0||v>9) return; PL.c[k]=v; SC.pack.draw(); }
 
 /* --- Number House 2: each digit lives in a room --- */
 var ROOMS=["Lakhs","Ten Thousands","Thousands","Hundreds","Tens","Ones"], ROOMSH=["L","TTh","Th","H","T","O"];
@@ -3635,7 +3654,7 @@ SC.rooms = {
     }
   }
 };
-function roomTap(i){ if(!PL || !PL.dg || R.lock) return; PL.sel=i; PL.seen[i]=1; SC.rooms.draw(); }
+function roomTap(i){ if(!PL || !PL.dg || (R.lock && !PL.inline)) return; PL.sel=i; PL.seen[i]=1; SC.rooms.draw(); }
 
 /* --- Number House 3: commas are the floor lines --- */
 SC.commas = {
@@ -3669,7 +3688,7 @@ SC.commas = {
   }
 };
 function gapTap(g){
-  if(!PL || !PL.need || R.lock || PL.done) return;
+  if(!PL || !PL.need || (R.lock && !PL.inline) || PL.done) return;
   if(PL.need.indexOf(g)>=0){ PL.put[g]=1; PL.bad=-1; } else PL.bad=g;
   SC.commas.draw();
 }
@@ -3692,8 +3711,8 @@ SC.cut = {
     else plMsg('', false);
   }
 };
-function cutTap(c){ if(!PL || PL.cut===undefined || R.lock || PL.done) return; PL.cut=c; PL.on={}; SC.cut.draw(); }
-function sliceTap(k){ if(!PL || PL.on===undefined || R.lock || PL.done) return; if(PL.on[k]) delete PL.on[k]; else PL.on[k]=1; SC.cut.draw(); }
+function cutTap(c){ if(!PL || PL.cut===undefined || (R.lock && !PL.inline) || PL.done) return; PL.cut=c; PL.on={}; SC.cut.draw(); }
+function sliceTap(k){ if(!PL || PL.on===undefined || (R.lock && !PL.inline) || PL.done) return; if(PL.on[k]) delete PL.on[k]; else PL.on[k]=1; SC.cut.draw(); }
 
 /* --- Pizza Kitchen 2: more pieces, same chocolate --- */
 SC.more = {
@@ -3714,9 +3733,9 @@ SC.more = {
     if(PL.wrong) plMsg('Look again: the shaded part covers exactly the same length of the bar. You have <b>more pieces</b>, but each piece is <b>smaller</b>.', false);
   }
 };
-function chocCut(){ if(!PL || !PL.k || R.lock || PL.done) return; if(PL.d*PL.k*2>16) return; PL.k*=2; SC.more.draw(); }
+function chocCut(){ if(!PL || !PL.k || (R.lock && !PL.inline) || PL.done) return; if(PL.d*PL.k*2>16) return; PL.k*=2; SC.more.draw(); }
 function chocAns(yes){
-  if(!PL || !PL.k || R.lock || PL.done) return;
+  if(!PL || !PL.k || (R.lock && !PL.inline) || PL.done) return;
   if(yes){ PL.wrong=true; SC.more.draw(); return; }
   SC.more.draw();
   plDone('&#127881; Same chocolate! Each time, the <b>top and the bottom were both multiplied by 2</b>. That is why '+F(PL.n,PL.d)+' = '+F(PL.n*PL.k, PL.d*PL.k)+'. These are <b>equivalent fractions</b>.');
@@ -3745,14 +3764,16 @@ SC.party = {
       'Every slice is still '+F(1,d)+' of a pizza, so the bottom stays <b>'+d+'</b>:<br><span style="font-size:22px">'+MX(W,n,d)+' = '+F(T,d)+'</span>');
   }
 };
-function partyCut(){ if(!PL || PL.W===undefined || R.lock) return; PL.cutDone=true; SC.party.draw(); }
+function partyCut(){ if(!PL || PL.W===undefined || (R.lock && !PL.inline)) return; PL.cutDone=true; SC.party.draw(); }
 function partyCount(key){
-  if(!PL || !PL.cutDone || R.lock || PL.done || PL.lab[key]) return;
+  if(!PL || !PL.cutDone || (R.lock && !PL.inline) || PL.done || PL.lab[key]) return;
   PL.cnt++; PL.lab[key]=String(PL.cnt); SC.party.draw();
 }
 function partyTapP(k){ partyCount("p_"+k); }
 function partyTapW0(k){ partyCount("w0_"+k); }
 function partyTapW1(k){ partyCount("w1_"+k); }
+function partyTapW2(k){ partyCount("w2_"+k); }
+function partyTapW3(k){ partyCount("w3_"+k); }
 
 /* =======================================================================
    GUIDED TRIES AND WHY CHECKS
@@ -3851,16 +3872,16 @@ SC.share = {
     }
   }
 };
-function shareTap(){ if(!PL || PL.pile===undefined || R.lock || PL.done || PL.pile<PL.k) return; PL.pile-=PL.k; PL.each++; SC.share.draw(); }
+function shareTap(){ if(!PL || PL.pile===undefined || (R.lock && !PL.inline) || PL.done || PL.pile<PL.k) return; PL.pile-=PL.k; PL.each++; SC.share.draw(); }
 
 /* --- Laddoo Party 2: find ONE, then MANY (unitary method) --- */
 var SHOP=[["bananas","&#127820;"],["pencils","&#9999;&#65039;"],["apples","&#127822;"],["balloons","&#127880;"]];
 SC.unit = {
   title:"&#128722; One, then many",
   make:function(){ var n=ri(4,12), m=until(function(){ var x=ri(2,12); return x!==n ? x : null; }); return {p:ri(2,9), n:n, m:m, s:ri(0,SHOP.length-1)}; },
-  start:function(d){ PL.p=d.p; PL.n=d.n; PL.m=d.m; PL.s=d.s; PL.step=0; PL.pick={}; },
+  start:function(d){ PL.p=d.p; PL.n=d.n; PL.m=d.m; PL.s=d.s; PL.item=d.item; PL.step=0; PL.pick={}; },
   draw:function(){
-    var it=SHOP[PL.s], p=PL.p, n=PL.n, T=p*n, c=Object.keys(PL.pick).length, h='';
+    var it=PL.item||SHOP[PL.s], p=PL.p, n=PL.n, T=p*n, c=Object.keys(PL.pick).length, h='';
     document.getElementById("plAsk").innerHTML='<b class="hl">'+n+' '+it[0]+'</b> cost <b class="hl">&#8377;'+T+'</b>. How much do <b class="hl">'+PL.m+' '+it[0]+'</b> cost?';
     h+='<div class="shelf">';
     for(var i=0;i<n;i++) h+='<div class="sh1">'+it[1]+(PL.step>0?'<span>&#8377;'+p+'</span>':'')+'</div>';
@@ -3876,8 +3897,8 @@ SC.unit = {
     else if(PL.step>0) plMsg(c ? (PL.m-c)+' more to go.' : '', false);
   }
 };
-function unitStep(){ if(!PL || PL.step===undefined || R.lock) return; PL.step=1; SC.unit.draw(); }
-function unitPick(j){ if(!PL || PL.pick===undefined || !PL.step || R.lock || PL.done) return; if(PL.pick[j]) delete PL.pick[j]; else PL.pick[j]=1; SC.unit.draw(); }
+function unitStep(){ if(!PL || PL.step===undefined || (R.lock && !PL.inline)) return; PL.step=1; SC.unit.draw(); }
+function unitPick(j){ if(!PL || PL.pick===undefined || !PL.step || (R.lock && !PL.inline) || PL.done) return; if(PL.pick[j]) delete PL.pick[j]; else PL.pick[j]=1; SC.unit.draw(); }
 
 /* --- Laddoo Party 3: divide by 10, 100, 1000 by covering digits --- */
 SC.cover = {
@@ -3901,7 +3922,7 @@ SC.cover = {
     else plMsg('', false);
   }
 };
-function coverTap(i){ if(!PL || PL.cov===undefined || R.lock || PL.done) return; if(PL.cov[i]) delete PL.cov[i]; else PL.cov[i]=1; SC.cover.draw(); }
+function coverTap(i){ if(!PL || PL.cov===undefined || (R.lock && !PL.inline) || PL.done) return; if(PL.cov[i]) delete PL.cov[i]; else PL.cov[i]=1; SC.cover.draw(); }
 
 /* --- Rainbow Pairs 1: teddies in equal rows --- */
 SC.arrays = {
@@ -3931,7 +3952,7 @@ SC.arrays = {
     }
   }
 };
-function arrTap(c){ if(!PL || PL.tried===undefined || R.lock) return; PL.tried[c]=(PL.N%c===0)?1:2; PL.last=c; SC.arrays.draw(); }
+function arrTap(c){ if(!PL || PL.tried===undefined || (R.lock && !PL.inline)) return; PL.tried[c]=(PL.N%c===0)?1:2; PL.last=c; SC.arrays.draw(); }
 
 /* --- Rainbow Pairs 2: one line or a rectangle? (prime or composite) --- */
 SC.prime = {
@@ -3953,7 +3974,7 @@ SC.prime = {
     if(Object.keys(PL.ans).length===PL.ns.length) plDone('&#127881; Numbers that can only make <b>one line</b> are <b>prime</b>: just 2 factors, 1 and itself. Numbers that make a <b>rectangle</b> are <b>composite</b>. (1 teddy is just 1: neither!)');
   }
 };
-function primeAns(i, line){ if(!PL || PL.ans===undefined || R.lock || PL.ans[i]) return; PL.ans[i]={ok:(line===1)===isPrime(PL.ns[i])}; SC.prime.draw(); }
+function primeAns(i, line){ if(!PL || PL.ans===undefined || (R.lock && !PL.inline) || PL.ans[i]) return; PL.ans[i]={ok:(line===1)===isPrime(PL.ns[i])}; SC.prime.draw(); }
 
 /* --- Rainbow Pairs 3: grow a factor tree --- */
 SC.tree = {
@@ -3981,9 +4002,9 @@ SC.tree = {
     } else plMsg(PL.err, false);
   }
 };
-function treeSel(i){ if(!PL || !PL.nodes || R.lock || PL.done) return; if(PL.nodes[i].k || isPrime(PL.nodes[i].v)) return; PL.sel=i; PL.err=""; SC.tree.draw(); }
+function treeSel(i){ if(!PL || !PL.nodes || (R.lock && !PL.inline) || PL.done) return; if(PL.nodes[i].k || isPrime(PL.nodes[i].v)) return; PL.sel=i; PL.err=""; SC.tree.draw(); }
 function treeSplit(p){
-  if(!PL || !PL.nodes || R.lock || PL.done) return;
+  if(!PL || !PL.nodes || (R.lock && !PL.inline) || PL.done) return;
   var nd=PL.nodes[PL.sel];
   if(!nd || nd.k) return;
   if(nd.v===p || isPrime(nd.v)){ PL.err=nd.v+' is already prime. Pick another box.'; SC.tree.draw(); return; }
@@ -4021,7 +4042,7 @@ SC.ladder = {
   }
 };
 function ladMove(s){
-  if(!PL || PL.cur===undefined || R.lock || PL.done) return;
+  if(!PL || PL.cur===undefined || (R.lock && !PL.inline) || PL.done) return;
   var n=PL.cur+s; if(n<0 || n>6) return;
   if(s<0 && PL.val%10){ PL.err="That would not be a whole number. Your target is the other way."; SC.ladder.draw(); return; }
   PL.val = s>0 ? PL.val*10 : PL.val/10; PL.cur=n;
@@ -4049,7 +4070,7 @@ SC.bags = {
     }
   }
 };
-function bagFill(){ if(!PL || PL.left===undefined || R.lock || PL.done) return; var F=BAGS[PL.f][3]; if(PL.left<F) return; PL.left-=F; PL.n++; SC.bags.draw(); }
+function bagFill(){ if(!PL || PL.left===undefined || (R.lock && !PL.inline) || PL.done) return; var F=BAGS[PL.f][3]; if(PL.left<F) return; PL.left-=F; PL.n++; SC.bags.draw(); }
 
 /* --- Measuring Ladder 3: ribbon race (compare after making units the same) --- */
 SC.ribbon = {
@@ -4078,9 +4099,9 @@ SC.ribbon = {
     if(!PL.done) plMsg(PL.err, false);
   }
 };
-function ribConv(){ if(!PL || PL.conv===undefined || R.lock) return; PL.conv=true; SC.ribbon.draw(); }
+function ribConv(){ if(!PL || PL.conv===undefined || (R.lock && !PL.inline)) return; PL.conv=true; SC.ribbon.draw(); }
 function ribPick(w){
-  if(!PL || !PL.conv || R.lock || PL.done) return;
+  if(!PL || !PL.conv || (R.lock && !PL.inline) || PL.done) return;
   var A=PL.a*100+PL.b, right = A>PL.c ? 0 : 1;
   if(w!==right){ PL.err="Look at the numbers now that both are in cm."; SC.ribbon.draw(); return; }
   SC.ribbon.draw();
@@ -4162,6 +4183,98 @@ LABS.ladder={icon:"&#128207;", name:"Measuring Ladder", kid:"Monkey ladder, suga
   scenes:["ladder","bags","ribbon"], guide:["m8small","m8split"], card:{m8small:"m8comp", m8split:"m8comp"},
   tags:["ch8"], skills:["m8ladder","m8small","m8split","m8cmp","m8add","m8sub","m8wrong"]};
 LAB_ORDER.push("laddoo","rainbow","ladder");
+
+/* =======================================================================
+   PREDICT FIRST (Dec 2026): most Play scenes open with one guess. The
+   picture stays hidden until she guesses, then the scene shows whether she
+   was right. Guesses are never graded; a right guess earns 2 XP.
+   ======================================================================= */
+function opts3(right, others){
+  var o=[right]; others.forEach(function(x){ if(o.indexOf(x)<0 && x!==undefined && x!==null && x!=="" && !(typeof x==="number" && x<0)) o.push(x); });
+  return o.slice(0,3);
+}
+var PRED = {
+  pack:function(d){ var g=String(d.N).split("").map(Number); return {q:"How many <b>crates of 100</b> will "+fmtIN(d.N)+" laddoos need?", o:opts3(g[1], [g[0], g[2], g[1]+1]), a:0}; },
+  rooms:function(d){ var i=d.stars[0], v=d.dg[i], k=5-i; return {q:"Guess first: how much is the <b>"+v+"</b> in the "+ROOMS[i]+" room worth?", o:opts3(fmtIN(v*pow10(k)), [fmtIN(v*pow10(k-1)), String(v), fmtIN(v*pow10(k+1))]), a:0}; },
+  commas:function(d){ var N=+d.dg.join(""), other=d.sys==="IN"?"INT":"IN"; return {q:"Which one has the commas in the right places for the <b>"+(d.sys==="IN"?"Indian":"International")+"</b> system?", o:opts3(fmt(d.sys,N), [fmt(other,N), String(N).replace(/(\d)(?=(\d{2})+$)/g,"$1,")]), a:0}; },
+  cut:function(d){ return {q:"To get "+F(d.a,d.b)+" of a pizza, how many equal slices should you cut?", o:opts3(String(d.b), [String(d.a), String(d.a+d.b)]), a:0}; },
+  more:function(d){ var k=d.d*4<=16?4:2; return {q:"Cut every piece of "+F(d.n,d.d)+" into "+k+". Which fraction do you get?", o:opts3(F(d.n*k,d.d*k), [F(d.n,d.d*k), F(d.n+k,d.d+k)]), a:0}; },
+  party:function(d){ var T=d.W*d.d+d.n; return {q:"How many slices will you count in "+MX(d.W,d.n,d.d)+" pizzas?", o:opts3(String(T), [String(d.W+d.n), String(d.W*d.d), String(T+d.d)]), a:0}; },
+  share:function(d){ var q=Math.floor(d.N/d.k); return {q:"Guess: how many laddoos will each of the "+d.k+" friends get?", o:opts3(String(q), [String(q+1), String(q-1), String(d.N%d.k)]), a:0}; },
+  unit:function(d){ return {q:"First guess: how much does <b>ONE</b> of them cost?", o:opts3("&#8377;"+d.p, ["&#8377;"+(d.p+1), "&#8377;"+(d.p*d.m), "&#8377;"+(d.p*2)]), a:0}; },
+  cover:function(d){ var n=d.dg.length, k=d.k; return {q:"Guess the quotient of "+fmtIN(+d.dg.join(""))+" &divide; "+fmtIN(pow10(k))+".", o:opts3(String(+d.dg.slice(0,n-k).join("")), [String(+d.dg.slice(0,n-k+1).join("")), String(+d.dg.slice(0,Math.max(1,n-k-1)).join(""))]), a:0}; },
+  arrays:function(d){ var nf=until(function(){ var x=ri(2,Math.min(11,d.N-1)); return d.N%x ? x : null; }); var f=factorsOf(d.N).filter(function(x){ return x>1 && x<=12 && x<d.N; }); return {q:"Which of these will <b>NOT</b> make equal rows of "+d.N+" teddies?", o:opts3(String(nf), take(f, 2).map(String)), a:0}; },
+  tree:function(d){ return {q:"Warm-up: "+d.N+" &divide; 2 = ?", o:opts3(String(d.N/2), [String(d.N-2), String(d.N/2+2)]), a:0}; },
+  ladder:function(d){ var down=d.to>d.from; return {q:"Going from <b>"+UL[d.fam].n[d.from]+"</b> to <b>"+UL[d.fam].n[d.to]+"</b>, will the number get bigger or smaller?", o:[down?"Bigger":"Smaller", down?"Smaller":"Bigger", "Stay the same"], a:0}; },
+  bags:function(d){ var b=BAGS[d.f], n=Math.floor(d.T/b[3]); return {q:"How many full "+b[5]+"s can you fill from "+d.T+" "+b[1]+"?", o:opts3(String(n), [String(n+1), String(n>1?n-1:n+2), String(Math.floor(d.T/100))]), a:0}; },
+  ribbon:function(d){ var A=d.a*100+d.b; return {q:"Guess before you measure: which ribbon is longer?", o:["Pink ("+d.a+" m "+d.b+" cm)", "Blue ("+d.c+" cm)"], a:A>d.c?0:1, keep:true}; }
+};
+/* the options are shuffled once per scene; o[a] stays the right one */
+function makePred(sc, d){
+  var f=PRED[sc]; if(!f) return null;
+  var p=f(d); if(!p || p.o.length<2) return null;
+  if(!p.keep){ var right=p.o[p.a], o=shuffle(p.o.slice()); p.o=o; p.a=o.indexOf(right); }
+  return p;
+}
+function predPick(k){
+  if(!PL || !PL.pred || PL.predDone || R.lock) return;
+  PL.predDone=true; PL.predOk = k===PL.pred.a; PL.predK=k;
+  var sc=SC[PL.it.sc];
+  document.getElementById("predZone").innerHTML=predHtml();
+  sc.draw();
+}
+function predHtml(){
+  var p=PL.pred;
+  if(!PL.predDone) return '<div class="pred"><div class="pq">&#129300; '+p.q+'</div><div class="po">'+p.o.map(function(o,k){ return '<button class="chip" onclick="predPick('+k+')">'+o+'</button>'; }).join("")+'</div></div>';
+  return '<div class="pred done"><div class="pq">You guessed <b>'+p.o[PL.predK]+'</b>. Let us find out!</div></div>';
+}
+
+/* =======================================================================
+   SHOW ME WITH MY NUMBERS: a Play scene built from the question she is
+   stuck on, shown inside the question (retry, or after the answer).
+   ======================================================================= */
+SC.digits = {
+  title:"&#127968; The rooms of your number",
+  start:function(d){ PL.dg=d.dg; PL.i=d.i; PL.sys=d.sys; PL.tapped=false; },
+  draw:function(){
+    var n=PL.dg.length, lab=(PL.sys==="INT"?["HM","TM","M","HTh","TTh","Th","H","T","O"]:["TC","C","TL","L","TTh","Th","H","T","O"]).slice(-n);
+    document.getElementById("plAsk").innerHTML='Find the &#11088; digit and tap it.';
+    var h='<div class="cline">';
+    for(var i=0;i<n;i++) h+='<button class="room'+(PL.tapped && i>PL.i?" right":"")+(i===PL.i&&PL.tapped?" sel":"")+'" onclick="digTap('+i+')"><i>'+(i===PL.i?'&#11088;':'&nbsp;')+'</i><b>'+PL.dg[i]+'</b><span>'+lab[i]+'</span></button>';
+    document.getElementById("plZone").innerHTML=h+'</div>';
+    if(PL.tapped){ var k=n-1-PL.i; plDone('<b>'+PL.dg[PL.i]+'</b> has <b>'+plural(k,"room")+'</b> on its right (yellow). Write '+PL.dg[PL.i]+' and then '+plural(k,"zero")+'.'); }
+  }
+};
+function digTap(i){ if(!PL || PL.dg===undefined || PL.i===undefined) return; if(i!==PL.i){ plMsg("Look for the &#11088;.", false); return; } PL.tapped=true; SC.digits.draw(); }
+
+var ICONS={mangoes:"&#129389;", apples:"&#127822;", bananas:"&#127820;", pencils:"&#9999;&#65039;", pens:"&#128394;&#65039;", books:"&#128218;", toys:"&#129528;", balloons:"&#127880;", chocolates:"&#127851;", oranges:"&#127818;", eggs:"&#129370;", notebooks:"&#128211;", shirts:"&#128085;", caps:"&#129506;", bags:"&#127890;"};
+function primesOnly(N, ok){ var x=N; ok.forEach(function(p){ while(x%p===0) x/=p; }); return x===1; }
+/* question metadata (it.m) -> {sc, d} for a picture of HER numbers, or null */
+var PIC = {
+  pv:function(m, it){ var dg=String(m.n).split("").map(Number), i=dg.indexOf(m.d); if(i<0 || dg.lastIndexOf(m.d)!==i || dg.length>9) return null; return {sc:"digits", d:{dg:dg, i:i, sys:/,\d{3},\d{3}$/.test(it.q.replace(/<[^>]+>/g,"")) && !/,\d{2},\d{3}$/.test(it.q.replace(/<[^>]+>/g,"")) ? "INT" : "IN"}}; },
+  m2i:function(m){ if(m.w>4 || m.d>12 || m.d<2) return null; return {sc:"party", d:{W:m.w, d:m.d, n:m.n}}; },
+  unit:function(m, it){ var p=m.tot/m.m; if(p!==Math.floor(p) || m.m>12 || m.k>12) return null;
+    var nm=((it.q||"").replace(/<[^>]+>/g,"").match(/of \d+ (\w+)/)||[])[1]||"items";
+    return {sc:"unit", d:{p:p, n:m.m, m:m.k, s:0, item:[nm, ICONS[nm]||"&#128230;"]}}; },
+  div10:function(m){ var k=String(m.p).length-1; if(k<1 || k>3) return null; return {sc:"cover", d:{dg:String(m.n).split("").map(Number), k:k}}; },
+  factors:function(m){ return m.n<=60 ? {sc:"arrays", d:{N:m.n}} : null; },
+  tree:function(m){ return primesOnly(m.n,[2,3,5,7]) ? {sc:"tree", d:{N:m.n}} : null; },
+  pf:function(m){ return primesOnly(m.n,[2,3,5,7]) ? {sc:"tree", d:{N:m.n}} : null; },
+  m8ladder:function(m){ var u=UL[m.fam] && UL[m.fam].n, f=u?u.indexOf(m.from):-1, t=u?u.indexOf(m.to):-1; if(f<0||t<0||f===t) return null;
+    if(t<f && m.v%pow10(f-t)) return null; return {sc:"ladder", d:{fam:m.fam, from:f, to:t, v:m.v}}; },
+  m8split:function(m){ var f=null; Object.keys(BAGS).forEach(function(k){ var b=BAGS[k]; if(b[1]===m.sm && b[2]===m.big && b[3]===m.F) f=k; }); return f && m.T<5*m.F ? {sc:"bags", d:{f:f, T:m.T}} : null; },
+  period:function(m){ var dg=String(m.n).split("").map(Number); return dg.length<=9 ? {sc:"commas", d:{dg:dg, sys:m.sys||"IN"}} : null; }
+};
+function picSpec(it){ try{ var f=it && it.m && PIC[it.m.op]; return f ? f(it.m, it) : null; }catch(e){ return null; } }
+function showPicture(){
+  var it=R && R.items[R.i], spec=picSpec(it), z=document.getElementById("picZone"); if(!spec || !z) return;
+  if(z.innerHTML){ z.innerHTML=""; PL=null; return; }
+  /* the question's own scene ids must not clash: the picture is the only play area on screen */
+  z.innerHTML='<div class="card play mini"><div class="qtype" style="color:var(--tsun)">&#128444;&#65039; Your question as a picture</div><h3 class="ptitle">'+SC[spec.sc].title+'</h3><div class="pask" id="plAsk"></div><div id="plZone"></div><div id="plMsg"></div></div>';
+  PL={it:{sc:spec.sc, d:spec.d}, done:false, inline:true};
+  SC[spec.sc].start(spec.d); SC[spec.sc].draw();
+}
+
 
 function labOfSkill(sk){ for(var i=0;i<LAB_ORDER.length;i++){ if(LABS[LAB_ORDER[i]].skills.indexOf(sk)>=0) return LAB_ORDER[i]; } return null; }
 function labOf(it){
