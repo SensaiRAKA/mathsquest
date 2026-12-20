@@ -82,7 +82,7 @@ details.papa li{margin:5px 0;font-size:13.5px;line-height:1.5}
 .qtop .back{background:#2a3765;border-radius:12px;padding:8px 12px;color:var(--ink);font-weight:700;font-size:14px}
 .dots{flex:1;display:flex;gap:4px;flex-wrap:wrap}
 .dt{width:9px;height:9px;border-radius:50%;background:#3a4677}
-.dt.ok{background:var(--ok)} .dt.no{background:var(--bad)} .dt.cur{background:var(--sun);transform:scale(1.35)} .dt.lrn{background:var(--sky)}
+.dt.ok{background:var(--ok)} .dt.no{background:var(--bad)} .dt.cur{background:var(--sun);transform:scale(1.35)} .dt.lrn{background:var(--sky)} .dt.two{background:var(--sun)}
 .timer{font-weight:800;color:var(--sun);font-size:15px;font-variant-numeric:tabular-nums}
 .qtype{font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mint);font-weight:800}
 .qtext{font-size:18.5px;line-height:1.5;margin:8px 0 14px;font-weight:600}
@@ -336,6 +336,13 @@ svg.choc{width:100%;height:auto;display:block}
 .labcard .lm{font-size:12.5px;font-weight:800;margin-top:8px;color:var(--mint)}
 .labcard.hot .lm{color:var(--sun)}
 .whybtn{margin-top:10px}
+.retry{background:#3b2f14;border:1.5px solid #c9a33a;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:15.5px;line-height:1.55}
+.retry b{font-size:17px;display:block;margin-bottom:2px}
+.retry .row{margin-top:8px}
+.opt.gone,.chip.gone{opacity:.35;text-decoration:line-through}
+.xpp{float:right;font-size:13px;background:rgba(255,209,102,.18);color:var(--sun);border-radius:999px;padding:2px 9px;margin-left:8px}
+.shd{font-size:.85em;margin-left:4px}
+.ia{font-size:12.5px;color:var(--dim);flex:1}
 
 /* slice 2 labs */
 .dim{color:var(--dim);font-size:13px}
@@ -447,6 +454,8 @@ svg.choc{width:100%;height:auto;display:block}
   .play .ex{font-size:21px;padding:13px 16px}
   .pask{font-size:21px}
   .plmsg{font-size:19.5px;padding:15px 17px}
+  .retry{font-size:19px;padding:15px 18px} .retry b{font-size:21px}
+  .xpp{font-size:16px}
   .hint{font-size:19px;padding:12px 15px}
   .pack{gap:12px}
   .pcol .ph{font-size:32px} .pcol .ph b{font-size:17px} .pcol .ph span{font-size:14px}
@@ -1823,7 +1832,7 @@ function paintHud(){
   document.getElementById("lvlName").textContent = "Level "+(L.i+1)+" · "+L.name.replace(/&amp;/g,"&");
   document.getElementById("xpTxt").textContent = S.xp+" XP";
   document.getElementById("xpFill").style.width = L.pct+"%";
-  document.getElementById("streak").innerHTML = "&#128293; "+S.streak;
+  document.getElementById("streak").innerHTML = "&#128293; "+S.streak+(S.shield?' <span class="shd">&#128737;&#65039;'+S.shield+'</span>':'');
 }
 var cvs=document.getElementById("confetti"), ctx=cvs.getContext?cvs.getContext("2d"):null, parts=[], raf=null;
 function sizeCanvas(){ cvs.width=innerWidth; cvs.height=innerHeight; }
@@ -1860,7 +1869,7 @@ function runItems(s, list){
 }
 function qHeader(){
   var dots = R.items.map(function(it,k){
-    var c = k<R.i ? (R.results[k]==="L" ? "lrn" : (R.results[k] ? "ok":"no")) : (k===R.i ? "cur":"");
+    var c = k<R.i ? (R.results[k]==="L" ? "lrn" : (R.results[k]==="R" ? "two" : (R.results[k] ? "ok":"no"))) : (k===R.i ? "cur":"");
     return '<span class="dt '+c+'"></span>';
   }).join("");
   var tm = R.s.timed ? '<div class="timer" id="timer">'+fmtT(R.left)+'</div>' : (R.s.up ? '<div class="timer" id="timer">'+fmtT(R.el)+'</div>' : '<div class="timer">'+(R.i+1)+'/'+R.items.length+'</div>');
@@ -1889,7 +1898,35 @@ function renderQ(){
      '<div class="qtext">'+it.q+'</div><div id="body"></div>'+(it.hints?'<div id="hintZone"></div><button class="btn ghost hintbtn" id="hintBtn" onclick="showHint()">&#128161; Need a hint?</button>':'')+'</div><div id="fb"></div><div id="nextZone"></div>';
   app.innerHTML=h; window.scrollTo(0,0);
   ({mcq:rMcq, blanks:rBlanks, order:rOrder, match:rMatch, sort:rSort, pickall:rPick, shade:rShade, task:rTask})[it.t](it);
+  if(R.tried && R.tried[R.i]) retryBanner(it);
 }
+/* ---------------- RETRY BEFORE REVEAL (Dec 2026) ----------------
+   First wrong answer: no answer shown. She gets a nudge, the wrong choice is
+   crossed out, and one more go. The schedule and the Mistakes Bank still treat
+   it as a miss (first try), but a right second go earns effort XP. */
+function canRetry(it){
+  if(!R || R.s.timed || !it) return false;
+  if(it.t==="mcq") return !guessable(it);
+  return it.t==="blanks" || it.t==="order" || it.t==="match" || it.t==="sort" || it.t==="pickall" || it.t==="shade";
+}
+var NUDGE={
+  mcq:"One answer is crossed out. Read the question again and think it through.",
+  blanks:"Check each box again. Do the working in your rough notebook first.",
+  order:"Look at the order again, one step at a time.",
+  match:"Check each pair again. Start with the one you are surest about.",
+  sort:"Check each one again. Which group does it really belong to?",
+  pickall:"Look at every choice again. Some may be missing, some may not belong.",
+  shade:"Count the parts again. How many should be coloured?"
+};
+function retryBanner(it){
+  if(it.t==="mcq" && it.gone){ Object.keys(it.gone).forEach(function(k){ var el=document.getElementById("o"+k); if(el){ el.disabled=true; el.classList.add("gone"); } }); }
+  var s=SK[it.sk], l=labOf(it), h='<div class="retry"><b>&#129300; Not yet! Have one more go.</b><div>'+(NUDGE[it.t]||"Try once more.")+'</div><div class="row">';
+  if(s && s.learn && LS[s.learn]) h+='<button class="btn ghost" id="ruleBtn" onclick="toggleRule()">&#128216; Peek at the rule</button>';
+  if(l && !it.lab && SHOWME[l]) h+='<button class="btn ghost" id="picBtn" onclick="showPicture()">&#128444;&#65039; Show me a picture</button>';
+  h+='</div><div id="ruleZone"></div><div id="picZone"></div></div>';
+  var c=document.querySelector("#app .card"); if(c) c.insertAdjacentHTML("afterend", h);
+}
+var SHOWME={};
 function gotIt(){ if(!R || R.lock) return; R.lock=true; R.results[R.i]="L"; addXP(3); goNext(); }
 function nextBtn(){ document.getElementById("nextZone").innerHTML='<button class="btn" id="nextBtn" onclick="goNext()">'+(R.i===R.items.length-1?"See results":"Next")+' &#8594;</button>'; }
 function goNext(){ if(!R || R.ended) return; R.i++; renderQ(); }
@@ -1907,6 +1944,8 @@ function rMcq(it){
 }
 function pickMcq(k){
   var it=R.items[R.i]; if(R.lock) return;
+  if(it.gone && it.gone[k]) return;
+  R.pk=k;
   for(var j=0;j<it.o.length;j++){
     var el=document.getElementById("o"+j); el.disabled=true;
     if(j===it.a) el.classList.add(it.chips?"sel":"good");
@@ -2855,7 +2894,7 @@ var KEY = "diksha_maths_daily_v1";
 var MIDTERM_KEY = "diksha_maths_midterm_v1";
 function blank(){
   return {v:1, xp:0, streak:0, best:0, lastDay:"", days:{}, sk:{}, wrong:{}, fixed:0, badges:[], log:[],
-          off:{}, n:12, done:{}, reads:0, perfect:0, tasks:{}, imp:0, labs:{}, updatedAt:0};
+          off:{}, n:12, done:{}, reads:0, perfect:0, tasks:{}, imp:0, labs:{}, shield:1, shieldMsg:"", updatedAt:0};
 }
 function load(){
   var d=blank();
@@ -2880,7 +2919,13 @@ function daysBetween(a, b){ return Math.round((new Date(b+"T00:00:00")-new Date(
 function touchStreak(){
   var t=todayISO();
   if(S.lastDay===t) return;
-  S.streak = (S.lastDay===addDays(t,-1)) ? S.streak+1 : 1;
+  S.shieldMsg="";
+  if(S.lastDay===addDays(t,-1)) S.streak++;
+  /* a streak shield covers exactly one missed day */
+  else if(S.lastDay===addDays(t,-2) && S.streak>0 && S.shield>0){ S.shield--; S.streak++; S.shieldMsg="used"; }
+  else S.streak=1;
+  /* every 7 days in a row earns a shield (she can hold 2) */
+  if(S.streak%7===0 && S.shield<2){ S.shield++; S.shieldMsg=S.shieldMsg||"earned"; }
   if(S.streak>S.best) S.best=S.streak;
   S.lastDay=t;
 }
@@ -3012,7 +3057,7 @@ function noteWrong(it){
   var k=itemKey(it), e=S.wrong[k];
   if(e){ e.n++; e.at=Date.now(); }
   else {
-    var copy={}; for(var f in it){ if(f!=="fromBank") copy[f]=it[f]; }
+    var copy={}; for(var f in it){ if(f!=="fromBank" && f!=="gone") copy[f]=it[f]; }
     /* stored as a JSON string: Firestore (sync) rejects nested arrays */
     S.wrong[k]={j:JSON.stringify(copy), n:1, at:Date.now()};
   }
@@ -3154,7 +3199,7 @@ function papaHtml(){
   h+='<p class="sub" style="margin-top:12px"><b>Questions per day</b> (2 tables, up to 2 mistakes, the rest from the schedule):</p><div class="row">'+
      [8,12,16].map(function(n){ return '<button class="btn '+(S.n===n?'warm':'ghost')+'" onclick="setN('+n+')">'+n+'</button>'; }).join("")+'</div>';
   h+='<p class="sub" style="margin-top:12px"><b>Concept Labs:</b> each lab lets her play with a picture (laddoos, rooms, pizzas), then do one question with hints, then read the school method, then answer a &#34;why&#34; question. Labs never change the review boxes. Before an old mistake comes back, the first picture of its lab is shown, and every wrong answer offers &#34;Show me why&#34;. Labs played: '+
-     LAB_ORDER.map(function(id){ return LABS[id].name+' '+((S.labs&&S.labs[id])?S.labs[id].n:0); }).join(", ")+'.</p>';
+     LAB_ORDER.map(function(id){ return LABS[id].name+' '+((S.labs&&S.labs[id])?S.labs[id].n:0); }).join(", ")+'.</p>'+labImpact();
   h+='<p class="sub" style="margin-top:12px"><b>Adding a lesson:</b> when a new chapter starts in class, share its worksheets with Claude in the Diksha study project and ask to add it to Daily Maths. New skills enter 2 a day, each with its rule card first, and join the schedule.</p>';
   h+='<div class="card"><button class="btn ghost" onclick="resetAsk()">Reset all progress</button><div id="resetZone"></div></div>';
   return h;
@@ -3240,31 +3285,45 @@ function startFix(){
    GRADING HOOK (shared by every question type)
    ======================================================================= */
 function feedback(ok, it, extra){
-  if(R.lock) return; R.lock=true;
-  R.results[R.i]=ok; R.max+=1;
+  if(R.lock) return;
+  R.tried=R.tried||{};
+  var second=!!R.tried[R.i];
+  if(!ok && !second && canRetry(it)){
+    R.tried[R.i]=1;
+    if(it.t==="mcq" && R.pk!==undefined){ it.gone=it.gone||{}; it.gone[R.pk]=1; }
+    renderQ();
+    return;
+  }
+  R.lock=true;
+  var firstOk = ok && !second, gain;
+  R.results[R.i] = firstOk ? true : (ok ? "R" : false); R.max+=1;
   var fixedNow=false, t=todayISO();
-  if(ok){ R.score+=1; addXP(10); if(!it.lab) fixedNow=noteRight(it); }
-  else { addXP(2); if(!it.lab) noteWrong(it); }
+  if(firstOk){ R.score+=1; gain=10; if(!it.lab){ fixedNow=noteRight(it); if(fixedNow) gain+=5; } }
+  else if(ok){ gain=6; if(!it.lab) noteWrong(it); }
+  else { gain=2; if(!it.lab) noteWrong(it); }
+  addXP(gain);
   var hb=document.getElementById("hintBtn"); if(hb) hb.classList.add("hide");
   if(it.sk && !it.lab){
-    var mv=gradeSkill(it.sk, ok, it.fromBank ? "practice" : R.s.mode, guessable(it));
+    var mv=gradeSkill(it.sk, firstOk, it.fromBank ? "practice" : R.s.mode, guessable(it));
     if(mv>0) R.up=(R.up||0)+1;
     if(mv<0) R.down=(R.down||0)+1;
   }
   S.days[t]=(S.days[t]||0)+1;
   save();
-  var h='<div class="fb '+(ok?"good":"bad")+'"><b class="h">'+(ok?"&#9989; Correct!":"&#10060; Not quite")+(fixedNow?" &#128170; Mistake fixed!":"")+'</b>'+
-    (extra?extra+"<br>":"")+(it.why||"")+'</div>';
+  var head = firstOk ? "&#9989; Correct!" : (ok ? "&#128079; Got it on the second go!" : "&#10060; Not quite");
+  var h='<div class="fb '+(ok?"good":"bad")+'"><b class="h">'+head+(fixedNow?" &#128170; Mistake beaten!":"")+'<span class="xpp">+'+gain+' XP</span></b>'+
+    (ok && second ? "This one will come back soon, so it really sticks.<br>" : "")+(extra?extra+"<br>":"")+(it.why||"")+'</div>';
   if(it.slip) h+='<div class="fb bad" style="background:#3b1d2e;border-color:#8a3a62"><b class="h">&#128269; An old slip</b>'+it.slip+'</div>';
   if(it.work) h+='<div class="work"><div class="wt">&#9999;&#65039; Model working</div>'+it.work+'</div>';
   var s=SK[it.sk];
-  if(!ok && !it.lab && labOf(it)) h+='<button class="btn mint whybtn" id="whyBtn" onclick="showWhy()">&#128161; Show me why (play it)</button>';
-  if(!ok && !it.lab && s && s.learn && LS[s.learn]) h+='<button class="btn ghost" style="margin-top:10px" id="ruleBtn" onclick="toggleRule()">&#128216; Show me the rule</button><div id="ruleZone"></div>';
+  if(!firstOk && !it.lab && labOf(it)) h+='<button class="btn mint whybtn" id="whyBtn" onclick="showWhy()">&#128161; Play the whole lab</button>';
+  if(!ok && !it.lab && s && s.learn && LS[s.learn]) h+='<button class="btn ghost" style="margin-top:10px" id="ruleBtn2" onclick="toggleRule(2)">&#128216; Show me the rule</button><div id="ruleZone2"></div>';
+  var rt=document.querySelector(".retry"); if(rt) rt.parentNode.removeChild(rt);
   document.getElementById("fb").innerHTML=h;
   nextBtn();
 }
-function toggleRule(){
-  var z=document.getElementById("ruleZone"); if(!z || !R) return;
+function toggleRule(n){
+  var z=document.getElementById(n===2?"ruleZone2":"ruleZone"); if(!z || !R) return;
   if(z.innerHTML){ z.innerHTML=""; return; }
   var s=SK[R.items[R.i].sk], l=s && LS[s.learn]; if(!l) return;
   z.innerHTML='<div class="card learn"><h3>'+l.title+'</h3>'+l.html+'</div>';
@@ -3286,7 +3345,9 @@ function finish(){
     if(grant("first")) newB.push("first");
   }
   if(s.id==="lab"){
-    S.labs=S.labs||{}; var lr=S.labs[s.lab]||{n:0, last:""}; lr.n++; lr.last=t; S.labs[s.lab]=lr;
+    S.labs=S.labs||{}; var lr=S.labs[s.lab]||{n:0, last:""}; lr.n++; lr.last=t;
+    if(lr.n0===undefined){ var ac=labAcc(s.lab); lr.r0=ac.r; lr.n0=ac.n; lr.d0=t; }
+    S.labs[s.lab]=lr;
     bonus=15; addXP(15);
     if(Object.keys(S.labs).length>=3 && grant("lab")) newB.push("lab");
   }
@@ -3298,15 +3359,18 @@ function finish(){
   var msg = !R.max ? "All read. Nice!" : pct>=90 ? "Brilliant. Your garden loves this." : pct>=70 ? "Strong work. The misses will come back tomorrow so you can beat them." :
             pct>=50 ? "Good effort. Read the rule cards for the red ones." : "Tricky day. That is how brains grow. These come back tomorrow with their rules first.";
   var wrong=R.items.map(function(it,k){
-    if(R.results[k]!==false) return "";
-    return '<div class="card" style="padding:11px"><div style="font-size:14.5px;font-weight:600">'+it.q+'</div>'+
+    if(R.results[k]!==false && R.results[k]!=="R") return "";
+    return '<div class="card" style="padding:11px">'+(R.results[k]==="R"?'<div class="smallnote" style="margin:0 0 4px">&#128079; Right on the second go</div>':'')+'<div style="font-size:14.5px;font-weight:600">'+it.q+'</div>'+
       '<div style="font-size:14.5px;color:#7ee0b5;margin-top:6px">&#10141; '+ansText(it)+'</div></div>';
   }).join("");
   if(s.id==="lab") msg = R.score===R.max ? "You played it, tried it and explained it. That is real understanding!" : "Good playing! Read the green answers below, then try this lab again another day.";
   var h='<h1>'+(s.id==="lab"?LABS[s.lab].icon+" Lab done!":(s.id==="daily"?"Today&#39;s practice done!":(s.extra?"Extra round done":"Round done")))+'</h1>'+
     '<div class="card center"><div class="big" style="color:'+(pct>=70?"#3ddc97":"#ffd166")+'">'+R.score+'/'+R.max+'</div>'+
+    (R.results.filter(function(x){ return x==="R"; }).length ? '<p class="sub" style="margin:4px 0 0">+ '+R.results.filter(function(x){ return x==="R"; }).length+' right on the second go &#128079;</p>' : '')+
     '<p class="sub" style="margin:8px 0 0">'+msg+'</p>'+
-    (bonus?'<p class="sub" style="margin:6px 0 0">+'+bonus+' XP bonus &middot; &#128293; '+S.streak+'-day streak</p>':'')+'</div>';
+    (bonus?'<p class="sub" style="margin:6px 0 0">+'+bonus+' XP bonus &middot; &#128293; '+S.streak+'-day streak</p>':'')+
+    (s.id==="daily" && S.shieldMsg==="used" ? '<p class="sub" style="margin:6px 0 0">&#128737;&#65039; A streak shield saved your streak for the day you missed!</p>' : '')+
+    (s.id==="daily" && S.shieldMsg==="earned" ? '<p class="sub" style="margin:6px 0 0">&#128737;&#65039; 7 days in a row: you earned a streak shield! It saves your streak if you miss one day.</p>' : '')+'</div>';
   if(R.up || R.down) h+='<div class="card"><b>&#127793; Garden update</b><p class="sub" style="margin:6px 0 0">'+
     (R.up?R.up+' skill'+(R.up>1?'s':'')+' grew':'')+(R.up&&R.down?' &middot; ':'')+(R.down?R.down+' will come back tomorrow':'')+'.'+
     (tomorrow?' Tomorrow: '+tomorrow+' review'+(tomorrow>1?'s':'')+' waiting.':'')+'</p></div>';
@@ -4047,6 +4111,21 @@ function showHint(){
   HINT++;
   var b=document.getElementById("hintBtn");
   if(b){ if(HINT>=it.hints.length) b.classList.add("hide"); else b.innerHTML="&#128161; Another hint"; }
+}
+/* first-try accuracy on the skills a lab explains (all answers so far) */
+function labAcc(id){
+  var r=0, n=0; LABS[id].skills.forEach(function(k){ var st=S.sk[k]; if(st){ r+=st.r; n+=st.n; } });
+  return {r:r, n:n};
+}
+function labImpact(){
+  var rows=LAB_ORDER.filter(function(id){ return S.labs && S.labs[id] && S.labs[id].n0!==undefined; }).map(function(id){
+    var L=S.labs[id], now=labAcc(id), an=now.n-L.n0, ar=now.r-L.r0;
+    var before = L.n0 ? Math.round(L.r0/L.n0*100)+'% ('+L.n0+' answers)' : 'no answers yet';
+    var after = an>=5 ? Math.round(ar/an*100)+'% ('+an+' answers)' : (an ? an+' answers so far, need 5' : 'none yet');
+    return '<div class="skr"><span class="nm">'+LABS[id].icon+' '+LABS[id].name+'</span><span class="ia">before: '+before+'</span><span class="ia">after: '+after+'</span></div>';
+  });
+  if(!rows.length) return '';
+  return '<p class="sub" style="margin-top:8px"><b>Did the labs help?</b> First-try accuracy on each lab&#39;s skills, before she first played it and since (from '+(LAB_ORDER.map(function(id){ return S.labs[id] && S.labs[id].d0; }).filter(Boolean).sort()[0])+'):</p><div class="sktable">'+rows.join("")+'</div>';
 }
 function labShelf(){
   var mm=labMistakes(), ids=LAB_ORDER.slice().sort(function(a,b){ return (mm[b]||0)-(mm[a]||0); });
