@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="dashboard-topics.js"></script>
 <style>
   :root{
     --bg:#0f1730; --card:#182548; --card2:#1e2d58; --ink:#eef1ff; --dim:#9aa6d6;
@@ -106,6 +107,31 @@
   .localonly b{color:var(--ink); font-weight:600}
   footer{color:var(--dim); font-size:.75rem; text-align:center; margin-top:28px; line-height:1.6}
   .reload{margin-top:14px}
+  .h2{font-size:1.1rem; margin:22px 0 10px}
+  #help .h2:first-child{margin-top:4px}
+  .none{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 14px; font-size:.88rem; line-height:1.5; margin:0 0 10px}
+  .need{background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px}
+  .need>summary, .subj>summary, .older>summary{list-style:none; cursor:pointer; padding:13px 14px; display:flex; gap:10px; align-items:flex-start}
+  .need>summary::-webkit-details-marker, .subj>summary::-webkit-details-marker, .older>summary::-webkit-details-marker{display:none}
+  .need[open]>summary>.chev, .subj[open]>summary>.chev, .older[open]>summary>.chev{transform:rotate(90deg)}
+  .need .chev, .subj .chev, .older .chev{margin-top:4px}
+  .need summary:focus-visible, .subj summary:focus-visible, .older summary:focus-visible{outline:2px solid var(--mint); outline-offset:2px}
+  .n-body{padding:0 14px 14px 36px; font-size:.85rem; line-height:1.5}
+  .n-t{display:block; font-weight:800; line-height:1.3}
+  .n-w{display:block; font-size:.82rem; color:var(--dim); margin-top:3px; line-height:1.45}
+  .lv{font-weight:800}
+  .lv3{color:var(--red)} .lv2{color:var(--sun)} .lv1{color:var(--dim)} .lv0{color:var(--mint)}
+  .n-body ul{margin:6px 0 10px; padding-left:18px}
+  .n-body li{margin-bottom:8px}
+  .n-body .ans{color:var(--mint)}
+  .n-body p{margin:0 0 10px}
+  .n-body a{color:var(--mint); font-weight:700}
+  .subj{border-top:1px solid var(--line)}
+  .subj .n-body{padding-left:36px}
+  .trow{display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid var(--line)}
+  .trow:last-child{border-bottom:0}
+  .trow .lv{white-space:nowrap}
+  .trow small{display:block; color:var(--dim)}
   .hana{margin-top:26px; border-top:1px solid var(--line); padding-top:18px}
   .hana h2{font-size:1.1rem; margin:0 0 2px}
   .hana h3{font-size:.86rem; margin:16px 0 8px; color:var(--dim)}
@@ -120,7 +146,7 @@
 <body>
 <div class="wrap">
   <h1>&#128202; Parent Dashboard</h1>
-  <p class="sub">Read-only view of Diksha's practice progress across every quest. Never writes anything back.</p>
+  <p class="sub">What Diksha needs help with, from her practice in every synced quest. Read-only.</p>
 
   <div class="gate" id="gate">
     <label for="codeInput">Her sync code (shown as "Sync code: XXXX-1234" on her device)</label>
@@ -133,6 +159,8 @@
   </div>
 
   <div id="results" style="display:none">
+    <section id="help" aria-label="Topics she needs help with"></section>
+    <h2 class="h2">Activity by module</h2>
     <div class="summary" id="summary"></div>
     <div id="groups"></div>
     <button class="ghost reload" id="reloadBtn">Refresh</button>
@@ -154,10 +182,10 @@
 /* Bump BUILD on every change to this file. On load the page fetches its own
    latest copy and, if BUILD differs, reloads itself under a new URL, so a
    browser holding a cached copy (GitHub Pages sends max-age=600) updates itself. */
-var BUILD = "2026-12-22.1";
+var BUILD = "2026-12-22.2";
 
 var LAST_CODE_KEY = "dikshaParentDashLastCode_v1";
-var SCAN_KEY = "dikshaParentDashScan_v1";
+var SCAN_KEY = "dikshaParentDashScan_v2";
 
 /* How it finds modules (nothing to maintain when a new quest ships):
    1. The module list, names, icons and groups come from index.html's GROUPS,
@@ -342,13 +370,15 @@ function scanPage(href, docKeys){
     return r.text();
   }).then(function(t){
     var synced = SYNC_RE.test(t);
-    var key = null;
-    /* Prefer a key that actually holds data and appears quoted in the page. */
+    /* The page's own declared key wins if it holds data: a page can also mention
+       another quest's key (the Daily Maths Garden reads the mid-term one).
+       Otherwise take a key that holds data and appears quoted in the page. */
+    var own = t.match(KEY_RE), key = own && docKeys.indexOf(own[1])>=0 ? own[1] : null;
     for(var i=0; i<docKeys.length && !key; i++){
       var k = docKeys[i];
       if(t.indexOf("\""+k+"\"")>=0 || t.indexOf("'"+k+"'")>=0) key = k;
     }
-    if(!key){ var m = t.match(KEY_RE); key = m ? m[1] : null; }
+    if(!key) key = own ? own[1] : null;
     return { key:key, synced:synced };
   }).catch(function(){ return null; });
 }
@@ -415,6 +445,240 @@ function renderCard(entry, data){
       '<div class="metrics">'+metrics+'</div>'+
     '</div>';
   return div;
+}
+
+/* ---------- which topics need help ----------
+   Each quest saves mistakes and scores in its own shape. topicsOf() turns one
+   quest's state into rows {subj, name, r, n, best, miss, ex, last, strong, tip};
+   level() then judges every row by the same rules. Topic names and question text
+   that a quest does not save come from dashboard-topics.js. */
+var OLD_DAYS = 45;   /* evidence older than this is listed apart: she may know it by now */
+var SUBJ_ORDER = ["Maths","Science","Social Studies","English","Computers","Hindi","Sanskrit","Reasoning","Other"];
+var HUB_SUBJ = { sci:"Science", sst:"Social Studies", eng:"English", cs:"Computers", hin:"Hindi", san:"Sanskrit", extra:"Reasoning" };
+var MIXED_RE = /boss|slip doctor|speed round|all-india round|notebook slips/i;   /* rounds that mix topics */
+
+function subjectOf(entry){
+  var s = (entry.href || entry.name || "").toLowerCase();
+  if(/science-(mid|wt)|sciencequest/.test(s) && !/computer/.test(s)) return "Science";
+  if(/computer|_cs_/.test(s)) return "Computers";
+  if(/maths/.test(s)) return "Maths";
+  if(/english|_eng_/.test(s)) return "English";
+  if(/sst|social/.test(s)) return "Social Studies";
+  if(/hindi/.test(s)) return "Hindi";
+  if(/sanskrit/.test(s)) return "Sanskrit";
+  return "Other";
+}
+function subjName(s){
+  s = String(s || "").toLowerCase();
+  return s==="maths" ? "Maths" : s==="science" ? "Science" : s==="english" ? "English" : s==="reasoning" ? "Reasoning" : s==="icso" ? "Computers" : null;
+}
+/* Question text can hold markup; DOMParser never runs scripts or loads images. */
+function plain(v){
+  if(v===null || v===undefined) return "";
+  var t = String(v);
+  if(/[<&]/.test(t)) t = new DOMParser().parseFromString(t.replace(/<br\s*\/?>/gi, " "), "text/html").body.textContent || "";
+  t = t.replace(/\s+/g, " ").trim();
+  return t.length>180 ? t.slice(0, 177) + "..." : t;
+}
+function msDay(ms){ return typeof ms==="number" && ms>1e12 ? new Date(ms).toLocaleDateString("en-CA") : null; }
+function toISO(d){   /* some quests save 2026-9-5 */
+  var m = String(d || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  return m ? m[1]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[3]).slice(-2) : null;
+}
+function answerOf(m){
+  var o = m.options || m.opts || m.o, i = typeof m.ans==="number" ? m.ans : (typeof m.a==="number" ? m.a : null);
+  if(Array.isArray(o) && i!==null && o[i]!==undefined) return o[i];
+  var v = m.correctAns!==undefined ? m.correctAns : (m.answer!==undefined ? m.answer : (typeof m.ans==="string" ? m.ans : (typeof m.a==="string" ? m.a : "")));
+  return typeof v==="string" || typeof v==="number" ? v : "";
+}
+function wt3Topic(tag){
+  tag = String(tag || "").replace(/^Generated /, "");
+  if(/column/i.test(tag)) return "Adding and subtracting measures";
+  if(/statement|word problem|two-step|fractions of/i.test(tag)) return "Measurement word problems";
+  if(/compare/i.test(tag)) return "Comparing measures";
+  if(/unit|length|weight|capacity|conversion|basics|key facts/i.test(tag)) return "Units and conversions";
+  if(/symmetry/i.test(tag)) return "Symmetry";
+  if(/bubble|pyramid|wheel|sequence|coding|pattern/i.test(tag)) return "Patterns";
+  return "Mixed questions";
+}
+
+function topicsOf(key, entry, d, doc){
+  var D = (window.DASH_TOPICS || {})[key] || {}, names = hObj(D.t), Q = hObj(D.q);
+  var subj = subjectOf(entry), modLast = toISO(lastActiveISO(d)) || msDay(d.updatedAt) || msDay(d.t) || toISO(d.day), map = {}, list = [];
+  function row(id, name, sj){
+    if(!Object.prototype.hasOwnProperty.call(map, id)){
+      map[id] = { subj:sj || subj, name:plain(name || id), entry:entry, r:0, n:0, best:null, miss:0, rep:0, ex:[], last:null, strong:false, slipped:false, tip:"" };
+      list.push(map[id]);
+    }
+    return map[id];
+  }
+  function seen(t, iso){ iso = iso || modLast; if(iso && (!t.last || iso>t.last)) t.last = iso; }
+  function miss(t, q, a, n, iso, note){
+    n = hNum(n) || 1;
+    t.miss++; if(n>=2) t.rep++;
+    q = plain(q); if(q) t.ex.push({ q:q, a:plain(a), n:n, note:plain(note) });
+    seen(t, iso);
+  }
+  function best(t, pct, iso){ if(typeof pct==="number"){ t.best = Math.round(pct); seen(t, iso); } }
+
+  if(key==="diksha_maths_daily_v1"){
+    var sk = hObj(d.sk), chNames = hObj(D.c), slips = {};
+    Object.keys(hObj(d.wrong)).forEach(function(k){
+      var e = hObj(d.wrong[k]), it = asState(e.j); if(!it) return;
+      var c = it.tag || it.ch || "";
+      (slips[c] = slips[c] || []).push({ q:plain(it.q), a:"", n:hNum(e.n) || 1, note:plain(it.why) });
+    });
+    Object.keys(sk).forEach(function(id){
+      var st = hObj(sk[id]), nm = names[id];
+      if(!nm || !hNum(st.n)) return;   /* Concept World stations share this map */
+      var t = row(id, nm[0]);
+      t.r = hNum(st.r); t.n = hNum(st.n); t.slipped = !!st.lw; t.strong = hNum(st.b)>=4 && !st.lw;
+      t.group = plain(chNames[nm[1]]); t.slips = slips[nm[1]] || [];
+      seen(t, isoDate(st.last));
+    });
+    return list;
+  }
+  if(key==="diksha_daily_all_v1"){
+    Object.keys(hObj(d.boxes)).forEach(function(id){
+      var q = Q[id], nm = q && names[q[0]]; if(!nm) return;
+      var t = row(q[0], nm[0], HUB_SUBJ[nm[1]]);
+      t.n++; if(hNum(hObj(d.boxes[id]).box)>=2) t.r++; seen(t);
+    });
+    (Array.isArray(d.mistakes) ? d.mistakes : []).forEach(function(m){
+      m = hObj(m); var nm = names[m.topic]; if(!nm) return;
+      var t = row(m.topic, nm[0], HUB_SUBJ[nm[1]]);
+      miss(t, m.q, "", 1, null, m.correctAns);
+      var c = Q[m.id] && Q[m.id][1]; if(!t.tip && c && D.tip) t.tip = D.tip[c] || "";
+    });
+    return list;
+  }
+
+  /* chapter scores: ch = {id:{best:0..1}} (science, Hindi), best = {id:{pct}} or {id:0..1} */
+  Object.keys(hObj(d.ch)).forEach(function(id){ var c = hObj(d.ch[id]); if(names[id] && typeof c.best==="number") best(row(id, names[id]), c.best*100); });
+  Object.keys(hObj(d.best)).forEach(function(id){
+    if(!names[id] || MIXED_RE.test(names[id])) return;
+    var v = d.best[id]; best(row(id, names[id]), typeof v==="number" ? v*100 : hObj(v).pct);
+  });
+  Object.keys(hObj(d.topicStats)).forEach(function(id){
+    var c = hObj(d.topicStats[id]); if(!hNum(c.attempts)) return;
+    var t = row(id, id==="word_2019" ? "MS Word 2019" : id==="internet" ? "Working with Internet" : id);
+    t.n = hNum(c.attempts); t.r = hNum(c.correct); seen(t);
+  });
+  Object.keys(hObj(d.drill)).forEach(function(i){
+    var q = Q[i], h = hObj(d.drill[i]); if(!q) return;
+    var t = row(q[0], names[q[0]]); t.r += hNum(h.r); t.n += hNum(h.r)+hNum(h.w); seen(t);
+    if(hNum(h.w)>hNum(h.r)) miss(t, q[1], q[2], h.w);
+  });
+
+  /* mistakes kept as {questionId: {n, t, topic?, q?}} */
+  Object.keys(hObj(d.mist)).forEach(function(id){
+    var m = hObj(d.mist[id]), q = Q[id], tid = m.topic || (q && names[q[0]] ? q[0] : "_");
+    var t = map[tid] || row(tid, names[tid] || (tid==="_" ? "Mixed questions" : tid));
+    miss(t, m.q || (q && q[1]), m.ans || (q && q[2]), m.n, msDay(m.t));
+  });
+  /* mistakes kept as {key: count} or {key: {j: item, n, at}} */
+  Object.keys(hObj(d.wrong)).forEach(function(k){
+    var v = d.wrong[k];
+    if(typeof v==="number"){
+      if(v<=0) return;
+      var q = Q[k]; miss(row(q ? q[0] : "_", q ? names[q[0]] : "Mixed questions"), q ? q[1] : k, q && q[2], v>=2 && key!=="diksha_eng_v1" ? v : 1);
+      return;
+    }
+    v = hObj(v); var it = asState(v.j); if(!it) return;
+    /* the Daily Maths Garden copies old mid-term slips; count them once */
+    var daily = asState(doc.diksha_maths_daily_v1);
+    if(key==="diksha_maths_midterm_v1" && daily && hObj(daily.wrong)[k]) return;
+    var c = it.tag || it.ch || "_", cn = hObj(hObj((window.DASH_TOPICS || {}).diksha_maths_daily_v1).c);
+    miss(row("ch:"+c, cn[c] || "Mixed questions"), it.q, "", v.n, msDay(v.at), it.why);
+  });
+  /* mistakes kept as a list: question ids, or objects with some of topic/cat/tag/subj, q/prompt, answer */
+  (Array.isArray(d.mistakes) ? d.mistakes : []).forEach(function(m){
+    if(typeof m==="string"){ var q = Q[m]; if(q) miss(row(q[0], names[q[0]]), q[1], q[2], 1); return; }
+    m = hObj(m);
+    var nm = m.topic || m.cat || m.tag, sj = subjName(m.subj);
+    if(key==="diksha_maths_wt3_v1") nm = wt3Topic(m.tag);
+    if(key==="mdis_sanskrit_u2_v1") nm = String(m.label || nm).split(" \u2014 ").pop();
+    if(!nm) nm = sj ? "Mixed " + sj.toLowerCase() + " questions" : entry.name;
+    if(/boss|mock exam|^worksheet$/i.test(nm)) nm = "Mixed test questions";
+    miss(row((sj || "") + ":" + nm, nm, sj), m.q || m.prompt || (m.label || ""), answerOf(m), m.hits, null, m.rule || m.why || m.exp || m.hint);
+  });
+  return list;
+}
+/* 3 needs help, 2 shaky, 1 too few tries to say, 0 going well */
+function level(t){
+  if(t.strong) return 0;
+  var acc = t.n ? t.r/t.n : null;
+  if((t.n>=3 && acc<0.6) || (t.best!==null && t.best<60) || t.miss>=4 || t.rep>=2) return 3;
+  if((t.n>=3 && acc<0.8) || (t.best!==null && t.best<80) || t.miss>=1 || t.slipped) return 2;
+  return t.n>0 && t.n<3 && t.best===null ? 1 : 0;
+}
+function helpScore(t){
+  var s = t.lv*100 + Math.min(t.miss, 8)*6 + t.rep*8 + (t.slipped ? 10 : 0);
+  if(t.n) s += (1 - t.r/t.n) * Math.min(t.n, 8) * 6;
+  if(t.best!==null) s += (100 - t.best)/3;
+  return s - Math.min(daysAgo(t.last) || 0, 90)/2;
+}
+function whyText(t){
+  var p = [];
+  if(t.n) p.push(t.r + " of " + t.n + " right");
+  if(t.best!==null) p.push("best score " + t.best + "%");
+  if(t.miss) p.push(t.miss + (t.miss===1 ? " question" : " questions") + " still to fix");
+  if(t.rep) p.push(t.rep + " missed more than once");
+  if(t.slipped) p.push("got the last one wrong");
+  p.push(fmtDate(t.last)==="never" ? "date not known" : "last seen " + fmtDate(t.last));
+  return p.join(" \u00b7 ");
+}
+var LV_NAME = ["Going well", "Too few tries", "Shaky", "Needs help"];
+function exHTML(list){
+  return '<ul>' + list.slice().sort(function(a, b){ return b.n-a.n; }).slice(0, 5).map(function(e){
+    return '<li>' + esc(e.q) + (e.n>1 ? ' <span class="lv lv2">missed ' + e.n + ' times</span>' : '') +
+      (e.a ? '<br><span class="ans">Answer: ' + esc(e.a) + '</span>' : '') + (e.note ? '<br><span style="color:var(--dim)">' + esc(e.note) + '</span>' : '') + '</li>';
+  }).join('') + '</ul>' + (list.length>5 ? '<p>and ' + (list.length-5) + ' more.</p>' : '');
+}
+function needHTML(t, id){
+  var h = '<details class="need" data-help="' + esc(id) + '"><summary><span class="chev">&#9654;</span><span><span class="n-t">' + esc(t.subj) + ': ' + esc(t.name) +
+    '</span><span class="n-w"><span class="lv lv' + t.lv + '">' + LV_NAME[t.lv] + '</span> &middot; ' + esc(whyText(t)) + '</span></span></summary><div class="n-body">';
+  if(t.tip) h += '<p><b>Try this at home:</b> ' + esc(t.tip) + '</p>';
+  if(t.ex.length) h += '<b>Questions she got wrong</b>' + exHTML(t.ex);
+  else if(t.slips && t.slips.length) h += '<b>Recent slips in ' + esc(t.group) + '</b>' + exHTML(t.slips);
+  else if(t.slips) h += '<p>No slips are saved for this chapter now. The garden makes new numbers each time, so practise the skill, not one question.</p>';
+  else h += '<p>This quest saves her score but not the questions she missed.</p>';
+  if(t.entry.href) h += '<a href="' + esc(t.entry.href) + '" target="_blank" rel="noopener">Practise in ' + esc(t.entry.name) + '</a>';
+  return h + '</div></details>';
+}
+function renderHelp(pairs, doc){
+  var all = [];
+  pairs.forEach(function(p){
+    /* one odd record must not hide the rest */
+    try{ all = all.concat(topicsOf(p.key, p.entry, p.data, doc)); }catch(e){ if(window.console) console.error("topics", p.key, e); }
+  });
+  all.forEach(function(t){ t.lv = level(t); var a = daysAgo(t.last); t.old = a===null || a>OLD_DAYS; t.score = helpScore(t); });
+  all.sort(function(a, b){ return b.score-a.score; });
+  var el = $("help"), open = {};
+  Array.prototype.forEach.call(el.querySelectorAll("details[data-help]"), function(x){ if(x.open) open[x.getAttribute("data-help")] = true; });
+  function id(t){ return t.entry.href + "|" + t.entry.name + "|" + t.subj + "|" + t.name; }
+  var need = all.filter(function(t){ return !t.old && t.lv>=2; }), older = all.filter(function(t){ return t.old && t.lv>=2; });
+  /* at most 2 per subject in the top list, so one subject can't crowd out the others */
+  var per = {}, top = need.filter(function(t){ if(/^Mixed /.test(t.name)) return false; per[t.subj] = (per[t.subj] || 0)+1; return per[t.subj]<=2; }).slice(0, 6);
+  var h = '<h2 class="h2">Help her with these first</h2>';
+  if(!all.length) h += '<p class="none">No topic results saved yet. They appear once she answers questions in a synced quest.</p>';
+  else if(!top.length) h += '<p class="none">Nothing needs help from the last ' + OLD_DAYS + ' days of practice.</p>';
+  h += top.map(function(t){ return needHTML(t, id(t)); }).join('');
+  if(all.length){
+    h += '<h2 class="h2">All topics by subject</h2>';
+    SUBJ_ORDER.forEach(function(s){
+      var ts = all.filter(function(t){ return t.subj===s && !t.old; }).sort(function(a, b){ return b.lv-a.lv || b.score-a.score; });
+      if(!ts.length) return;
+      var c = [0,0,0,0]; ts.forEach(function(t){ c[t.lv]++; });
+      var parts = [3,2,0,1].filter(function(l){ return c[l]; }).map(function(l){ return '<span class="lv lv'+l+'">'+c[l]+' '+(l===3 ? (c[l]===1 ? 'needs help' : 'need help') : LV_NAME[l].toLowerCase())+'</span>'; });
+      h += '<details class="subj" data-help="s:'+esc(s)+'"><summary><span class="chev">&#9654;</span><span><span class="n-t">'+esc(s)+'</span><span class="n-w">'+parts.join(' &middot; ')+'</span></span></summary><div class="n-body">'+
+        ts.map(function(t){ return '<div class="trow"><span>'+esc(t.name)+'<small>'+esc(whyText(t))+'</small></span><span class="lv lv'+t.lv+'">'+LV_NAME[t.lv]+'</span></div>'; }).join('')+'</div></details>';
+    });
+    if(older.length) h += '<details class="older subj" data-help="older"><summary><span class="chev">&#9654;</span><span><span class="n-t">Older weak spots</span><span class="n-w">'+older.length+(older.length===1 ? " topic" : " topics")+' not practised in the last '+OLD_DAYS+' days. Worth a quick recheck.</span></span></summary><div class="n-body">'+
+      older.map(function(t){ return '<div class="trow"><span>'+esc(t.subj)+': '+esc(t.name)+'<small>'+esc(t.entry.name)+' \u00b7 '+esc(whyText(t))+'</small></span><span class="lv lv'+t.lv+'">'+LV_NAME[t.lv]+'</span></div>'; }).join('')+'</div></details>';
+  }
+  el.innerHTML = h;
+  Array.prototype.forEach.call(el.querySelectorAll("details[data-help]"), function(x){ if(open[x.getAttribute("data-help")]) x.open = true; });
 }
 
 /* ---------- grouping: Class > Term > Test group ---------- */
@@ -502,6 +766,7 @@ function render(code, hub, scanned, doc){
   var matched = {};
   var syncedCount = 0;
   var withData = [];
+  var pairs = [];   /* {key, entry, data} for the topic view */
   var tests = hub.tests || [];
 
   /* 1. Module cards for each hub group, plus the group's test dates. */
@@ -513,7 +778,7 @@ function render(code, hub, scanned, doc){
       var data = (info && info.key) ? asState(doc[info.key]) : null;
       if(info && info.key) matched[info.key] = true;
       syncedCount++;
-      if(data) withData.push(data);
+      if(data){ withData.push(data); pairs.push({ key:info.key, entry:it, data:data }); }
       cards.push({ entry:it, data:data });
     });
     var dates = tests.filter(function(t){ return t.group===g.id; }).map(function(t){ return t.date; }).sort();
@@ -625,6 +890,7 @@ function render(code, hub, scanned, doc){
     var oc = orphans.map(function(k){
       var d = asState(doc[k]);
       withData.push(d);
+      pairs.push({ key:k, entry:{ name:k, href:"" }, data:d });
       return { entry:{ icon:"🗂️", name:k, href:"" }, data:d };
     });
     syncedCount += orphans.length;
@@ -634,6 +900,8 @@ function render(code, hub, scanned, doc){
       meta:rollupHTML(rollup(oc)), pill:oc.length + (oc.length===1 ? " key" : " keys"),
       open:isOpen(oid, !hubOk), children:oc.map(function(c){ return renderCard(c.entry, c.data); }) }));
   }
+
+  renderHelp(pairs, doc);
 
   var totalPoints = 0, bestStreak = 0, totalMistakes = 0, mostRecent = null;
   withData.forEach(function(d){
