@@ -58,6 +58,10 @@ This is zero-impact work on a personal study site. Always take it all the way li
   That edit is allowed despite "do not touch other files" below. Bump the
   dashboard's `BUILD` string on any change to it, because that is what makes a
   cached copy reload itself.
+- The dashboard's last section shows Godawari's HANA Learning Hub, a separate app
+  (repo Godawaris-Learning-Hub, `js/usage.js` writes the data). It uses its own
+  `progress/HANA-...` document, so it never mixes with Diksha's data or totals.
+  Claude prices (`AI_PRICES`) and the default rupee rate live in the dashboard.
 - Each quest owns one localStorage key (`diksha_<subject>_v1` style). Confirm
   it is unused by any other file before shipping.
 - Do not touch other quests, `sync.js`, or `firebase-config.js` when adding a module.

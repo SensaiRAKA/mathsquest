@@ -106,6 +106,15 @@
   .localonly b{color:var(--ink); font-weight:600}
   footer{color:var(--dim); font-size:.75rem; text-align:center; margin-top:28px; line-height:1.6}
   .reload{margin-top:14px}
+  .hana{margin-top:26px; border-top:1px solid var(--line); padding-top:18px}
+  .hana h2{font-size:1.1rem; margin:0 0 2px}
+  .hana h3{font-size:.86rem; margin:16px 0 8px; color:var(--dim)}
+  .hana .sub{margin-bottom:12px}
+  .hana .summary{margin-bottom:10px}
+  .hana .link{word-break:break-all; background:#0d1530; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:.82rem; margin:10px 0}
+  .hana details{margin-top:14px; font-size:.82rem; color:var(--dim)}
+  .hana summary{cursor:pointer; padding:6px 0}
+  .hana input[type=number]{width:90px; background:#0d1530; border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:8px; font-size:1rem}
 </style>
 </head>
 <body>
@@ -129,6 +138,8 @@
     <button class="ghost reload" id="reloadBtn">Refresh</button>
   </div>
 
+  <section class="hana" id="hana" aria-label="Godawari's HANA Learning Hub"></section>
+
   <footer>
     Modules are read live from the hub page, so new quests appear here on their own,<br>
     sorted into class, term and test by the hub's test dates.<br>
@@ -143,7 +154,7 @@
 /* Bump BUILD on every change to this file. On load the page fetches its own
    latest copy and, if BUILD differs, reloads itself under a new URL, so a
    browser holding a cached copy (GitHub Pages sends max-age=600) updates itself. */
-var BUILD = "2026-11-22.1";
+var BUILD = "2026-12-22.1";
 
 var LAST_CODE_KEY = "dikshaParentDashLastCode_v1";
 var SCAN_KEY = "dikshaParentDashScan_v1";
@@ -745,8 +756,179 @@ $("codeInput").addEventListener("keydown", function(e){
 $("reloadBtn").addEventListener("click", function(){
   checkForNewerBuild().then(function(updated){
     var code = codeFromInput();
-    if(!updated && code) loadAll(code);
+    if(updated) return;
+    if(code) loadAll(code);
+    hanaLoad();
   });
+});
+
+/* ---------- Godawari's HANA Learning Hub (separate app, separate person) ----------
+   Her app (repo Godawaris-Learning-Hub, js/usage.js) writes one small summary per
+   device into progress/<HANA code>, as JSON strings in fields named hana_<device>.
+   It starts only after she opens the invite link made here and accepts. Kept out of
+   Diksha's document and totals. This page only reads it. */
+var HANA_CODE_KEY = "hanaHubCode_v1";
+var HANA_RATE_KEY = "hanaHubInrRate_v1";
+var HANA_CODE_RE = /^HANA-[A-Z2-9]{12}$/;
+var HANA_URL = "https://sensairaka.github.io/Godawaris-Learning-Hub/";
+var INR_PER_USD = 92.4;   /* 21 Dec 2026; can be changed on the page */
+/* US$ per million tokens [input, output], Anthropic list prices, Dec 2026.
+   Matched by longest prefix. Haiku 5.5 costs 5x this for prompts over 100K tokens. */
+var AI_PRICES = {
+  "claude-opus-5-6":[4,20], "claude-opus-5-5":[4,20], "claude-opus-5":[5,25], "claude-opus-4":[5,25],
+  "claude-sonnet-5":[2,10], "claude-sonnet-4-6":[3,15],
+  "claude-haiku-5-5":[0.1,0.5], "claude-haiku-4-5":[1,5]
+};
+function hNum(v){ return typeof v==="number" && isFinite(v) && v>0 ? v : 0; }
+function hObj(v){ return v && typeof v==="object" && !Array.isArray(v) ? v : {}; }
+function aiPrice(model){
+  var best = null;
+  Object.keys(AI_PRICES).forEach(function(k){ if(model.indexOf(k)===0 && (!best || k.length>best.length)) best = k; });
+  return best ? AI_PRICES[best] : null;
+}
+function aiName(model){ return model.replace(/^claude-/, "").replace(/-(\d+)-(\d+).*$/, " $1.$2").replace(/^./, function(c){ return c.toUpperCase(); }); }
+function newBag(){ return { tokens:0, calls:0, usd:0, unpriced:0, models:{} }; }
+function addTokens(bag, byModel){
+  byModel = hObj(byModel);
+  Object.keys(byModel).forEach(function(m){
+    var a = Array.isArray(byModel[m]) ? byModel[m] : [], i = hNum(a[0]), o = hNum(a[1]), p = aiPrice(m);
+    bag.tokens += i+o; bag.calls += hNum(a[2]);
+    if(p) bag.usd += (i*p[0] + o*p[1]) / 1e6; else bag.unpriced += i+o;
+    bag.models[m] = (bag.models[m] || 0) + i + o;
+  });
+}
+function isoBack(n){ var d = new Date(todayISO()+"T00:00:00"); d.setDate(d.getDate()-n); return d.toLocaleDateString("en-CA"); }
+function fmtMin(m){ m = Math.round(m); return m<60 ? m+" min" : Math.floor(m/60)+"h "+(m%60)+"m"; }
+function fmtTok(n){ return n>=1e6 ? (n/1e6).toFixed(2)+"M" : (n>=1000 ? (n/1000).toFixed(1)+"K" : String(n)); }
+function hanaRate(){ var v = parseFloat(lsGet(HANA_RATE_KEY)); return v>0 ? v : INR_PER_USD; }
+function fmtInr(usd){ var r = usd*hanaRate(); return "\u20B9" + (r>0 && r<100 ? r.toFixed(2) : Math.round(r).toLocaleString("en-IN")); }
+
+/* Minutes and tokens add up across her devices. Progress is not synced between
+   them, so progress comes from the device that is furthest along. */
+function hanaMerge(doc){
+  var devs = Object.keys(doc || {}).filter(function(k){ return /^hana_/.test(k); })
+    .map(function(k){ return asState(doc[k]); }).filter(Boolean);
+  if(!devs.length) return null;
+  var out = { devices:devs.length, today:0, week:0, activeDays:0, last:null, sent:0, since:null, hasKey:false,
+    month:newBag(), all:newBag() };
+  var today = todayISO(), from = isoBack(6), mon = today.slice(0,7), active = {};
+  devs.forEach(function(d){
+    var min = hObj(d.min), tok = hObj(d.tok);
+    Object.keys(min).forEach(function(k){
+      var m = hNum(min[k]); if(!isoDate(k) || !m) return;
+      if(k===today) out.today += m;
+      if(k>=from && k<=today){ out.week += m; active[k] = true; }
+    });
+    Object.keys(tok).forEach(function(k){ if(k.slice(0,7)===mon) addTokens(out.month, tok[k]); });
+    addTokens(out.all, d.all);
+    var ld = isoDate(d.lastDay); if(ld && (!out.last || ld>out.last)) out.last = ld;
+    var si = isoDate(d.since); if(si && (!out.since || si<out.since)) out.since = si;
+    out.sent = Math.max(out.sent, hNum(d.t));
+    if(d.hasKey) out.hasKey = true;
+  });
+  out.activeDays = Object.keys(active).length;
+  out.p = devs.slice().sort(function(a, b){ return hNum(b.topics)-hNum(a.topics) || hNum(b.xp)-hNum(a.xp) || hNum(b.t)-hNum(a.t); })[0];
+  return out;
+}
+function statHTML(n, l){ return '<div class="stat"><div class="n">'+esc(n)+'</div><div class="l">'+esc(l)+'</div></div>'; }
+function hanaHead(sub){ return '<h2>&#128187; Godawari\'s HANA Learning Hub</h2><p class="sub">'+sub+'</p>'; }
+function hanaLink(code){ return HANA_URL + "#/share/" + code; }
+function hanaLinkHTML(code){
+  return '<div class="link">'+esc(hanaLink(code))+'</div><div class="row">'+
+    '<button data-h="send">Send link</button><button class="ghost" data-h="check">Check again</button></div><div class="status" id="hanaMsg"></div>';
+}
+function hanaRender(state, code, data){
+  var el = $("hana");
+  if(state==="setup"){
+    el.innerHTML = hanaHead("Not connected yet.") +
+      '<div class="gate"><p style="margin:0 0 12px;font-size:.9rem">Create a private link and send it to Godawari. Once she opens it on her phone and taps Start sharing, her study time, progress and AI token use show here.</p>'+
+      '<button data-h="create">Create link</button>'+
+      '<details><summary>Already connected on another device?</summary><div class="row"><input type="text" id="hanaCode" aria-label="HANA sharing code" placeholder="HANA-XXXXXXXXXXXX" autocapitalize="characters" autocomplete="off"><button class="ghost" data-h="use">Connect</button></div></details>'+
+      '<div class="status" id="hanaMsg"></div></div>';
+    return;
+  }
+  if(state==="loading"){ el.innerHTML = hanaHead("Loading..."); return; }
+  if(state==="error"){
+    el.innerHTML = hanaHead("Couldn't load her usage. Check the connection and try again.") + '<button class="ghost" data-h="check">Try again</button>';
+    return;
+  }
+  if(state==="waiting"){
+    el.innerHTML = hanaHead("Waiting for her to open the link and tap Start sharing.") + '<div class="gate">' + hanaLinkHTML(code) + '</div>';
+    return;
+  }
+  var p = data.p, ai;
+  var h = hanaHead('<span class="dot '+freshness(data.last)+'" style="display:inline-block"></span> Last active '+esc(fmtDate(data.last))+
+    (p.now ? ' &middot; on "'+esc(p.now)+'"' : ''));
+  h += '<h3>Study</h3><div class="summary">'+
+    statHTML(fmtMin(data.today), "Today")+
+    statHTML(fmtMin(data.week), "Last 7 days")+
+    statHTML(data.activeDays+"/7", "Days studied")+
+    statHTML(hNum(p.topics)+"/"+hNum(p.topicsOf), "Topics mastered")+
+    statHTML(hNum(p.iq), "Interview Qs tried")+
+    statHTML(hNum(p.war)+"/"+hNum(p.warOf), "War rooms passed")+'</div>';
+  h += '<h3>AI coach and mock interview</h3>';
+  if(!data.all.calls && !data.hasKey) h += '<p class="sub">Not in use: no Anthropic API key is saved in her app, so no tokens are being spent.</p>';
+  else{
+    ai = function(b){ return "~" + fmtInr(b.usd); };
+    h += '<div class="summary">'+
+      statHTML(fmtTok(data.month.tokens), "Tokens this month")+
+      statHTML(ai(data.month), "Cost this month")+
+      statHTML(fmtTok(data.all.tokens), "Tokens in total")+
+      statHTML(ai(data.all), "Cost in total")+
+      statHTML(data.all.calls, "AI replies in total")+'</div>';
+    var ms = Object.keys(data.all.models).sort(function(a, b){ return data.all.models[b]-data.all.models[a]; });
+    if(ms.length) h += '<p class="sub" style="margin-bottom:4px">By model: '+ms.map(function(m){ return esc(aiName(m))+' '+esc(fmtTok(data.all.models[m])); }).join(' &middot; ')+'</p>';
+    if(data.all.unpriced) h += '<p class="sub">Cost leaves out '+esc(fmtTok(data.all.unpriced))+' tokens from a model with no price listed here.</p>';
+  }
+  h += '<details><summary>About these numbers</summary>'+
+    '<p>Counted since '+esc(data.since ? fmtDay(data.since, false) : "she connected")+'; earlier use can\'t be recovered. Cost is an estimate from list prices before tax; the Anthropic Console has the actual bill.</p>'+
+    '<p><label>Rupees per US dollar <input type="number" id="hanaRate" min="1" step="0.1" value="'+esc(hanaRate())+'"></label></p>'+
+    '<p>From '+data.devices+(data.devices===1 ? " device" : " devices")+(data.sent ? ', last sent '+esc(new Date(data.sent).toLocaleString("en-IN", {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"})) : '')+'. To add another device of hers, open this link on it:</p>'+
+    hanaLinkHTML(code)+'</details>';
+  el.innerHTML = h;
+}
+var hanaData = null;
+function hanaLoad(){
+  var code = lsGet(HANA_CODE_KEY);
+  if(!code || !HANA_CODE_RE.test(code)){ hanaRender("setup"); return; }
+  if(!hanaData) hanaRender("loading");
+  var db = initDb();
+  if(!db){ hanaRender("error"); return; }
+  readDoc(db, code).then(function(doc){
+    hanaData = hanaMerge(doc);
+    hanaRender(hanaData ? "ready" : "waiting", code, hanaData);
+  }).catch(function(){ hanaRender("error"); });
+}
+/* 12 characters from 32 letters and digits (no 0, 1, I or O): the code is the only lock on her data. */
+function hanaNewCode(){
+  var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", a = new Uint8Array(12), s = "";
+  crypto.getRandomValues(a);
+  for(var i=0; i<a.length; i++) s += abc.charAt(a[i] % 32);
+  return "HANA-" + s;
+}
+$("hana").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button[data-h]") : null;
+  if(!b) return;
+  var act = b.getAttribute("data-h"), msg = $("hanaMsg");
+  if(act==="create"){ lsSet(HANA_CODE_KEY, hanaNewCode()); hanaLoad(); }
+  else if(act==="check") hanaLoad();
+  else if(act==="use"){
+    var c = $("hanaCode").value.trim().toUpperCase();
+    if(!HANA_CODE_RE.test(c)){ msg.className = "status err"; msg.textContent = "That code isn't complete. It looks like HANA- and 12 characters."; return; }
+    lsSet(HANA_CODE_KEY, c); hanaLoad();
+  }
+  else if(act==="send"){
+    var url = hanaLink(lsGet(HANA_CODE_KEY));
+    if(navigator.share){ navigator.share({ title:"HANA Learning Hub", url:url }).catch(function(){}); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){
+      msg.className = "status ok"; msg.textContent = "Link copied.";
+    }, function(){ msg.className = "status err"; msg.textContent = "Couldn't copy. Select the link above instead."; });
+  }
+});
+$("hana").addEventListener("change", function(e){
+  if(e.target.id!=="hanaRate") return;
+  var v = parseFloat(e.target.value);
+  if(v>0){ lsSet(HANA_RATE_KEY, String(v)); hanaRender("ready", lsGet(HANA_CODE_KEY), hanaData); }
 });
 
 $("buildStamp").textContent = "Dashboard build " + BUILD;
@@ -755,7 +937,9 @@ $("buildStamp").textContent = "Dashboard build " + BUILD;
 var savedCode = lsGet(LAST_CODE_KEY);
 if(savedCode) $("codeInput").value = savedCode;
 checkForNewerBuild().then(function(updated){
-  if(!updated && savedCode) loadAll(savedCode);
+  if(updated) return;
+  if(savedCode) loadAll(savedCode);
+  hanaLoad();
 });
 </script>
 </body>
