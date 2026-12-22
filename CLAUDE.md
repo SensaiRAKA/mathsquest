@@ -58,6 +58,12 @@ This is zero-impact work on a personal study site. Always take it all the way li
   That edit is allowed despite "do not touch other files" below. Bump the
   dashboard's `BUILD` string on any change to it, because that is what makes a
   cached copy reload itself.
+- The dashboard opens with "Help her with these first": `topicsOf()` turns each
+  quest's saved state into topics and `level()` judges them all by the same rules.
+  A new quest shows up there with no dashboard edit if its `mistakes` list holds
+  objects with `topic` (a readable name), `q` and `correctAns`. If it saves only
+  question ids, add a job to `tools/build-topics.js` and run it to rebuild
+  `dashboard-topics.js`. Rerun it too after changing questions in a listed quest.
 - The dashboard's last section shows Godawari's HANA Learning Hub, a separate app
   (repo Godawaris-Learning-Hub, `js/usage.js` writes the data). It uses its own
   `progress/HANA-...` document, so it never mixes with Diksha's data or totals.
