@@ -46,17 +46,10 @@ const JOBS = [
     return { t: { adj: 'Adjectives', deg: 'Degrees of comparison', neg: 'Negative sentences', zoo: 'L-4 Zoo', comp: 'Comprehension' }, q };
   } },
   { key: 'diksha_maths_daily_v1', page: 'maths-daily.html', get: () => {
-    const c = {}, t = {};
+    const c = {}, t = {}, tip = {};
     CHAPTERS.forEach(x => { c[x.id] = x.name; });
-    SKILLS.forEach(s => { t[s.id] = [s.name, s.ch]; });
-    return { c, t };
-  } },
-  { key: 'diksha_daily_all_v1', page: 'daily-study-hub.html', get: () => {
-    const t = {}, q = {}, tip = {};
-    SKILLS.forEach(s => { t[s.id] = [s.name, s.sub]; });
-    Object.keys(CONCEPT_META).forEach(k => { tip[k] = CONCEPT_META[k].dinnerTip; });
-    BANK.forEach(i => { q[i.id] = [i.skill, i.concept || '']; });
-    return { t, q, tip };
+    SKILLS.forEach(s => { t[s.id] = [s.name, s.ch]; if (s.topic) tip[s.id] = s.topic.tip; });
+    return { c, t, tip };
   } }
 ];
 

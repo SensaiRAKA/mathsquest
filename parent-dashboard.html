@@ -181,7 +181,7 @@
 /* Bump BUILD on every change to this file. On load the page fetches its own
    latest copy and, if BUILD differs, reloads itself under a new URL, so a
    browser holding a cached copy (GitHub Pages sends max-age=600) updates itself. */
-var BUILD = "2026-12-23.1";
+var BUILD = "2026-12-25.1";
 
 var LAST_CODE_KEY = "dikshaParentDashLastCode_v1";
 var SCAN_KEY = "dikshaParentDashScan_v2";
@@ -521,18 +521,20 @@ function topicsOf(key, entry, d, doc){
   function best(t, pct, iso){ if(typeof pct==="number"){ t.best = Math.round(pct); seen(t, iso); } }
 
   if(key==="diksha_maths_daily_v1"){
-    var sk = hObj(d.sk), chNames = hObj(D.c), slips = {};
+    var sk = hObj(d.sk), chNames = hObj(D.c), slips = {}, own = {};
     Object.keys(hObj(d.wrong)).forEach(function(k){
       var e = hObj(d.wrong[k]), it = asState(e.j); if(!it) return;
       var c = it.tag || it.ch || "";
-      (slips[c] = slips[c] || []).push({ q:plain(it.q), a:"", n:hNum(e.n) || 1, note:plain(it.why) });
+      var sl = { q:plain(it.q), a:plain(answerOf(it)), n:hNum(e.n) || 1, note:plain(it.why) };
+      (slips[c] = slips[c] || []).push(sl);
+      if(it.sk) (own[it.sk] = own[it.sk] || []).push(sl);
     });
     Object.keys(sk).forEach(function(id){
       var st = hObj(sk[id]), nm = names[id];
       if(!nm || !hNum(st.n)) return;   /* Concept World stations share this map */
-      var t = row(id, nm[0]);
+      var t = row(id, nm[0], HUB_SUBJ[nm[1]]);
       t.r = hNum(st.r); t.n = hNum(st.n); t.slipped = !!st.lw; t.strong = hNum(st.b)>=4 && !st.lw;
-      t.group = plain(chNames[nm[1]]); t.slips = slips[nm[1]] || [];
+      t.group = plain(chNames[nm[1]]); t.slips = slips[nm[1]] || []; t.ex = own[id] || []; t.tip = hObj(D.tip)[id] || "";
       seen(t, isoDate(st.last));
     });
     return list;
@@ -884,7 +886,8 @@ function render(code, hub, scanned, doc){
   });
 
   /* Progress whose storage key matches no hub module: never hidden, folded last. */
-  var orphans = docKeys.filter(function(k){ return !matched[k]; });
+  /* the old All-Subjects Garden is part of the Daily Garden since Dec 2026 */
+  var orphans = docKeys.filter(function(k){ return !matched[k] && k!=="diksha_daily_all_v1"; });
   if(orphans.length){
     var oc = orphans.map(function(k){
       var d = asState(doc[k]);
