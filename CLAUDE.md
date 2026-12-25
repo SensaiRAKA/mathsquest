@@ -64,6 +64,13 @@ This is zero-impact work on a personal study site. Always take it all the way li
   objects with `topic` (a readable name), `q` and `correctAns`. If it saves only
   question ids, add a job to `tools/build-topics.js` and run it to rebuild
   `dashboard-topics.js`. Rerun it too after changing questions in a listed quest.
+- `maths-daily.html` is the Daily Garden: one daily session for ALL subjects (the old
+  `daily-study-hub.html` only forwards to it). Maths skills sit in `SKILLS`; every other
+  subject topic is one `addTopic({...})` block under "SUBJECT TOPICS". Questions that come
+  from an old quest carry that quest's key and question id, and `OLD[key]` reads the
+  quest's unfixed mistakes once a day so those topics and questions come first. A new
+  weekly-test quest should get its own `OLD[...]` reader and topic there after the test.
+  Run `node tools/build-topics.js` after adding or renaming a topic.
 - The dashboard's last section shows Godawari's HANA Learning Hub, a separate app
   (repo Godawaris-Learning-Hub, `js/usage.js` writes the data). It uses its own
   `progress/HANA-...` document, so it never mixes with Diksha's data or totals.
