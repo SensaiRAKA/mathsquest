@@ -75,12 +75,16 @@ var DikshaSync = (function () {
   }
 
   /* Fire-and-forget push of `stateObj` under `appKey`. Safe to call often —
-     Firestore queues writes offline and syncs when back online. */
+     Firestore queues writes offline and syncs when back online.
+     The quest's whole block is replaced (mergeFields), other quests' blocks are
+     left alone. {merge:true} would merge field by field, so a mistake she had
+     beaten and the quest had deleted stayed in the cloud copy for ever.
+     FieldPath, not a plain string: some keys contain dots (mq.computers.wt2.v1). */
   function push(appKey, stateObj) {
     if (!ready || !armed) return;
     var payload = {};
     payload[appKey] = stateObj;
-    db.collection("progress").doc(getCode()).set(payload, { merge: true }).catch(function () {});
+    db.collection("progress").doc(getCode()).set(payload, { mergeFields: [new firebase.firestore.FieldPath(appKey)] }).catch(function () {});
   }
 
   /* Call once the initial pull() has resolved and the merge decision (keep

@@ -3951,7 +3951,9 @@ var SKILLS = [
 /* =======================================================================
    SUBJECT TOPICS (Dec 2026): everything that is not maths.
    One addTopic() per topic: {id:"<sub>_<slug>", sub, name, card:{title,html},
-   tip (for parents), pre:true for topics not taught yet, bank(), fin(), nb()}.
+   tip (for parents), bank(), fin(), nb()}, and one of:
+   pre:true = not taught yet: waits until the subject's taught topics were tried
+   up:true  = just taught in class: tried before the other untried topics.
    bank() returns fixed questions built with I(id, builder(...), [oldQuestKey,
    oldQuestionId]); fin() returns "Did I finish?" items; nb() notebook answers.
    OLD[questKey](state) reads an old quest and returns {topics:{topicId:n},
@@ -3973,7 +3975,7 @@ function addTopic(t){
   t.card.ch=SUBJ.filter(function(c){ return c.id===t.sub; })[0].name;
   LS[t.id]=t.card;
   t.bank().forEach(function(it){ if(it.from) FROM[it.from[0]+"#"+it.from[1]]=t.id; });
-  SKILLS.push({id:t.id, ch:t.sub, name:t.name, learn:t.id, topic:t, pre:!!t.pre, gen:function(){ return pickFrom(t.bank()); }});
+  SKILLS.push({id:t.id, ch:t.sub, name:t.name, learn:t.id, topic:t, pre:!!t.pre, up:!!t.up, gen:function(){ return pickFrom(t.bank()); }});
 }
 /* Science question bank for Diksha's Daily Garden (Class 4). See CONTRACT.md. */
 (function(){
@@ -4471,7 +4473,7 @@ addTopic({ id:"sci_energy", sub:"sci", name:"Work and Energy",
 });
 
 /* ===================== PREVIEW: STATES OF MATTER ===================== */
-addTopic({ id:"sci_matter", sub:"sci", name:"States of Matter", pre:true,
+addTopic({ id:"sci_matter", sub:"sci", name:"States of Matter", up:true,
   card:{title:"Solid, liquid, gas", html:"<ul><li><b>Solid:</b> has its own shape, like a stone or ice.</li><li><b>Liquid:</b> flows and takes the shape of its container, like water or milk.</li><li><b>Gas:</b> spreads out and fills all the space, like air or water vapour.</li><li><b>Heat it:</b> ice melts to water (<b>melting</b>), water turns to vapour (<b>evaporation</b>).</li><li><b>Cool it:</b> vapour turns to water (<b>condensation</b>), water turns to ice (<b>freezing</b>).</li></ul>"},
   tip:"Keep a cold steel glass on the dinner table. Ask where the drops on the outside came from: did the glass leak, or did they come from the air?",
   bank:function(){ return [
@@ -4483,14 +4485,22 @@ addTopic({ id:"sci_matter", sub:"sci", name:"States of Matter", pre:true,
     I("sci_matter_06", MQ("Wet clothes dry faster on a sunny day than on a cold, cloudy day. Why?","Heat makes the water evaporate faster",["Heat makes the water freeze faster","The clothes soak up the sunlight","Cold air removes water much faster"],"Heat turns the water in the clothes into vapour, which goes into the air.")),
     I("sci_matter_07", ORD("You heat some ice in a pan for a long time. Put what you see in order.",["Solid ice","Ice and water together","Only water","Water changing into vapour"],"Ice melts first, and then the water evaporates.")),
     I("sci_matter_08", PA("Tap all the <b>solids</b>.",["Pencil","Stone","Wooden block","Juice","Air","Oil"],["Pencil","Stone","Wooden block"],"Solids have a shape of their own.")),
-    I("sci_matter_09", MQ("A smell of cooking spreads from the kitchen to every room. What does this show about gases?","A gas spreads out to fill the space",["A gas has a fixed shape of its own","A gas stays only where it is made","A gas always turns into a liquid"],"Gases do not stay in one place. They spread everywhere."))
+    I("sci_matter_09", MQ("A smell of cooking spreads from the kitchen to every room. What does this show about gases?","A gas spreads out to fill the space",["A gas has a fixed shape of its own","A gas stays only where it is made","A gas always turns into a liquid"],"Gases do not stay in one place. They spread everywhere.")),
+    I("sci_matter_10", MQ("Odd one out: which of these is <b>not</b> a solid?","Juice",["Stone","Spoon","Book"],"Juice flows, so it is a liquid. The other three keep their own shape.")),
+    I("sci_matter_11", WB("When a liquid is cooled and becomes a solid, the change is called ___.","freezing",["melting","evaporation","condensation"],"Water kept in the freezer becomes ice. That is freezing.")),
+    I("sci_matter_12", MQ("An ice cream is left on the table on a hot day and turns runny. What is this change called?","Melting",["Freezing","Condensation","Evaporation"],"Heat changed the solid into a liquid. That is melting.")),
+    I("sci_matter_13", MQ("<b>Assertion (A):</b> We can pour water, but we cannot pour a stone.<br><b>Reason (R):</b> A liquid flows, but a solid keeps its own shape.","Both are true, and R explains A",["Both are true, but R does not explain A","A is true, but R is false","A is false, but R is true"],"Water pours because it flows. A stone keeps its shape, so it does not.")),
+    I("sci_matter_14", MQ("All the water from a tall bottle is poured into a flat bowl. What changes?","Its shape",["Its state","Its amount","Its colour"],"A liquid takes the shape of its container. It is still the same water and the same amount.")),
+    I("sci_matter_15", SO("Does this change need heating or cooling?",["Heating","Cooling"],[["Melting",0],["Evaporation",0],["Freezing",1],["Condensation",1]],"Heat melts and evaporates. Cooling freezes and condenses."))
   ]; },
   fin:function(){ return [
     FIN("sci_matter_f1","What is condensation?","Condensation is the change of water vapour.","No, it must also say that it changes into water on cooling",[YES,"No, it must also say that it changes into ice on heating","No, it must also say that it happens only in summer"],"Say from what, to what, and how: vapour changes into water when it cools."),
-    FIN("sci_matter_f2","Name the three states of matter.","The three states of matter are solid, liquid and gas.",YES,["No, it must also say ice","No, it must also say sunlight","No, it must also say evaporation"],"Three are asked and all three are there. Ice is only an example of a solid.")
+    FIN("sci_matter_f2","Name the three states of matter.","The three states of matter are solid, liquid and gas.",YES,["No, it must also say ice","No, it must also say sunlight","No, it must also say evaporation"],"Three are asked and all three are there. Ice is only an example of a solid."),
+    FIN("sci_matter_f3","Define melting and give one example.","Melting is the change of a solid into a liquid on heating.","No, it must also give an example",["Yes, it is complete","No, it must also say that cooling is needed","No, it must also define a gas"],"The question asks two things: what melting is, and one example, like ice changing into water.")
   ]; },
   nb:function(){ return [
-    NB("sci_matter_n1","Differentiate between a solid and a liquid. Give one example of each.",["A solid has a shape of its own","A liquid takes the shape of its container","One example of each"],"A solid has a shape of its own. Example: stone. A liquid flows and takes the shape of its container. Example: milk.")
+    NB("sci_matter_n1","Differentiate between a solid and a liquid. Give one example of each.",["A solid has a shape of its own","A liquid takes the shape of its container","One example of each"],"A solid has a shape of its own. Example: stone. A liquid flows and takes the shape of its container. Example: milk."),
+    NB("sci_matter_n2","What is evaporation? Give one example from your home.",["A liquid changes into vapour (gas)","It happens because of heat","One example from home"],"Evaporation is the change of a liquid into vapour on heating. Example: wet clothes dry in the sun.")
   ]; }
 });
 
@@ -4926,7 +4936,7 @@ addTopic({
 
 /* ===================== PREVIEW: AGRICULTURE ===================== */
 addTopic({
-  id:"sst_agri", sub:"sst", name:"Agriculture and Crops", pre:true,
+  id:"sst_agri", sub:"sst", name:"Agriculture and Crops", up:true,
   card:{title:"Crops and seasons", html:"<table><tr><th>Kharif</th><th>Rabi</th></tr><tr><td>June to October</td><td>October to March</td></tr><tr><td>Summer or monsoon crops</td><td>Winter crops</td></tr><tr><td>Rice, maize, cotton</td><td>Wheat, barley, mustard</td></tr></table><ul><li><b>Horticulture</b>: growing fruits, vegetables and flowers.</li><li><b>Plantation</b>: a large farm for one crop like tea or rubber.</li><li><b>Livestock rearing</b>: raising farm animals.</li></ul>"},
   tip:"At dinner, look at the plate and sort the food: which came from a Kharif crop (rice, maize) and which from a Rabi crop (wheat roti, mustard oil)?",
   bank:function(){ return [
@@ -4942,14 +4952,17 @@ addTopic({
     I("sst_agri_10", MQ("Raising animals like cows, goats and sheep for profit is called ...","Livestock rearing",["Horticulture","Multi-cropping","Plantation farming"],"Livestock means the animals kept on a farm."),[SST_WT3,"c9_f3"]),
     I("sst_agri_11", PA("The Green Revolution helped farmers to grow more grain. Tap all the things it used.",["Better quality seeds","Fertilisers","Tractors and machines","More irrigation","Only wooden ploughs","Less watering"],["Better quality seeds","Fertilisers","Tractors and machines","More irrigation"],"Good seeds, food for the soil, machines and water together gave bigger harvests.")),
     I("sst_agri_12", SO("Food crop or cash crop?",["Food crop","Cash crop"],[["Rice",0],["Wheat",0],["Pulses",0],["Cotton",1],["Jute",1],["Rubber",1]],"Food crops are grown mainly to eat. Cash crops are grown mainly to sell.")),
-    I("sst_agri_13", MA("Match each animal with how it helps us.",[["Cow","Gives milk"],["Sheep","Gives wool"],["Hen","Gives eggs"],["Bullock","Pulls the plough"]],"Farm animals help us in many ways."))
+    I("sst_agri_13", MA("Match each animal with how it helps us.",[["Cow","Gives milk"],["Sheep","Gives wool"],["Hen","Gives eggs"],["Bullock","Pulls the plough"]],"Farm animals help us in many ways.")),
+    I("sst_agri_14", MQ("In which pair are <b>both</b> crops Kharif crops?","Rice and maize",["Wheat and mustard","Wheat and rice","Barley and cotton"],"Rice and maize grow in the rainy season. Wheat, mustard and barley are Rabi crops.")),
+    I("sst_agri_15", MQ("Why do farmers need irrigation?","Rain does not fall all through the year",["Crops grow only inside rivers","Fields need salty water","Water keeps the crops warm"],"In the dry months, canals, wells and tanks bring water to the fields."))
   ]; },
   fin:function(){ return [
     FIN("sst_agri_f1","Differentiate between Rabi and Kharif crops.","Rabi crops are grown in winter, from October to March. Wheat is a Rabi crop.","No, it must also write about Kharif crops",[SST_YES,"No, it must also write about farm animals","No, it must also write about the Green Revolution"],"Write both sides. Kharif crops grow from June to October, like rice."),
     FIN("sst_agri_f2","What is horticulture?","Horticulture is the growing of fruits, vegetables, flowers and ornamental plants.",SST_YES,["No, it must also say that cows are kept","No, it must also say that it is done at sea","No, it must also name the Rabi crops"],"All four kinds of plants are named, so it is full.")
   ]; },
   nb:function(){ return [
-    NB("sst_agri_n1","Differentiate between Rabi and Kharif crops. Give two examples of each.",["Rabi: October to March, winter crops","Kharif: June to October, summer or monsoon crops","Two examples of each"],"Rabi crops are winter crops. They are grown from October to March. Examples: wheat and mustard. Kharif crops are summer or monsoon crops. They are grown from June to October. Examples: rice and maize.")
+    NB("sst_agri_n1","Differentiate between Rabi and Kharif crops. Give two examples of each.",["Rabi: October to March, winter crops","Kharif: June to October, summer or monsoon crops","Two examples of each"],"Rabi crops are winter crops. They are grown from October to March. Examples: wheat and mustard. Kharif crops are summer or monsoon crops. They are grown from June to October. Examples: rice and maize."),
+    NB("sst_agri_n2","What is agriculture? Name two food crops and two cash crops.",["Agriculture is growing crops and raising animals","Two food crops","Two cash crops"],"Agriculture is growing crops and raising animals for food and other useful things. Food crops: rice and wheat. Cash crops: cotton and jute.")
   ]; }
 });
 
@@ -5771,7 +5784,7 @@ addTopic({ id:"eng_write", sub:"eng", name:"Paragraph and Letter Writing",
 });
 
 /* ------------------------------------------------ PREVIEW: AGREEMENT */
-addTopic({ id:"eng_agree", sub:"eng", name:"Subject and Verb Agreement", pre:true,
+addTopic({ id:"eng_agree", sub:"eng", name:"Subject and Verb Agreement", up:true,
   card:{title:"Find the real subject", html:"The verb must match its subject.<ul><li><b>One</b>: is, was, has, plays</li><li><b>More than one</b>: are, were, have, play</li><li><b>I</b>: am, have, play</li></ul>Trick: cover the words that start with 'of'.<br><i>The basket <s>of apples</s> <b>is</b> heavy.</i> The basket is one, so we use 'is'.<br>Two people joined by 'and' are more than one: <i>Riya and Aman <b>are</b> here.</i>"},
   tip:"Say 'The basket of apples ___ heavy'. Let her cover 'of apples' with her hand to see the real subject. Then try a box of pens and a bunch of keys.",
   bank:function(){ return [
@@ -5784,19 +5797,26 @@ addTopic({ id:"eng_agree", sub:"eng", name:"Subject and Verb Agreement", pre:tru
     I("eng_agree_07", MQ("January ___ 31 days, but April and June ___ 30 days.", "has, have", ["have, has","have, have","has, has"], "One month has. Two months have.")),
     I("eng_agree_08", MA("Match the subject to its verb.", [["I","am ready."],["She","is ready."],["They","are ready."]], "I am, she is, they are.")),
     I("eng_agree_09", BUILD("Make a sentence. Find the real subject first.", ["The box","of pencils","is","on the table."], ["are","am"], "One box, so 'is'.")),
-    I("eng_agree_10", MQ("Why do we say 'Riya and Aman <b>are</b> here' but 'Riya <b>is</b> here'?", "Two people need 'are' and one person needs 'is'", ["Aman is a boy, so he needs 'are'","'Is' can be used only for girls","'Are' is only for people who are far away"], "'And' joins two names, so the subject is more than one."))
+    I("eng_agree_10", MQ("Why do we say 'Riya and Aman <b>are</b> here' but 'Riya <b>is</b> here'?", "Two people need 'are' and one person needs 'is'", ["Aman is a boy, so he needs 'are'","'Is' can be used only for girls","'Are' is only for people who are far away"], "'And' joins two names, so the subject is more than one.")),
+    I("eng_agree_11", WB("There ___ many books on the shelf.","are",["is","am","was"],"The subject is 'many books'. That is more than one, so we use 'are'.")),
+    I("eng_agree_12", MQ("Which sentence is correct?","My brother plays cricket.",["My brother play cricket.","My brothers plays cricket.","My brother are playing cricket."],"One brother plays. Two brothers play.")),
+    I("eng_agree_13", TF("'She have a blue bag' is correct.",false,"With he, she or it we use 'has': She has a blue bag.")),
+    I("eng_agree_14", SO("'Has' or 'have'?",["has","have"],[["He",0],["The cow",0],["Meena",0],["I",1],["We",1],["They",1]],"One person or thing has. I, we, you and they have.")),
+    I("eng_agree_15", WB("My father ___ to the office every day.","goes",["go","going","gone"],"One person and an everyday action: the verb takes -s or -es.")),
+    I("eng_agree_16", PA("Tap all the sentences that are correct.",["The boys are playing.","A bunch of keys is on the table.","I am ready.","The cats is sleeping.","He do his homework."],["The boys are playing.","A bunch of keys is on the table.","I am ready."],"The cats are sleeping, and he does his homework."))
   ]; },
   fin:function(){ return [
     FIN("eng_agree_f1", "Correct the sentence and give a reason: 'The flock of birds are flying.'", "The flock of birds is flying.", "No, it must also give the reason: a flock is one group", [YES,"No, it must also say where the birds are going","No, it must also say how many birds there are"], "'Give a reason' is a part of the question too."),
     FIN("eng_agree_f2", "Fill in with 'is' or 'are': (a) The dog ____ asleep. (b) The cats ____ awake.", "(a) is (b) are", YES, ["No, it must also have the word 'am'","No, it must also say why the dog is asleep","No, it must also have a part (c)"], "Both blanks are filled: one dog is, many cats are.")
   ]; },
   nb:function(){ return [
-    NB("eng_agree_n1", "Write one sentence that begins with 'The box of chocolates' and one that begins with 'My friends'.", ["'The box of chocolates' is followed by a verb for one, like 'is'","'My friends' is followed by a verb for many, like 'are'","Full stop at the end of both"], "The box of chocolates is on the shelf. My friends are coming home today.")
+    NB("eng_agree_n1", "Write one sentence that begins with 'The box of chocolates' and one that begins with 'My friends'.", ["'The box of chocolates' is followed by a verb for one, like 'is'","'My friends' is followed by a verb for many, like 'are'","Full stop at the end of both"], "The box of chocolates is on the shelf. My friends are coming home today."),
+    NB("eng_agree_n2","Correct these sentences: (a) The girls is singing. (b) He have a red kite. (c) My mother cook well.",["(a) are singing","(b) has a red kite","(c) cooks well"],"(a) The girls are singing. (b) He has a red kite. (c) My mother cooks well.")
   ]; }
 });
 
 /* ------------------------------------------------ PREVIEW: ADVERBS AND PREPOSITIONS */
-addTopic({ id:"eng_adverb", sub:"eng", name:"Adverbs and Prepositions", pre:true,
+addTopic({ id:"eng_adverb", sub:"eng", name:"Adverbs and Prepositions", up:true,
   card:{title:"How is it done? Where is it?", html:"<ul><li><b>Adverb</b>: tells more about a verb. <b>How?</b> slowly, bravely. <b>When?</b> yesterday, soon. <b>Where?</b> here, outside. Many 'how' adverbs end in -ly.</li><li><b>Preposition</b>: comes before a noun and shows its place. <i>in, on, under, between, behind</i></li></ul>We live <b>on</b> a farm. The cat sat <b>under</b> the chair.<br>Test: 'She walked slowly.' Walked how? Slowly. So it is an adverb."},
   tip:"Hide a spoon and give clues with place words only: under, behind, between, on. Then ask her to walk to it 'slowly', 'proudly' or 'quietly'.",
   bank:function(){ return [
@@ -5810,14 +5830,20 @@ addTopic({ id:"eng_adverb", sub:"eng", name:"Adverbs and Prepositions", pre:true
     I("eng_adverb_08", MQ("Which word tells <b>how</b> the snail moved?<br><b>The tiny snail moved slowly along the wall.</b>", "slowly", ["tiny","along","wall"], "'Tiny' tells about the snail. 'Slowly' tells about how it moved.")),
     I("eng_adverb_09", TF("In 'The soldiers fought bravely', the word 'bravely' tells us more about 'fought'.", true, "Fought how? Bravely. An adverb tells more about the verb.")),
     I("eng_adverb_10", BUILD("Make a sentence with a place word.", ["The","book","is","under","the","chair."], ["between"], "'Under' shows the place of the book. 'Between' needs two things.")),
-    I("eng_adverb_11", MQ("Meena is standing with Asha on her left and Tara on her right. Where is Meena?", "between Asha and Tara", ["under Asha and Tara","behind Asha and Tara","above Asha and Tara"], "Between means in the middle of two."))
+    I("eng_adverb_11", MQ("Meena is standing with Asha on her left and Tara on her right. Where is Meena?", "between Asha and Tara", ["under Asha and Tara","behind Asha and Tara","above Asha and Tara"], "Between means in the middle of two.")),
+    I("eng_adverb_12", MQ("What is the adverb made from 'happy'?","happily",["happyly","happiness","happier"],"The y changes to i, and then we add -ly: happily.")),
+    I("eng_adverb_13", SO("Adjective or adverb?",["Adjective (describes a noun)","Adverb (tells how it is done)"],[["quick",0],["soft",0],["careful",0],["quickly",1],["softly",1],["carefully",1]],"A quick rabbit runs quickly. The adjective describes the rabbit, the adverb describes how it runs.")),
+    I("eng_adverb_14", WB("The children waited ___ for the bus.","patiently",["patient","patience","more patient"],"How did they wait? Patiently. A 'how' word is an adverb.")),
+    I("eng_adverb_15", PA("Tap all the adverbs.",["loudly","gently","often","table","blue"],["loudly","gently","often"],"'Often' tells how many times, so it is an adverb too. 'Table' is a noun and 'blue' is an adjective.")),
+    I("eng_adverb_16", MQ("Which sentence has an adverb that tells <b>when</b>?","We will visit Nani tomorrow.",["She spoke softly.","The kitten ran inside.","The boy wrote neatly."],"'Tomorrow' answers the question 'When?'."))
   ]; },
   fin:function(){ return [
     FIN("eng_adverb_f1", "Pick out the adverb and the preposition: 'The cat sat quietly on the mat.'", "The adverb is 'quietly'.", "No, it must also say that the preposition is 'on'", [YES,"No, it must also say that the noun is 'sat'","No, it must also say who owns the cat"], "Two things were asked: the adverb and the preposition."),
     FIN("eng_adverb_f2", "Pick out the adverb and say what it tells: 'Riya sings sweetly.'", "The adverb is 'sweetly'. It tells how Riya sings.", YES, ["No, it must also say which song she sings","No, it must also have a preposition","No, it must also say when Riya sings"], "The adverb is found, and it says what the adverb tells.")
   ]; },
   nb:function(){ return [
-    NB("eng_adverb_n1", "What is an adverb? Use 'slowly' in a sentence.", ["An adverb tells more about a verb","A full sentence with 'slowly'"], "An adverb is a word that tells us more about a verb. The tortoise walks slowly.")
+    NB("eng_adverb_n1", "What is an adverb? Use 'slowly' in a sentence.", ["An adverb tells more about a verb","A full sentence with 'slowly'"], "An adverb is a word that tells us more about a verb. The tortoise walks slowly."),
+    NB("eng_adverb_n2","Make adverbs from: slow, loud, brave, happy. Use any one of them in a sentence.",["slowly, loudly, bravely","happily (y changes to i)","A full sentence with one adverb"],"slowly, loudly, bravely, happily. The lion roared loudly.")
   ]; }
 });
 
@@ -6239,7 +6265,7 @@ addTopic({
 
 /* ===================== 6. CYBER SAFETY (preview) ===================== */
 addTopic({
-  id:"cs_cyber", sub:"cs", name:"Cyber Safety", pre:true,
+  id:"cs_cyber", sub:"cs", name:"Cyber Safety", up:true,
   card:{title:"Stay safe online", html:"<ul><li><b>Keep private:</b> password, OTP, home address, phone number, school name.</li><li><b>Strong password:</b> long, with capital and small letters, numbers and symbols. Not your name or birthday.</li><li><b>Prize pop-ups</b> are often tricks. Close them.</li><li><b>Strangers online:</b> do not reply or meet. Tell a parent or teacher.</li><li>If someone is unkind online, do not fight back. Tell a grown-up.</li></ul><b>Rule:</b> Stop, do not click, tell a grown-up."},
   tip:"Act out a pretend call: \"You have won a cycle! Tell me the OTP on Papa's phone.\" Let her practise saying no, and then telling you. Praise her for telling.",
   bank:function(){ return [
@@ -6252,14 +6278,20 @@ addTopic({
     I("cs_cyber_07", ORD("A stranger sends you a message online. Put the safe steps in order.", ["Stop and do not reply","Show the message to a parent","Block the stranger with the parent's help"], "First stop, then tell, and then block with help.")),
     I("cs_cyber_08", WB("When we finish using a computer at school, we should always log ___ of our account.", "out", ["in","on","over"], "If we do not log out, the next person can open our account.")),
     I("cs_cyber_09", PA("Tap all the good habits.", ["Asking a parent before downloading","Using your birthday as the password","Logging out when you finish","Opening links from strangers","Telling a grown-up about unkind messages"], ["Asking a parent before downloading","Logging out when you finish","Telling a grown-up about unkind messages"], "Birthdays are easy to guess, and links from strangers can be harmful.")),
-    I("cs_cyber_10", MQ("Someone in a class group keeps writing mean things about a child. What is the right thing to do?", "Do not join in, and tell a teacher or parent", ["Write mean things back","Laugh, because it is only a joke","Send the messages to more people"], "Being unkind online hurts a real person, and a grown-up can stop it."))
+    I("cs_cyber_10", MQ("Someone in a class group keeps writing mean things about a child. What is the right thing to do?", "Do not join in, and tell a teacher or parent", ["Write mean things back","Laugh, because it is only a joke","Send the messages to more people"], "Being unkind online hurts a real person, and a grown-up can stop it.")),
+    I("cs_cyber_11", PA("Tap all the things that make a password <b>stronger</b>.",["Capital and small letters mixed","Numbers","Symbols like # and !","Your own name","Your birthday"],["Capital and small letters mixed","Numbers","Symbols like # and !"],"Names and birthdays are easy to guess. A mix of letters, numbers and symbols is hard to guess.")),
+    I("cs_cyber_12", WB("OTP stands for One Time ___.","Password",["Phone","Program","Person"],"It is a password that works only one time, so nobody else should ever get it.")),
+    I("cs_cyber_13", MA("Match each word with what it does.",[["Password","locks your account"],["Antivirus","protects the computer from viruses"],["OTP","a code that works only once"]],"Each one is a guard for your computer or your account.")),
+    I("cs_cyber_14", MQ("You get an email with a file from someone you do not know. What should you do?","Do not open it, and show a parent",["Open it quickly to see what it is","Send it to a friend to open first","Reply and ask what is in the file"],"A file from a stranger can carry a virus. A grown-up can check it safely.")),
+    I("cs_cyber_15", TF("It is fine to post your home address and phone number where everyone can see them.",false,"These are private. Strangers could use them to find or trouble you."))
   ]; },
   fin:function(){ return [
     FIN("cs_cyber_f1", "Write two rules for making a strong password.", "Use capital and small letters together.", "No, it must also give one more rule", [YES, "No, it must also tell your own password", "No, it must also say to use your name"], "Two rules are asked; a second one is to add numbers and symbols."),
     FIN("cs_cyber_f2", "What should you do if a stranger asks for your address online?", "I should not share my address, and I should tell my parents at once.", YES, ["No, it must also say to ask for the stranger's address", "No, it must also say to be polite and share the school name", "No, it must also say what an ISP is"], "It says what not to do and whom to tell, so it is complete.")
   ]; },
   nb:function(){ return [
-    NB("cs_cyber_n1", "Write three rules to stay safe on the internet.", ["Never share passwords or OTPs","Do not share your address or phone number","Tell a grown-up if something feels wrong"], "1. Never share passwords or OTPs. 2. Do not share your address or phone number with strangers. 3. Tell a grown-up if something feels wrong.")
+    NB("cs_cyber_n1", "Write three rules to stay safe on the internet.", ["Never share passwords or OTPs","Do not share your address or phone number","Tell a grown-up if something feels wrong"], "1. Never share passwords or OTPs. 2. Do not share your address or phone number with strangers. 3. Tell a grown-up if something feels wrong."),
+    NB("cs_cyber_n2","Why should we never share our password with anyone except our parents?",["A password is like the key to our account","Others could open our account","They could see or misuse our information"],"A password is like the key to our account. If others know it, they can open our account and see or misuse our information.")
   ]; }
 });
 
@@ -6966,8 +6998,8 @@ function save(){
   /* sync must never break the app: Firestore throws synchronously on bad data */
   pushAll();
 }
-/* DikshaSync.push merges field by field, so a mistake she has beaten would stay in
-   the cloud copy for ever. This page sends its whole block instead. */
+/* Sends this page's whole block, so mistakes she has beaten leave the cloud copy too
+   (sync.js does the same since 25 Dec 2026). */
 var ARMED=false;
 function pushAll(){
   if(!ARMED || typeof DikshaSync==="undefined" || !DikshaSync.isReady()) return;
@@ -7122,7 +7154,7 @@ function plan(extra){
   /* ---- other-subject seats: new and due topics take turns, at most 2 from one subject ---- */
   left=Math.max(0, nO-mO.length-(nb?1:0)-(fin && isSub(SK[fin].ch)?1:0));
   var core=po.filter(function(s){ return isFresh(s) && !s.pre; }).sort(function(a,b){ return weakness(b.id)-weakness(a.id) || a.ix-b.ix; });
-  var tier={}; core.forEach(function(s){ var w=weakness(s.id); (tier[w]=tier[w]||[]).push(s); });
+  var tier={}; core.forEach(function(s){ var w=weakness(s.id)+(s.up?2.5:0); (tier[w]=tier[w]||[]).push(s); });
   core=[]; Object.keys(tier).sort(function(a,b){ return b-a; }).forEach(function(w){ core=core.concat(spread(tier[w])); });
   /* a preview topic waits until every taught topic of its subject has been tried, one new one a day */
   var pre=po.filter(function(s){ return isFresh(s) && s.pre && !po.some(function(x){ return x.ch===s.ch && !x.pre && isFresh(x); }); });

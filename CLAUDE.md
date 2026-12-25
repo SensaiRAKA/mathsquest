@@ -70,6 +70,8 @@ This is zero-impact work on a personal study site. Always take it all the way li
   from an old quest carry that quest's key and question id, and `OLD[key]` reads the
   quest's unfixed mistakes once a day so those topics and questions come first. A new
   weekly-test quest should get its own `OLD[...]` reader and topic there after the test.
+  In a topic, `pre:true` means not taught yet (waits for the taught ones) and `up:true`
+  means just taught (comes first); change the flag when Papa says a topic is done.
   Run `node tools/build-topics.js` after adding or renaming a topic.
 - The dashboard's last section shows Godawari's HANA Learning Hub, a separate app
   (repo Godawaris-Learning-Hub, `js/usage.js` writes the data). It uses its own
