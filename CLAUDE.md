@@ -16,6 +16,8 @@ https://sensairaka.github.io/mathsquest/
   before the first commit: `HubId.name()`, `hub_<subject>_v1`, `HubSync`, no
   school line. Then search the diff for the name and the school, ignoring case.
 - Every page carries `<meta name="robots" content="noindex">`.
+- The history of `main` was rewritten on 27 Dec 2026 to take those details out. Never
+  merge or push from a clone or branch made before that date: clone `main` again.
 
 ## Shipping a module (handoff zips, new quests, index changes)
 
