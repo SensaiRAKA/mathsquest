@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <title>Safety Street</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -291,7 +293,7 @@ table.diff td{width:50%}
 <div class="toast" id="toast" hidden></div>
 <script>
 /* ================= CONTENT BANK =================
-   Source: School Class IV General Science, Ch 7 Safety First (textbook pp 3-18), Unit III worksheet
+   Source: school Class IV General Science, Ch 7 Safety First (textbook pp 3-18), Unit III worksheet
    pp 66-70 (teacher-marked 15/10/26) and her notebook (marked 13/10/26). Audited 26 Oct 2026.
    Ids are stable (mistake bank keys).
    slip = her real mistake (shown after she answers). real = what grown-up first aid says, shown
@@ -847,15 +849,15 @@ var ART = (function(){
 'use strict';
 
 /* ---------------- config ---------------- */
-var STORE_KEY = 'champ_science_wt3_v1';
-var DB_PATH = 'progress/champ_wt3';
+var STORE_KEY = 'hub_science_wt3_v1';
+var DB_PATH = 'progress/hub_wt3';
 var LEVEL_XP = 150;
 var TITLES = ['Safety Starter','Red-Light Ready','Amber Alert','Green Go-Getter','Road Ranger','First-Aid Hero','Safety Captain'];
-var KID = 'Champ';
+var KID = window.HubId ? HubId.name() : 'Champ';
 var EXAM_Y = 2026, EXAM_M = 9, EXAM_D = 28;          /* Wednesday 28 Oct 2026 (month is 0-based) */
 var DAYS = [26,27,28];
 var LBL = ['a','b','c','d','e','f','g','h','i','j'];
-var PRAISE = ['Brilliant!','Super, Champ!','Spot on!','You got it!','Green light – go!','Safety star!'];
+var PRAISE = ['Brilliant!','Super, '+KID+'!','Spot on!','You got it!','Green light – go!','Safety star!'];
 var OOPS = ['Nearly! Now you know.','Oops – let’s remember this one.','Good try! Look at the answer.'];
 
 /* ---------------- rng ---------------- */
@@ -1151,7 +1153,7 @@ function flush(){
     if(e && (e.code==='invalid_argument' || e.code==='revoked' || e.code==='not_granted')){ SYNC.ref=null; SYNC.status = lsOK?'device':'memory'; }
   }).then(function(){ SYNC.writing=false; paintSync(); if(SYNC.pending){ SYNC.pending=false; flush(); } });
 }
-function save(){ S.t = nowMs(); saveLocal(); if(typeof ChampSync!=='undefined'){ try{ ChampSync.push(STORE_KEY, S); }catch(e){} } if(!SYNC.ref && SYNC.status!=='cloud') SYNC.status = lsOK?'device':'memory'; if(SYNC.ref){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(flush, 1500); } }
+function save(){ S.t = nowMs(); saveLocal(); if(typeof HubSync!=='undefined'){ try{ HubSync.push(STORE_KEY, S); }catch(e){} } if(!SYNC.ref && SYNC.status!=='cloud') SYNC.status = lsOK?'device':'memory'; if(SYNC.ref){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(flush, 1500); } }
 function initCloud(){
   var c = window.claude;
   if(!c || typeof c.use!=='function') return;
@@ -1839,12 +1841,12 @@ render();
 setTimeout(initCloud, 0);
 
 /* Study Hub cross-device sync (GitHub Pages build loads firebase + sync.js; absent elsewhere = no-op) */
-if(typeof ChampSync!=='undefined' && ChampSync.init()){
-  try{ ChampSync.attachUI(); }catch(e){}
-  ChampSync.pull(STORE_KEY).then(function(remote){
+if(typeof HubSync!=='undefined' && HubSync.init()){
+  try{ HubSync.attachUI(); }catch(e){}
+  HubSync.pull(STORE_KEY).then(function(remote){
     if(remote && typeof remote==='object' && (remote.t||0) > (S.t||0)){ S = normalize(remote); saveLocal(); if(V.name!=='quiz') render(); }
-    ChampSync.arm();
-    try{ ChampSync.push(STORE_KEY, S); }catch(e){}
+    HubSync.arm();
+    try{ HubSync.push(STORE_KEY, S); }catch(e){}
   });
 }
 

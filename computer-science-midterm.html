@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex">
 <title>Computers Mid-term Mission - Class 4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <style>
 :root{
   --bg:#EEF4FF; --card:#FFFFFF; --ink:#22243A;
@@ -184,10 +186,10 @@ button{font-family:'Nunito';font-weight:800;border:none;cursor:pointer}
 "use strict";
 /* =====================================================================
    DATA BANK - built from: Revision Assignment I (Ch 1, 2, 6, 7) and the
-   Model Test Paper, School Class IV 2026-27. Every answer verified against
+   Model Test Paper, Class IV 2026-27. Every answer verified against
    the Class 4 textbook conventions; see SOURCE-NOTES.md for the audit.
    ===================================================================== */
-var LS_KEY="champ_cs_midterm_v1";
+var LS_KEY="hub_cs_midterm_v1";
 var TEST_DATE="2026-09-18";
 
 var CH={
@@ -401,7 +403,7 @@ var LONG=[
   k:["A costume is one look of a sprite","A sprite can have many costumes","Switching costumes creates animation","A costume is the stage background","Only one costume is allowed"]}
 ];
 
-/* Model Test Paper - exact order of the School model paper, used by the Mock */
+/* Model Test Paper - exact order of the school's model paper, used by the Mock */
 var MOCK={
  mcq:[5,63,33,64,6,35,65,66,7,36],        /* indexes into Q (0-based) - verified by qa.js */
  fill:[13,42,72,97,14,73,43,74,100,44],
@@ -428,7 +430,7 @@ var store=(function(){
 })();
 function load(){ try{ var r=store.get(LS_KEY); if(r){ var o=JSON.parse(r); S=Object.assign(S,o); } }catch(e){} }
 function save(){ S.updatedAt=Date.now(); try{ store.set(LS_KEY, JSON.stringify(S)); }catch(e){}
-  if(typeof ChampSync!=="undefined") ChampSync.push(LS_KEY, S); }
+  if(typeof HubSync!=="undefined") HubSync.push(LS_KEY, S); }
 
 /* ---------------- HELPERS ---------------- */
 function $(id){ return document.getElementById(id); }
@@ -748,19 +750,19 @@ function mockEnd(){
 load();
 renderPlan();
 renderStats();
-var hr=new Date().getHours();
-toast(hr<12?"Good morning Champ! ☀️ Mission time.":hr<17?"Hi Champ! 🌤️ Let's get exam-ready.":"Good evening Champ! 🌙 A little mission before bed?");
+var hr=new Date().getHours(), kid=window.HubId?HubId.name():"Champ";
+toast(hr<12?"Good morning "+kid+"! ☀️ Mission time.":hr<17?"Hi "+kid+"! 🌤️ Let's get exam-ready.":"Good evening "+kid+"! 🌙 A little mission before bed?");
 
 /* cross-device sync (optional, no-op until firebase-config.js is filled in) */
-if(typeof ChampSync!=="undefined" && ChampSync.init()){
-  try{ ChampSync.attachUI(); }catch(e){}
-  ChampSync.pull(LS_KEY).then(function(remote){
+if(typeof HubSync!=="undefined" && HubSync.init()){
+  try{ HubSync.attachUI(); }catch(e){}
+  HubSync.pull(LS_KEY).then(function(remote){
     if(remote && (remote.updatedAt||0) > (S.updatedAt||0)){
       S=Object.assign(S,remote);
       renderPlan(); renderStats();
     }
-    ChampSync.arm();
-    ChampSync.push(LS_KEY, S);
+    HubSync.arm();
+    HubSync.push(LS_KEY, S);
   });
 }
 </script>

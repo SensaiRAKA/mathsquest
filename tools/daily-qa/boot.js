@@ -8,7 +8,7 @@ module.exports=function(file,opt){ opt=opt||{};
     w.__off=opt.day||0; const RD=w.Date; class D extends RD{ constructor(...a){ if(a.length) super(...a); else super(RD.now()+w.__off*864e5); } static now(){ return RD.now()+w.__off*864e5; } }
     w.Date=D;
     if(opt.ls) for(const k in opt.ls) w.localStorage.setItem(k,opt.ls[k]);
-    if(opt.sync){ w.ChampSync=opt.sync; } if(opt.firebase) w.firebase=opt.firebase;
+    if(opt.sync){ w.HubSync=opt.sync; } if(opt.firebase) w.firebase=opt.firebase;
   }});
   return {w:dom.window,errs,dom};
 };

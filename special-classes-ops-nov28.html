@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="author" content="Papaumar" />
+  <meta name="robots" content="noindex">
   <title>Special Ops Academy: Mission Nov 28</title>
+  <script src="hub-id.js?v=20261227"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
-  <script src="sync.js"></script>
+  <script src="firebase-config.js?v=20261227"></script>
+  <script src="sync.js?v=20261227"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -1388,7 +1389,7 @@
     /* =========================================================================
        1. PERSISTENT STATE & SOUND / CONFETTI ENGINE
        ========================================================================= */
-    const STORE_KEY = 'champ_special_ops_nov28_v1';
+    const STORE_KEY = 'hub_special_ops_nov28_v1';
     const DEFAULT_STATE = {
       xp: 0,
       stars: 0,
@@ -1420,7 +1421,7 @@
       if (!_initialBoot) state.updatedAt = Date.now();
       try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
       updateHUD();
-      try { if (typeof ChampSync !== 'undefined') ChampSync.push(STORE_KEY, state); } catch (e) {}
+      try { if (typeof HubSync !== 'undefined') HubSync.push(STORE_KEY, state); } catch (e) {}
     }
 
     // Audio Chimes (Web Audio API)
@@ -2584,16 +2585,16 @@
       _initialBoot = false;
 
       /* cross-device sync (no-op until firebase-config.js is filled in) */
-      if (typeof ChampSync !== 'undefined' && ChampSync.init()) {
-        ChampSync.attachUI();
-        ChampSync.pull(STORE_KEY).then(function (remote) {
+      if (typeof HubSync !== 'undefined' && HubSync.init()) {
+        HubSync.attachUI();
+        HubSync.pull(STORE_KEY).then(function (remote) {
           if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
             state = normalizeState(remote);
             try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
             updateHUD(); renderRoadmap(); renderVault(); initEnglishHub();
           }
-          ChampSync.arm();
-          ChampSync.push(STORE_KEY, state);
+          HubSync.arm();
+          HubSync.push(STORE_KEY, state);
         });
       }
     };

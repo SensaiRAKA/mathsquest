@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Champ's Computer Quest — Class IV WT-III Revision</title>
-  <meta name="author" content="Papaumar" />
+  <meta name="robots" content="noindex">
+  <title>Computer Quest — Class IV WT-III Revision</title>
+  <script src="hub-id.js?v=20261227"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
-  <script src="sync.js"></script>
+  <script src="firebase-config.js?v=20261227"></script>
+  <script src="sync.js?v=20261227"></script>
   <style>
     /* =========================================================
        DESIGN TOKENS & BASE STYLES (100% Offline, Zero CDNs)
@@ -673,8 +674,8 @@
     <div class="hero-inner">
       <div class="hero-top">
         <div class="brand-title">
-          <h1>🚀 Champ's Computer Quest</h1>
-          <p>School • Class IV • Computer Science WT-III (2026–2027)</p>
+          <h1><span>🚀 <span data-kid-own></span>Computer Quest</span></h1>
+          <p>Class IV • Computer Science WT-III (2026–2027)</p>
         </div>
         <div class="hud-actions">
           <div class="hud-pill" title="Explorer Level">🏅 Lvl <span id="level-display">1</span></div>
@@ -1038,7 +1039,7 @@
       <div id="quiz-summary" class="quiz-box" style="display:none;">
         <div class="card" style="text-align:center; padding:32px 20px;">
           <div id="summary-emoji" style="font-size:3.5rem; margin-bottom:8px;">🎉</div>
-          <h2 id="summary-title" style="margin-bottom:6px;">Awesome Job, Champ!</h2>
+          <h2 id="summary-title" style="margin-bottom:6px;">Awesome Job, <span data-kid>Champ</span>!</h2>
           <p id="summary-score-text" style="font-size:1.25rem; font-weight:800; color:var(--indigo); margin-bottom:6px;"></p>
           <p id="summary-time-text" style="font-size:0.9rem; font-weight:700; color:var(--text-muted); margin-bottom:10px;"></p>
           <p id="summary-msg" style="color:var(--text-muted); margin-bottom:22px;"></p>
@@ -1150,7 +1151,7 @@
        STORAGE_KEY must stay a top-level const with a quoted literal value:
        parent-dashboard.html finds this quest by scanning for it.
     ===================================================================== */
-    const STORAGE_KEY = "champ_cs_wt3_v1";
+    const STORAGE_KEY = "hub_cs_wt3_v1";
     const TEST_DATE = "2026-12-07";
     const TEST_LABEL = "Mon 7 Dec";
     const DAY_LOCALE = "en-CA";
@@ -1399,8 +1400,8 @@
     let state = loadState();
 
     function pushRemote() {
-      if (typeof ChampSync === "undefined") return;
-      try { ChampSync.push(STORAGE_KEY, state); } catch (e) { /* offline or not configured */ }
+      if (typeof HubSync === "undefined") return;
+      try { HubSync.push(STORAGE_KEY, state); } catch (e) { /* offline or not configured */ }
     }
 
     function saveState() {
@@ -1485,15 +1486,15 @@
 
     /* Same boot pattern as the other synced quests: pull, keep the newer copy, then arm pushes. */
     function initSync() {
-      if (typeof ChampSync === "undefined" || !ChampSync.init()) return;
-      try { ChampSync.attachUI(); } catch (e) { /* footer optional */ }
-      ChampSync.pull(STORAGE_KEY).then(remote => {
+      if (typeof HubSync === "undefined" || !HubSync.init()) return;
+      try { HubSync.attachUI(); } catch (e) { /* footer optional */ }
+      HubSync.pull(STORAGE_KEY).then(remote => {
         if (remote && typeof remote === "object" && (remote.t || 0) > (state.t || 0)) {
           state = normalizeState(remote);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* quota */ }
           renderAll();
         }
-        ChampSync.arm();
+        HubSync.arm();
         if (state.t) pushRemote();
       });
     }
@@ -2019,7 +2020,7 @@
       document.getElementById("summary-score-text").textContent = `First-try score: ${quizScore} / ${total} (${pct}%)`;
       document.getElementById("summary-time-text").textContent = `⏱️ Completed in ${formatMMSS(durationSec)}`;
       document.getElementById("summary-emoji").textContent = happy ? "🏆" : "💪";
-      document.getElementById("summary-title").textContent = happy ? "Superstar Performance, Champ!" : "Great Practice! Keep Going!";
+      document.getElementById("summary-title").textContent = happy ? `Superstar Performance, ${window.HubId ? HubId.name() : "Champ"}!` : "Great Practice! Keep Going!";
       let msg;
       if (currentQuizMode === "fix") {
         const left = Object.keys(state.mist).length;
@@ -2172,8 +2173,8 @@
       const sm = buildSummary();
 
       const line = document.getElementById("pm-sync-line");
-      if (typeof ChampSync !== "undefined" && ChampSync.isReady()) {
-        line.innerHTML = `Synced to the Parents' Dashboard · sync code <strong>${esc(ChampSync.getCode())}</strong>`;
+      if (typeof HubSync !== "undefined" && HubSync.isReady()) {
+        line.innerHTML = `Synced to the Parents' Dashboard · sync code <strong>${esc(HubSync.getCode())}</strong>`;
       } else {
         line.textContent = "Not synced: open this from the Study Hub site to reach the Parents' Dashboard.";
       }

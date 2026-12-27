@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
 <title>Computer Adventure - Class 4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <style>
 :root{
   --bg:#FDF6EC; --card:#FFFFFF; --ink:#2E2A3B;
@@ -143,7 +145,7 @@ code.progress-code{display:block;background:#2E2A3B;color:#8FF0E4;padding:12px;b
   <!-- ============ HOME ============ -->
   <div id="scrHome">
     <div class="card" style="text-align:center">
-      <div class="disp" style="font-size:17px;font-weight:800" id="greeting">Hi Champ! Ready to become a Computer Champion? 💪</div>
+      <div class="disp" style="font-size:17px;font-weight:800" id="greeting">Hi <span data-kid>Champ</span>! Ready to become a Computer Champion? 💪</div>
     </div>
     <button class="big-btn" onclick="openLearn(1)"><span class="ico">📖</span><span><b>Learn: Computer System</b><span class="desc">Flip cards about input, output &amp; CPU</span></span></button>
     <button class="big-btn" onclick="openLearn(2)"><span class="ico">🐱</span><span><b>Learn: Scratch Coding</b><span class="desc">Sprites, blocks and the stage</span></span></button>
@@ -152,7 +154,7 @@ code.progress-code{display:block;background:#2E2A3B;color:#8FF0E4;padding:12px;b
     <button class="big-btn" onclick="startQuiz(0)"><span class="ico">🏆</span><span><b>Big Test Practice</b><span class="desc">Mixed questions from both chapters, like the real test!</span></span></button>
     <button class="big-btn" onclick="showMistakes()"><span class="ico">🔁</span><span><b>My Tricky Questions</b><span class="desc" id="mbCount">Questions to try again</span></span></button>
     <button class="big-btn" onclick="showSettings()"><span class="ico">⚙️</span><span><b>My Progress &amp; Backup</b><span class="desc">Save code, daily goal, reset</span></span></button>
-    <div class="footer-note">Made with ❤️ for Champ · Test: Monday</div>
+    <div class="footer-note">Made with ❤️ for <span data-kid>Champ</span> · Test: Monday</div>
   </div>
 
   <!-- ============ LEARN ============ -->
@@ -216,7 +218,7 @@ code.progress-code{display:block;background:#2E2A3B;color:#8FF0E4;padding:12px;b
 /* =====================================================
    STATE + PERSISTENCE (localStorage with cookie mirror)
 ===================================================== */
-const LS_KEY = "champ_cs_v1";
+const LS_KEY = "hub_cs_v1";
 const DAILY_GOAL = 15;
 let S = { stars:0, streak:0, lastDay:"", todayCount:0, mistakes:[] };
 /* True only during the initial synchronous boot below, so the automatic
@@ -232,7 +234,7 @@ function saveState(){
   const raw = JSON.stringify(S);
   try{ localStorage.setItem(LS_KEY, raw); }catch(e){}
   try{ document.cookie = LS_KEY+"="+encodeURIComponent(btoa(raw))+";max-age=31536000;path=/;SameSite=Lax"; }catch(e){}
-  if(typeof ChampSync!=="undefined") ChampSync.push(LS_KEY, S);
+  if(typeof HubSync!=="undefined") HubSync.push(LS_KEY, S);
 }
 function loadState(){
   let raw=null;
@@ -504,7 +506,7 @@ function finishQuiz(){
   const el=document.getElementById("quizCard");
   document.getElementById("quizFill").style.width="100%";
   el.innerHTML='<div style="text-align:center"><div style="font-size:56px">🏅</div><h2>Quiz finished!</h2>'+
-  '<p style="font-weight:700;margin:8px 0">Pixel is proud of you, Champ!</p>'+
+  '<p style="font-weight:700;margin:8px 0">Pixel is proud of you, '+kid+'!</p>'+
   '<button class="action" onclick="goHome()">Back home</button>'+
   (S.mistakes.length?'<button class="action ghost" onclick="showMistakes()">See my tricky questions ('+S.mistakes.length+')</button>':'')+'</div>';
   burst("⭐");
@@ -613,24 +615,24 @@ function showSettings(){
   document.getElementById("backupCode").textContent=btoa(JSON.stringify(S));
   document.getElementById("restoreFb").className="feedback";
   hideReset();
-  if(typeof ChampSync!=="undefined" && ChampSync.isReady()){
+  if(typeof HubSync!=="undefined" && HubSync.isReady()){
     document.getElementById("syncCard").style.display="";
     const disp=document.getElementById("syncCodeDisplay");
-    disp.textContent=ChampSync.getCode();
+    disp.textContent=HubSync.getCode();
     disp.onclick=function(){
-      const code=ChampSync.getCode();
+      const code=HubSync.getCode();
       try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(code); disp.textContent="Copied! "+code; setTimeout(function(){disp.textContent=code;},1500); return; } }catch(e){}
       window.prompt("Your sync code (copy it):",code);
     };
   }
 }
 function changeSyncCode(){
-  const input=window.prompt("Enter the sync code from her other device (e.g. TIGER-4271):");
+  const input=window.prompt("Enter the sync code from her other device (like STAR-XXXXX-XXXXX):");
   if(!input) return;
-  if(ChampSync.setCode(input)){
+  if(HubSync.setCode(input)){
     window.alert("Linked! Reloading to bring in progress from that code...");
     window.location.reload();
-  }
+  } else window.alert(HubSync.WRONG);
 }
 function restoreProgress(){
   const fb=document.getElementById("restoreFb");
@@ -675,22 +677,22 @@ function burstSmall(){
 
 /* boot */
 loadState();renderStats();
-const hr=new Date().getHours();
+const hr=new Date().getHours(), kid=window.HubId?HubId.name():"Champ";
 document.getElementById("greeting").textContent =
-  hr<12?"Good morning Champ! ☀️ Ready to become a Computer Champion?":
-  hr<17?"Hi Champ! 🌤️ Let's practise for Monday's test!":
-  "Good evening Champ! 🌙 A little practice before bed?";
+  hr<12?"Good morning "+kid+"! ☀️ Ready to become a Computer Champion?":
+  hr<17?"Hi "+kid+"! 🌤️ Let's practise for Monday's test!":
+  "Good evening "+kid+"! 🌙 A little practice before bed?";
 _initialBoot = false;
 
 /* cross-device sync (optional, no-op until firebase-config.js is filled in) */
-if(typeof ChampSync!=="undefined" && ChampSync.init()){
-  ChampSync.pull(LS_KEY).then(function(remote){
+if(typeof HubSync!=="undefined" && HubSync.init()){
+  HubSync.pull(LS_KEY).then(function(remote){
     if(remote && (remote.updatedAt||0) > (S.updatedAt||0)){
       S=Object.assign(S,remote);
       renderStats();
     }
-    ChampSync.arm();
-    ChampSync.push(LS_KEY, S);
+    HubSync.arm();
+    HubSync.push(LS_KEY, S);
   });
 }
 </script>

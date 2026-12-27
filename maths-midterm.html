@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
 <title>Maths Mid-Term Quest - Class IV</title>
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <style>
 :root{
   --bg:#12172e; --card:#1e2748; --card2:#27345f; --ink:#f1f4ff; --dim:#a7b3d9; --line:#34437a;
@@ -252,7 +254,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
 <script>
 "use strict";
 /* ==========================================================================
-   MATHS MID-TERM QUEST - Class IV, School
+   MATHS MID-TERM QUEST - Class IV
    Exam: Thursday 1 October 2026. Plan: Sun 30 min, Mon 60, Tue 120, Wed 120.
    Sources: Revision Assignment-I booklet (pp37-50), Model Test Paper (pp51-57),
    textbook Ch 5 Fractions (pp134-163), plus the W.T.-I / W.T.-II maths banks.
@@ -260,7 +262,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
    No native dialogs. Every question has an easy explanation.
    ========================================================================== */
 
-var KEY = "champ_maths_midterm_v1";
+var KEY = "hub_maths_midterm_v1";
 
 /* ---------------- random + small utils ---------------- */
 function ri(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
@@ -1784,7 +1786,7 @@ function save(){
   S.updatedAt = Date.now();
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   /* sync must never break the quest: Firestore throws synchronously on bad data */
-  if(typeof ChampSync!=="undefined"){ try{ ChampSync.push(KEY, S); }catch(e){} }
+  if(typeof HubSync!=="undefined"){ try{ HubSync.push(KEY, S); }catch(e){} }
 }
 var DATE_FMT = "en-CA"; /* gives yyyy-mm-dd */
 function iso(d){ return d.toLocaleDateString(DATE_FMT); }
@@ -1885,9 +1887,9 @@ function home(){
   clearTimer(); R=null;
   var L = levelInfo(), t=todayISO(), dte=daysToExam();
   var h = '<h1>Maths Mid-Term Quest &#127775;</h1>'+
-    '<p class="sub">Class IV Maths &middot; School<br>'+
+    '<p class="sub">Class IV Maths<br>'+
     'Exam on <b>Thursday 1 October</b>'+(dte>0?' &middot; <b>'+dte+' day'+(dte>1?'s':'')+' to go</b>':(dte===0?' &middot; <b>today! You&#39;ve got this.</b>':''))+'</p>';
-  h += '<div class="howto"><b>How to use this, Champ:</b><ol>'+
+  h += '<div class="howto"><b>How to use this, '+(window.HubId?HubId.name():"Champ")+':</b><ol>'+
     '<li>Do today&#39;s quests from top to bottom. Blue <b>Learn</b> cards explain things the easy way.</li>'+
     '<li>&#9999;&#65039; <b>Notebook first</b> questions: solve them in your notebook with all the steps, then type only the answer.</li>'+
     '<li>Every wrong answer goes to <b>Fix My Mistakes</b>. Empty it before the exam!</li>'+
@@ -2368,15 +2370,15 @@ function finish(timeUp){
 var BOOT_STAMP = S.updatedAt || 0;
 home();
 (function(){ var d=DAYS.filter(function(x){ return x.date===todayISO(); })[0]; if(d && d.d>1){ var el=document.getElementById("day"+d.d); if(el && el.scrollIntoView) el.scrollIntoView(); } })();
-if(typeof ChampSync!=="undefined" && ChampSync.init()){
-  try{ ChampSync.attachUI(); }catch(e){}
-  ChampSync.pull(KEY).then(function(remote){
+if(typeof HubSync!=="undefined" && HubSync.init()){
+  try{ HubSync.attachUI(); }catch(e){}
+  HubSync.pull(KEY).then(function(remote){
     if(remote && (remote.updatedAt||0) > BOOT_STAMP){
       for(var k in remote){ if(Object.prototype.hasOwnProperty.call(remote,k)) S[k]=remote[k]; }
       if(!R || R.ended) home();
     }
-    ChampSync.arm();
-    try{ ChampSync.push(KEY, S); }catch(e){}
+    HubSync.arm();
+    try{ HubSync.push(KEY, S); }catch(e){}
   });
 }
 </script>

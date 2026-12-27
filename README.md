@@ -33,15 +33,22 @@ Open `index.html` in a browser to get started, or open any quest file
 directly. Progress for each quest is saved separately in the browser's
 local storage.
 
+## Privacy
+
+This repo and its site are public. No file here names the child, her school or
+her town, and every page asks search engines not to list it. Her name is typed
+once per device at the bottom of the hub page ("Name on this device") and stays
+in that browser. `hub-id.js` hands it to the pages.
+
 ## Cross-device sync (optional)
 
-By default all progress lives only in the browser it was earned in. To let
-Champ use the same progress on more than one device, this repo has an
-optional, no-login sync layer (`sync.js` + `firebase-config.js`), backed by
-a free Firebase project. It's off by default — every quest works exactly
-as described above until you turn it on — and there's no signup/account
-for Champ, just a short auto-generated code (like `TIGER-4271`) she can
-enter on a second device to link it to the first.
+By default all progress lives only in the browser it was earned in. To use
+the same progress on more than one device, this repo has an optional,
+no-login sync layer (`sync.js` + `firebase-config.js`), backed by a free
+Firebase project. It's off by default — every quest works exactly as
+described above until you turn it on — and there's no signup or account,
+just an auto-generated code (`STAR-XXXXX-XXXXX`) to enter on a second
+device to link it to the first.
 
 **Setup (about 5 minutes, one-time):**
 
@@ -55,16 +62,17 @@ enter on a second device to link it to the first.
    service cloud.firestore {
      match /databases/{database}/documents {
        match /progress/{code} {
-         allow read, write: if code.size() >= 6;
+         allow get, create, update: if code.size() >= 16;
+         allow list, delete: if false;
        }
      }
    }
    ```
-   This lets any device read/write a progress document *only if it already
-   knows the exact code* — there's no listing/browsing of other codes, and
-   codes have enough entropy (a word + 4 digits, e.g. `TIGER-4271`) that
-   guessing one isn't practical. It's appropriately low-security for "sync
-   a kid's quiz scores across her own devices," not for anything sensitive.
+   This lets a device open a progress document *only if it already knows the
+   exact code*: no listing, no deleting, and nothing shorter than 16
+   characters. The code is the only lock, so `sync.js` makes it from 45
+   random bits (35 trillion possibilities). Good enough for "sync a kid's
+   quiz scores across her own devices," not for anything sensitive.
 4. In Project Settings (gear icon) → **General**, scroll to "Your apps",
    click the **</>** (Web) icon, register an app (nickname doesn't matter,
    no Firebase Hosting needed), and copy the `firebaseConfig` object it
@@ -76,8 +84,14 @@ These config values are not secret keys (Firebase's own docs say so) —
 they identify the project, not grant access; access is controlled by the
 Firestore rules above. It's fine for this file to be public in the repo.
 
+**Codes made before 27 Dec 2026** were a word and four digits, only 180,000
+possibilities. The first quest opened with such a code moves the progress to
+a new long code and empties the old document. Every other device that still
+has the old code asks for the new one, and so does the parent dashboard. Paste
+the rules above after that move: they stop short codes from opening at all.
+
 **How it works day to day:** the first time a quest loads with sync
-configured, it shows a small "Sync code: WORD-1234" pill in the footer
+configured, it shows a small "Sync code: STAR-XXXXX-XXXXX" pill in the footer
 (tap it to copy). Entering that same code under Settings/footer on another
 device (via "Use a different code") links the two — from then on, progress
 made on either device shows up on both within a page reload. If Firestore

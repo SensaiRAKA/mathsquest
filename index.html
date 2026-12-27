@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Champ's Study Hub</title>
+<meta name="robots" content="noindex">
+<title>Study Hub</title>
+<script src="hub-id.js?v=20261227"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -68,13 +70,18 @@ details.grp[open]>summary .gcount{background:#FFF3E6;color:#E56E22}
 .test .badge{margin-left:auto;background:#FFF3E6;color:#E56E22;font-size:10px;font-weight:800;border-radius:99px;padding:4px 8px;white-space:nowrap}
 .test.past{opacity:.45}
 footer{text-align:center;font-size:11px;font-weight:700;color:#A79FB8;margin-top:24px}
+.who{margin-top:6px}
+.who summary{cursor:pointer;padding:10px;list-style-position:inside}
+.who form{display:flex;gap:8px;max-width:300px;margin:0 auto 8px}
+.who input{flex:1;min-width:0;height:44px;padding:0 12px;border:2px solid #C9BFE0;border-radius:12px;background:#fff;color:#3B3350;font:700 16px Nunito,sans-serif}
+.who button{height:44px;padding:0 16px;border:0;border-radius:12px;background:#5B4B8A;color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="emo">🎒</div>
-  <h1>Champ's Study Hub</h1>
+  <h1><span data-kid-own></span>Study Hub</h1>
   <p>Class 4 · Practice · Play · Learn</p>
 </header>
 
@@ -84,7 +91,12 @@ footer{text-align:center;font-size:11px;font-weight:700;color:#A79FB8;margin-top
 <h2>🗓️ Upcoming Tests</h2>
 <div id="tests"></div>
 
-<footer>Made with ❤️ by Papa &amp; Pixel the Robot</footer>
+<footer>Made with ❤️ by Papa &amp; Pixel the Robot
+  <details class="who"><summary>Name on this device</summary>
+    <form id="nameForm"><input type="text" id="nameInput" maxlength="20" autocomplete="off" aria-label="Name on this device"><button>Save</button></form>
+    Kept on this device only, never on the website.
+  </details>
+</footer>
 </div>
 
 <script>
@@ -216,6 +228,15 @@ document.getElementById("tests").innerHTML = rows.length ? rows.map(r=>{
     '<div class="info"><b>'+esc(r.t.subject)+'</b><span class="t">'+esc(r.t.topic)+' \u00b7 '+weekday+'</span></div>'+
     (badge?'<span class="badge">'+badge+'</span>':'')+'</div>';
 }).join("") : '<div class="test"><div class="info"><b>No tests scheduled</b><span class="t">Enjoy the break! \ud83c\udf88</span></div></div>';
+
+/* Her name is never written in this public file: it is typed here once per device. */
+if(window.HubId){
+  const box=document.getElementById("nameInput");
+  box.value=HubId.known();
+  document.getElementById("nameForm").addEventListener("submit", e=>{
+    e.preventDefault(); HubId.setName(box.value); box.value=HubId.known(); box.blur();
+  });
+}
 </script>
 </body>
 </html>

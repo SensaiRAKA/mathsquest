@@ -1,5 +1,5 @@
 /* =====================================================================
-   Champ's Study Hub — Firebase config for cross-device progress sync.
+   Study Hub - Firebase config for cross-device progress sync.
 
    This file ships with empty values on purpose. Until it's filled in,
    every quest works exactly as before (localStorage only, single device) —
@@ -16,7 +16,7 @@
    be public in client-side code like this. Access control is enforced by
    the Firestore security rules, not by hiding this file.
    ===================================================================== */
-window.CHAMP_FIREBASE_CONFIG = {
+window.HUB_FIREBASE_CONFIG = {
   apiKey: "AIzaSyCj8YX2cT7ZzXy9ZOghRn4Zr8DKxwUvbNw",
   authDomain: "sync-project-ffd96.firebaseapp.com",
   projectId: "sync-project-ffd96",

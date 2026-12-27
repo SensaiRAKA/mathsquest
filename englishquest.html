@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
 <title>English Quest - Class 4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <style>
 :root{
   --bg:#F6F4FF; --card:#FFFFFF; --ink:#2E2A3B;
@@ -232,7 +234,7 @@ table.deg td{padding:6px;border-top:1px solid #EEE9FA}
    No network calls. Works fully offline once loaded.
    ===================================================================== */
 
-var LS_KEY = "champ_eng_v1";
+var LS_KEY = "hub_eng_v1";
 var DATE_FMT_DAY = "en-CA";           /* yyyy-mm-dd, used for the daily reset key */
 var ROUND_LEN = 12;
 
@@ -252,7 +254,7 @@ function saveState(){
   var raw = JSON.stringify(S);
   try{ localStorage.setItem(LS_KEY, raw); }catch(e){}
   try{ document.cookie = LS_KEY + "=" + encodeURIComponent(btoa(unescape(encodeURIComponent(raw)))) + ";max-age=31536000;path=/;SameSite=Lax"; }catch(e){}
-  if(typeof ChampSync !== "undefined") ChampSync.push(LS_KEY, S);
+  if(typeof HubSync !== "undefined") HubSync.push(LS_KEY, S);
 }
 function loadState(){
   var raw = null;
@@ -1302,12 +1304,12 @@ function paintStats(){
 }
 
 function changeSync(){
-  var input = window.prompt("Enter the sync code from her other device (e.g. TIGER-4271):");
+  var input = window.prompt("Enter the sync code from her other device (like STAR-XXXXX-XXXXX):");
   if(!input) return;
-  if(ChampSync.setCode(input)){
+  if(HubSync.setCode(input)){
     window.alert("Linked. Reloading to bring in progress from that code...");
     window.location.reload();
-  }
+  } else window.alert(HubSync.WRONG);
 }
 
 (function boot(){
@@ -1316,29 +1318,29 @@ function changeSync(){
   paintStats();
   show("home");
 
-  if(typeof ChampSync !== "undefined" && ChampSync.init()){
+  if(typeof HubSync !== "undefined" && HubSync.init()){
     el("syncCard").style.display = "";
     var disp = el("syncCodeDisplay");
-    disp.textContent = ChampSync.getCode();
+    disp.textContent = HubSync.getCode();
     disp.onclick = function(){
       try{
         if(navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(ChampSync.getCode());
-          disp.textContent = "Copied! " + ChampSync.getCode();
-          setTimeout(function(){ disp.textContent = ChampSync.getCode(); }, 1500);
+          navigator.clipboard.writeText(HubSync.getCode());
+          disp.textContent = "Copied! " + HubSync.getCode();
+          setTimeout(function(){ disp.textContent = HubSync.getCode(); }, 1500);
           return;
         }
       }catch(e){}
-      window.prompt("Your sync code (copy it):", ChampSync.getCode());
+      window.prompt("Your sync code (copy it):", HubSync.getCode());
     };
-    ChampSync.pull(LS_KEY).then(function(remote){
+    HubSync.pull(LS_KEY).then(function(remote){
       if(remote && (remote.stars || 0) > (S.stars || 0)){
         for(var k in S){ if(remote[k] !== undefined) S[k] = remote[k]; }
         dailyReset();
         paintStats();
       }
-      ChampSync.arm();
-      ChampSync.push(LS_KEY, S);
+      HubSync.arm();
+      HubSync.push(LS_KEY, S);
     });
   }
 })();

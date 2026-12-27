@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="author" content="Papaumar">
+<meta name="robots" content="noindex">
 <title>Special Class: Maths</title>
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <style>
   :root {
     --indigo: #5b21b6;
@@ -372,7 +373,7 @@ function saveState() {
     mistakes: [], topicCounts: state.topicCounts, updatedAt: state.updatedAt
   });
   setCookie(STORAGE_KEY, core);
-  if (typeof ChampSync !== "undefined") ChampSync.push(STORAGE_KEY, state);
+  if (typeof HubSync !== "undefined") HubSync.push(STORAGE_KEY, state);
 }
 
 /* ---------- date helpers ---------- */
@@ -2180,9 +2181,9 @@ showScreen("topics");
 _initialBoot = false;
 
 /* ---------- cross-device sync (optional, no-op until firebase-config.js is filled in) ---------- */
-if (typeof ChampSync !== "undefined" && ChampSync.init()) {
-  ChampSync.attachUI();
-  ChampSync.pull(STORAGE_KEY).then(function (remote) {
+if (typeof HubSync !== "undefined" && HubSync.init()) {
+  HubSync.attachUI();
+  HubSync.pull(STORAGE_KEY).then(function (remote) {
     if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
       state = normalizeState(remote);
       dailyReset();
@@ -2190,8 +2191,8 @@ if (typeof ChampSync !== "undefined" && ChampSync.init()) {
       renderMistakes();
       renderTopics();
     }
-    ChampSync.arm();
-    ChampSync.push(STORAGE_KEY, state);
+    HubSync.arm();
+    HubSync.push(STORAGE_KEY, state);
   });
 }
 </script>

@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex">
 <title>शुक-लोक &middot; Sanskrit Unit 2</title>
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <style>
 :root{
   --bg1:#2b1b5e; --bg2:#5b2a8c; --card:#ffffff; --ink:#22163f;
@@ -245,7 +247,7 @@ textarea{width:100%;height:110px;font-size:12px;border:2px solid #e3dbff;border-
 
 <script>
 /* =====================================================================
-   शुक-लोक — Sanskrit Unit 2 (Class IV, School our city)
+   शुक-लोक — Sanskrit Unit 2 (Class IV)
    Single-file app. No external dependencies. Tap-only input.
    Storage key is namespaced so it never collides with other hub apps.
    ===================================================================== */
@@ -490,7 +492,7 @@ function save(){
   catch(e){
     if(!saveWarned){ saveWarned = true; toast('इस ब्राउज़र में सेव नहीं हो पा रहा — प्रगति सिर्फ़ इसी सत्र तक रहेगी'); }
   }
-  if(typeof ChampSync !== 'undefined') ChampSync.push(STORE_KEY, S);
+  if(typeof HubSync !== 'undefined') HubSync.push(STORE_KEY, S);
 }
 var S = load();
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -1499,12 +1501,12 @@ function showImport(){
    --------------------------------------------------------------- */
 function renderSync(){
   var row = $('syncRow');
-  if(typeof ChampSync === 'undefined' || !ChampSync.isReady()){ row.style.display = 'none'; return; }
+  if(typeof HubSync === 'undefined' || !HubSync.isReady()){ row.style.display = 'none'; return; }
   row.style.display = 'flex';
-  $('syncCodeLabel').textContent = 'कोड: ' + ChampSync.getCode();
+  $('syncCodeLabel').textContent = 'कोड: ' + HubSync.getCode();
 }
 function syncCopyCode(){
-  var code = ChampSync.getCode();
+  var code = HubSync.getCode();
   try{
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(code);
@@ -1516,14 +1518,14 @@ function syncCopyCode(){
 }
 function syncChangeCode(){
   var a = $('syncArea'); clear(a);
-  a.appendChild(el('p','small','दूसरे डिवाइस का कोड यहाँ लिखें (जैसे TIGER-4271):'));
+  a.appendChild(el('p','small','दूसरे डिवाइस का कोड यहाँ लिखें (जैसे STAR-XXXXX-XXXXX):'));
   var inp = el('input');
   inp.type = 'text';
-  inp.placeholder = 'TIGER-4271';
+  inp.placeholder = 'STAR-XXXXX-XXXXX';
   inp.style.cssText = 'width:100%;padding:10px;border-radius:12px;border:2px solid #e3dbff;font-size:16px;font-family:inherit';
   var ok = el('button','btn sm mint','जोड़ें');
   ok.onclick = function(){
-    if(!ChampSync.setCode(inp.value)){ toast('कोड सही नहीं है ❌'); return; }
+    if(!HubSync.setCode(inp.value)){ toast('कोड सही नहीं है ❌'); return; }
     clear(a);
     toast('जुड़ गया! प्रगति लाई जा रही है…');
     setTimeout(function(){ window.location.reload(); }, 900);
@@ -1591,8 +1593,8 @@ show('home');
 _initialBoot = false;
 
 /* ---------- cross-device sync (no-op if Firebase is unreachable or unconfigured) ---------- */
-if(typeof ChampSync !== 'undefined' && ChampSync.init()){
-  ChampSync.pull(STORE_KEY).then(function(remote){
+if(typeof HubSync !== 'undefined' && HubSync.init()){
+  HubSync.pull(STORE_KEY).then(function(remote){
     if(remote && (remote.updatedAt || 0) > (S.updatedAt || 0)){
       S = normalize(remote);
       questCheck();
@@ -1601,8 +1603,8 @@ if(typeof ChampSync !== 'undefined' && ChampSync.init()){
       if(!$('scr-prog').classList.contains('hidden')) renderProgress();
       toast('दूसरे डिवाइस की प्रगति आ गई ☁️');
     }
-    ChampSync.arm();
-    ChampSync.push(STORE_KEY, S);
+    HubSync.arm();
+    HubSync.push(STORE_KEY, S);
     renderSync();
   });
 }
