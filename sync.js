@@ -20,10 +20,12 @@
    Codes made before 27 Dec 2026 were a word and four digits, short enough
    to try them all. The first quest opened with such a code moves her
    progress to a new long code and empties the old document (see move()).
-   Any other device still holding the old code then asks for the new one.
+   For 30 days the old document says which code took over, so her other
+   devices and the parent dashboard switch by themselves. Then that goes too.
    ===================================================================== */
 var HubSync = (function () {
-  var CODE_KEY = "hubSyncCode_v1", NEXT_KEY = "hubSyncNext_v1";
+  var CODE_KEY = "hubSyncCode_v1", NEXT_KEY = "hubSyncNext_v1", OLD_KEY = "hubSyncOld_v1", MENDED_KEY = "hubSyncMended_v1";
+  var HANDOVER_DAYS = 30;
   var ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   /* no 0, 1, I or O */
   var WAIT = 20000;   /* a tab closed in a hurry can keep the local database locked for some seconds */
   var WRONG = "That code isn't right. It looks like STAR-XXXXX-XXXXX. Copy it from the bottom of any quest on her other device. The old short codes no longer work.";
@@ -97,10 +99,12 @@ var HubSync = (function () {
     var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
     while ((n = walk.nextNode())) if (n.nodeValue.indexOf(from) >= 0) n.nodeValue = n.nodeValue.split(from).join(to);
   }
-  function adopt(from, to) {
+  function rememberOld(code, on) { set(OLD_KEY, JSON.stringify({ code: code, on: on })); set(MENDED_KEY, "1"); }
+  function adopt(from, to, on) {
     memory = to;
     set(CODE_KEY, to);
     HubId.replaceCode(from, to);
+    if (on) rememberOld(from, on);
     swapText(from, to);
   }
   function pause(from) {
@@ -109,40 +113,71 @@ var HubSync = (function () {
     swapText(from, "paused");
     showNote();
   }
-  /* In one step on the server: copy her whole document to the new code and leave
-     only a "moved" mark, never the new code, under the old one. The new code is
-     written down on this device first, so a move cut off half way is picked up
-     on the next load, and two tabs opened together end up with the same code. */
+  /* In one step on the server: copy her whole document to a new code and leave only
+     { movedOn, to } under the old one. If another device has moved it already, follow
+     its "to". The new code is written down on this device first, so a move cut off
+     half way is picked up on the next load, and two tabs opened together end up with
+     the same code. */
   function move() {
-    var from = getCode(), to = strong(get(NEXT_KEY)) ? get(NEXT_KEY) : randomCode();
-    if (!set(NEXT_KEY, to)) return Promise.resolve();
-    var docs = db.collection("progress"), a = docs.doc(from), b = docs.doc(to);
+    var from = getCode(), mine = strong(get(NEXT_KEY)) ? get(NEXT_KEY) : randomCode();
+    if (!set(NEXT_KEY, mine)) return Promise.resolve();
+    var docs = db.collection("progress"), a = docs.doc(from), b = docs.doc(mine), today = new Date().toISOString().slice(0, 10);
     return db.waitForPendingWrites().then(function () {
       return db.runTransaction(function (tx) {
         return tx.get(b).then(function (nw) {
-          if (nw.exists) return true;
+          if (nw.exists) return { to: mine, on: today };
           return tx.get(a).then(function (old) {
             var d = old.exists ? old.data() : null;
-            if (d && d.movedOn) {
-              if (Object.keys(d).length > 1) tx.set(a, { movedOn: d.movedOn });
-              return false;
-            }
-            if (d) {
+            if (!d) return { to: mine };
+            if (!d.movedOn) {
               tx.set(b, HubId.tidyDoc(d));
-              tx.set(a, { movedOn: new Date().toISOString().slice(0, 10) });
+              tx.set(a, { movedOn: today, to: mine });
+              return { to: mine, on: today };
             }
-            return true;
+            var left = strong(d.to) ? { movedOn: d.movedOn, to: d.to } : { movedOn: d.movedOn };
+            /* An old page may have written progress here since. That device keeps its own copy. */
+            if (Object.keys(d).length > Object.keys(left).length) tx.set(a, left);
+            return { to: left.to, on: d.movedOn };
           });
         });
       });
     }).catch(function (e) {
       if (!e || e.code !== "permission-denied") throw e;
       /* The database no longer opens short codes at all. */
-      return b.get({ source: "server" }).then(function (nw) { return nw.exists; });
-    }).then(function (mine) { if (mine) adopt(from, to); else pause(from); });
+      return b.get({ source: "server" }).then(function (nw) { return { to: nw.exists && mine }; });
+    }).then(function (r) { if (r.to) adopt(from, r.to, r.on); else pause(from); });
+  }
+  /* When the 30 days are over, the first device to come by removes the "to". */
+  function closeOld() {
+    var o = null;
+    try { o = JSON.parse(get(OLD_KEY)); } catch (e) {}
+    if (!o || !o.code || !(Date.now() - Date.parse(o.on) > HANDOVER_DAYS * 864e5)) return;
+    function forget() { try { localStorage.removeItem(OLD_KEY); } catch (e) {} }
+    db.collection("progress").doc(o.code).set({ movedOn: o.on }).then(forget, function (e) { if (e && e.code === "permission-denied") forget(); });
+  }
+  /* The first version of the move, live for one afternoon on 27 Dec 2026, left no "to"
+     and forgot the old code. The browser's own copy of the database still has it, so the
+     device that did the move adds the "to" once. */
+  function mend() {
+    var to = get(CODE_KEY);
+    if (get(MENDED_KEY) || to !== get(NEXT_KEY)) return;
+    var docs = db.collection("progress");
+    docs.get({ source: "cache" }).then(function (known) {
+      var jobs = [];
+      known.forEach(function (k) {
+        if (!/^[A-Z]{3,8}-\d{4}$/.test(k.id)) return;
+        jobs.push(docs.doc(k.id).get({ source: "server" }).then(function (s) {
+          var d = s.exists ? s.data() : null;
+          if (!d || !d.movedOn || d.to) return;
+          return docs.doc(k.id).set({ movedOn: d.movedOn, to: to }).then(function () { rememberOld(k.id, d.movedOn); });
+        }));
+      });
+      return Promise.all(jobs);
+    }).then(function () { set(MENDED_KEY, "1"); }).catch(function () {});
   }
   function settle() {
     if (!settled) {
+      if (strong(getCode())) { closeOld(); mend(); }
       settled = strong(getCode()) || navigator.onLine === false ? Promise.resolve() : new Promise(function (done) {
         function giveUp() { held = true; done(); }
         var t = setTimeout(giveUp, WAIT);

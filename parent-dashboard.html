@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
 <title>Parent Dashboard - Study Hub</title>
-<script src="hub-id.js?v=20261227"></script>
+<script src="hub-id.js?v=20261228"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261227"></script>
-<script src="dashboard-topics.js?v=20261227"></script>
+<script src="firebase-config.js?v=20261228"></script>
+<script src="dashboard-topics.js?v=20261228"></script>
 <style>
   :root{
     --bg:#0f1730; --card:#182548; --card2:#1e2d58; --ink:#eef1ff; --dim:#9aa6d6;
@@ -182,7 +182,7 @@
 /* Bump BUILD on every change to this file. On load the page fetches its own
    latest copy and, if BUILD differs, reloads itself under a new URL, so a
    browser holding a cached copy (GitHub Pages sends max-age=600) updates itself. */
-var BUILD = "2026-12-27.1";
+var BUILD = "2026-12-27.2";
 
 var LAST_CODE_KEY = "hubParentDashLastCode_v1";
 var SCAN_KEY = "hubParentDashScan_v3";
@@ -407,9 +407,11 @@ function readDoc(db, code){
     .then(function(snap){ return snap.exists ? (snap.data() || {}) : null; });
 }
 
-/* Since 27 Dec 2026 a short code leads only to a "moved" mark: her tablet copied everything
-   to a longer code, and never says here which one. */
-var CODE_CHANGED = "Her sync code has changed to a longer, safer one. Look at the bottom of any quest on her tablet and type the new code here.";
+/* Since 27 Dec 2026 a short code leads only to { movedOn, to }: her tablet copied everything to a
+   longer code. For 30 days "to" says which one, and this page follows it (see sync.js). */
+var LONG_CODE = /^STAR-[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/;
+var CODE_CHANGED = "Her sync code has changed to a longer, safer one. This page finds it by itself after she next opens a quest on her tablet. If it doesn't, type the code from the bottom of any quest here.";
+var CODE_BLOCKED = "Short sync codes no longer open. Type the long code from the bottom of any quest on her tablet.";
 function showError(msg){
   $("status").className = "status err";
   $("status").textContent = msg;
@@ -943,7 +945,7 @@ function render(code, hub, scanned, doc){
 }
 
 var loading = false;
-function loadAll(code){
+function loadAll(code, followed){
   if(loading) return;
   var statusEl = $("status");
   statusEl.className = "status";
@@ -955,7 +957,7 @@ function loadAll(code){
     return;
   }
   loading = true;
-  lsSet(LAST_CODE_KEY, code);
+  if(!followed) lsSet(LAST_CODE_KEY, code);
 
   var hubP = fetchHub().then(function(h){ return { ok:true, groups:h.groups, tests:h.tests }; },
     function(){ return { ok:false, groups:[], tests:[] }; });
@@ -963,11 +965,17 @@ function loadAll(code){
 
   Promise.all([hubP, docP]).then(function(res){
     var hub = res[0], doc = res[1];
+    if(doc && doc.movedOn && !followed && LONG_CODE.test(doc.to)){
+      loading = false;
+      loadAll(doc.to, true);
+      return;
+    }
     if(doc === null || doc.movedOn){
       loading = false;
       showError(doc ? CODE_CHANGED : "No progress found for code " + code + ". Check the code shown at the bottom of a quest on her tablet.");
       return;
     }
+    if(followed){ lsSet(LAST_CODE_KEY, code); $("codeInput").value = code; }
     /* A document her tablet hasn't moved yet still has the old key names. */
     if(window.HubId) doc = HubId.tidyDoc(doc);
     var docKeys = Object.keys(doc).filter(function(k){ return asState(doc[k]); });
@@ -1005,7 +1013,7 @@ function loadAll(code){
     });
   }).catch(function(e){
     loading = false;
-    if(e && e.code==="permission-denied"){ showError(CODE_CHANGED); return; }   /* the database no longer opens short codes */
+    if(e && e.code==="permission-denied"){ showError(CODE_BLOCKED); return; }   /* the database no longer opens short codes */
     statusEl.className = "status err";
     statusEl.textContent = "Couldn't reach the sync database. Check the connection and try again.";
   });

@@ -86,9 +86,11 @@ Firestore rules above. It's fine for this file to be public in the repo.
 
 **Codes made before 27 Dec 2026** were a word and four digits, only 180,000
 possibilities. The first quest opened with such a code moves the progress to
-a new long code and empties the old document. Every other device that still
-has the old code asks for the new one, and so does the parent dashboard. Paste
-the rules above after that move: they stop short codes from opening at all.
+a new long code and empties the old document. For 30 days the old document
+says which code took over, so her other devices and the parent dashboard switch
+by themselves. Then that is removed too, and a device that turns up later asks
+for the new code. On a project that still has such devices, tighten the rules
+only after those 30 days: they stop short codes from opening at all.
 
 **How it works day to day:** the first time a quest loads with sync
 configured, it shows a small "Sync code: STAR-XXXXX-XXXXX" pill in the footer
