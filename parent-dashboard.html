@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
-<title>Parent Dashboard - Champ's Study Hub</title>
+<title>Parent Dashboard - Study Hub</title>
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="dashboard-topics.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="dashboard-topics.js?v=20261227"></script>
 <style>
   :root{
     --bg:#0f1730; --card:#182548; --card2:#1e2d58; --ink:#eef1ff; --dim:#9aa6d6;
@@ -145,12 +146,12 @@
 <body>
 <div class="wrap">
   <h1>&#128202; Parent Dashboard</h1>
-  <p class="sub">What Champ needs help with, from her practice in every synced quest. Read-only.</p>
+  <p class="sub">What <span id="who">she</span> needs help with, from her practice in every synced quest. Read-only.</p>
 
   <div class="gate" id="gate">
-    <label for="codeInput">Her sync code (shown as "Sync code: XXXX-1234" on her device)</label>
+    <label for="codeInput">Her sync code (shown as "Sync code: STAR-XXXXX-XXXXX" on her device)</label>
     <div class="row">
-      <input type="text" id="codeInput" placeholder="e.g. TIGER-4271" autocapitalize="characters" autocomplete="off">
+      <input type="text" id="codeInput" placeholder="STAR-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off">
       <button id="loadBtn">Load progress</button>
     </div>
     <div class="hint">Find it on her tablet: open any quest, scroll to the bottom footer row, tap the code to copy or just read it. This page never changes her data &mdash; it only pulls a read-only copy.</div>
@@ -181,10 +182,10 @@
 /* Bump BUILD on every change to this file. On load the page fetches its own
    latest copy and, if BUILD differs, reloads itself under a new URL, so a
    browser holding a cached copy (GitHub Pages sends max-age=600) updates itself. */
-var BUILD = "2026-12-25.1";
+var BUILD = "2026-12-27.1";
 
-var LAST_CODE_KEY = "champParentDashLastCode_v1";
-var SCAN_KEY = "champParentDashScan_v2";
+var LAST_CODE_KEY = "hubParentDashLastCode_v1";
+var SCAN_KEY = "hubParentDashScan_v3";
 
 /* How it finds modules (nothing to maintain when a new quest ships):
    1. The module list, names, icons and groups come from index.html's GROUPS,
@@ -196,14 +197,14 @@ var SCAN_KEY = "champParentDashScan_v2";
       shown: matched to a hub module, or listed under "Other synced data".
    KNOWN only skips the page fetch for modules whose key is already known. */
 var KNOWN = {
-  "maths-midterm.html":            { key:"champ_maths_midterm_v1",   synced:true },
+  "maths-midterm.html":            { key:"hub_maths_midterm_v1",   synced:true },
   "sst-midterm.html":              { key:"sstMidQuest_v1",            synced:true },
-  "english-midterm.html":          { key:"champ_eng_midterm_v1",     synced:true },
-  "computer-science-midterm.html": { key:"champ_cs_midterm_v1",      synced:true },
-  "science-midterm.html":          { key:"champ_science_midterm_v1", synced:true },
-  "computer-science.html":         { key:"champ_cs_v1",              synced:true },
-  "englishquest.html":             { key:"champ_eng_v1",             synced:true },
-  "sciencequest.html":             { key:"champ_sci_v1",             synced:true },
+  "english-midterm.html":          { key:"hub_eng_midterm_v1",     synced:true },
+  "computer-science-midterm.html": { key:"hub_cs_midterm_v1",      synced:true },
+  "science-midterm.html":          { key:"hub_science_midterm_v1", synced:true },
+  "computer-science.html":         { key:"hub_cs_v1",              synced:true },
+  "englishquest.html":             { key:"hub_eng_v1",             synced:true },
+  "sciencequest.html":             { key:"hub_sci_v1",             synced:true },
   "sanskrit-u2.html":              { key:"hub_sanskrit_u2_v1",       synced:true },
   "sanskritquest.html":            { key:"sanskritQuest_v1",          synced:true },
   "mathsquest.html":               { key:"mathsQuest_v1",             synced:true },
@@ -362,7 +363,7 @@ function fetchHub(){
 }
 
 var KEY_RE = /\b(?:STORE_KEY|STORAGE_KEY|KEY)\s*=\s*["']([^"']+)["']/;
-var SYNC_RE = /<script[^>]*\bsrc=["'](?:\.\/)?sync\.js["']/i;
+var SYNC_RE = /<script[^>]*\bsrc=["'](?:\.\/)?sync\.js(?:\?[^"']*)?["']/i;
 function scanPage(href, docKeys){
   return fetch(href, {cache:"no-store"}).then(function(r){
     if(!r.ok) throw new Error(href + " " + r.status);
@@ -387,7 +388,7 @@ function loadScanCache(){
 
 /* ---------- reading her progress document ---------- */
 function initDb(){
-  var cfg = window.CHAMP_FIREBASE_CONFIG;
+  var cfg = window.HUB_FIREBASE_CONFIG;
   if(!cfg || !cfg.apiKey || typeof firebase==="undefined") return null;
   try{
     if(!firebase.apps.length) firebase.initializeApp(cfg);
@@ -404,6 +405,15 @@ function readDoc(db, code){
   var ref = db.collection("progress").doc(code);
   return withTimeout(ref.get({source:"server"}).catch(function(){ return ref.get(); }), 15000)
     .then(function(snap){ return snap.exists ? (snap.data() || {}) : null; });
+}
+
+/* Since 27 Dec 2026 a short code leads only to a "moved" mark: her tablet copied everything
+   to a longer code, and never says here which one. */
+var CODE_CHANGED = "Her sync code has changed to a longer, safer one. Look at the bottom of any quest on her tablet and type the new code here.";
+function showError(msg){
+  $("status").className = "status err";
+  $("status").textContent = msg;
+  $("results").style.display = "none";
 }
 
 /* ---------- rendering ---------- */
@@ -520,7 +530,7 @@ function topicsOf(key, entry, d, doc){
   }
   function best(t, pct, iso){ if(typeof pct==="number"){ t.best = Math.round(pct); seen(t, iso); } }
 
-  if(key==="champ_maths_daily_v1"){
+  if(key==="hub_maths_daily_v1"){
     var sk = hObj(d.sk), chNames = hObj(D.c), slips = {}, own = {};
     Object.keys(hObj(d.wrong)).forEach(function(k){
       var e = hObj(d.wrong[k]), it = asState(e.j); if(!it) return;
@@ -539,7 +549,7 @@ function topicsOf(key, entry, d, doc){
     });
     return list;
   }
-  if(key==="champ_daily_all_v1"){
+  if(key==="hub_daily_all_v1"){
     Object.keys(hObj(d.boxes)).forEach(function(id){
       var q = Q[id], nm = q && names[q[0]]; if(!nm) return;
       var t = row(q[0], nm[0], HUB_SUBJ[nm[1]]);
@@ -582,14 +592,14 @@ function topicsOf(key, entry, d, doc){
     var v = d.wrong[k];
     if(typeof v==="number"){
       if(v<=0) return;
-      var q = Q[k]; miss(row(q ? q[0] : "_", q ? names[q[0]] : "Mixed questions"), q ? q[1] : k, q && q[2], v>=2 && key!=="champ_eng_v1" ? v : 1);
+      var q = Q[k]; miss(row(q ? q[0] : "_", q ? names[q[0]] : "Mixed questions"), q ? q[1] : k, q && q[2], v>=2 && key!=="hub_eng_v1" ? v : 1);
       return;
     }
     v = hObj(v); var it = asState(v.j); if(!it) return;
     /* the Daily Maths Garden copies old mid-term slips; count them once */
-    var daily = asState(doc.champ_maths_daily_v1);
-    if(key==="champ_maths_midterm_v1" && daily && hObj(daily.wrong)[k]) return;
-    var c = it.tag || it.ch || "_", cn = hObj(hObj((window.DASH_TOPICS || {}).champ_maths_daily_v1).c);
+    var daily = asState(doc.hub_maths_daily_v1);
+    if(key==="hub_maths_midterm_v1" && daily && hObj(daily.wrong)[k]) return;
+    var c = it.tag || it.ch || "_", cn = hObj(hObj((window.DASH_TOPICS || {}).hub_maths_daily_v1).c);
     miss(row("ch:"+c, cn[c] || "Mixed questions"), it.q, "", v.n, msDay(v.at), it.why);
   });
   /* mistakes kept as a list: question ids, or objects with some of topic/cat/tag/subj, q/prompt, answer */
@@ -597,7 +607,7 @@ function topicsOf(key, entry, d, doc){
     if(typeof m==="string"){ var q = Q[m]; if(q) miss(row(q[0], names[q[0]]), q[1], q[2], 1); return; }
     m = hObj(m);
     var nm = m.topic || m.cat || m.tag, sj = subjName(m.subj);
-    if(key==="champ_maths_wt3_v1") nm = wt3Topic(m.tag);
+    if(key==="hub_maths_wt3_v1") nm = wt3Topic(m.tag);
     if(key==="hub_sanskrit_u2_v1") nm = String(m.label || nm).split(" \u2014 ").pop();
     if(!nm) nm = sj ? "Mixed " + sj.toLowerCase() + " questions" : entry.name;
     if(/boss|mock exam|^worksheet$/i.test(nm)) nm = "Mixed test questions";
@@ -887,7 +897,7 @@ function render(code, hub, scanned, doc){
 
   /* Progress whose storage key matches no hub module: never hidden, folded last. */
   /* the old All-Subjects Garden is part of the Daily Garden since Dec 2026 */
-  var orphans = docKeys.filter(function(k){ return !matched[k] && k!=="champ_daily_all_v1"; });
+  var orphans = docKeys.filter(function(k){ return !matched[k] && k!=="hub_daily_all_v1"; });
   if(orphans.length){
     var oc = orphans.map(function(k){
       var d = asState(doc[k]);
@@ -953,13 +963,13 @@ function loadAll(code){
 
   Promise.all([hubP, docP]).then(function(res){
     var hub = res[0], doc = res[1];
-    if(doc === null){
+    if(doc === null || doc.movedOn){
       loading = false;
-      statusEl.className = "status err";
-      statusEl.textContent = "No progress found for code " + code + ". Check the code shown at the bottom of a quest on her tablet.";
-      $("results").style.display = "none";
+      showError(doc ? CODE_CHANGED : "No progress found for code " + code + ". Check the code shown at the bottom of a quest on her tablet.");
       return;
     }
+    /* A document her tablet hasn't moved yet still has the old key names. */
+    if(window.HubId) doc = HubId.tidyDoc(doc);
     var docKeys = Object.keys(doc).filter(function(k){ return asState(doc[k]); });
     var cache = loadScanCache();
     var hrefs = [];
@@ -993,8 +1003,9 @@ function loadAll(code){
       loading = false;
       render(code, hub, scanned, doc);
     });
-  }).catch(function(){
+  }).catch(function(e){
     loading = false;
+    if(e && e.code==="permission-denied"){ showError(CODE_CHANGED); return; }   /* the database no longer opens short codes */
     statusEl.className = "status err";
     statusEl.textContent = "Couldn't reach the sync database. Check the connection and try again.";
   });
@@ -1014,7 +1025,11 @@ function checkForNewerBuild(){
     }).catch(function(){ return false; });
 }
 
-function codeFromInput(){ return $("codeInput").value.trim().toUpperCase(); }
+/* Case, spaces and dashes in a typed code don't matter. */
+function codeFromInput(){
+  var c = $("codeInput").value.trim().toUpperCase(), m = c.replace(/[^A-Z0-9]/g, "").match(/^(?:STAR)?([A-Z0-9]{5})([A-Z0-9]{5})$/);
+  return m && !/^[A-Z]+-\d{4}$/.test(c) ? "STAR-" + m[1] + "-" + m[2] : c;
+}
 $("loadBtn").addEventListener("click", function(){
   var code = codeFromInput();
   if(!code){ $("status").className="status err"; $("status").textContent="Enter her sync code first."; return; }
@@ -1036,7 +1051,7 @@ $("reloadBtn").addEventListener("click", function(){
    Her app (repo Godawaris-Learning-Hub, js/usage.js) writes one small summary per
    device into progress/<HANA code>, as JSON strings in fields named hana_<device>.
    It starts only after she opens the invite link made here and accepts. Kept out of
-   Champ's document and totals. This page only reads it. */
+   the child's document and totals. This page only reads it. */
 var HANA_CODE_KEY = "hanaHubCode_v1";
 var HANA_CODE_RE = /^HANA-[A-Z2-9]{12}$/;
 var HANA_URL = "https://sensairaka.github.io/Godawaris-Learning-Hub/";
@@ -1149,6 +1164,7 @@ $("hana").addEventListener("click", function(e){
   }
 });
 $("buildStamp").textContent = "Dashboard build " + BUILD;
+if(window.HubId && HubId.known()) $("who").textContent = HubId.known();
 
 /* Prefill this device's last-used code and load straight away (never generates a code). */
 var savedCode = lsGet(LAST_CODE_KEY);

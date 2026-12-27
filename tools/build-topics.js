@@ -14,30 +14,30 @@ function shortQ(id){`];
 const sessions = () => { const t = {}; SESSIONS.forEach(s => { t[s.id] = s.title; }); return { t }; };
 
 const JOBS = [
-  { key: 'champ_science_midterm_v1', page: 'science-midterm.html', probe: true },
-  { key: 'champ_science_wt3_v1', page: 'science-wt3.html', probe: true },
-  { key: 'champ_hindi_wt3_v1', page: 'hindi-wt3.html', probe: true },
-  { key: 'champ_eng_midterm_v1', page: 'english-midterm.html', get: sessions },
+  { key: 'hub_science_midterm_v1', page: 'science-midterm.html', probe: true },
+  { key: 'hub_science_wt3_v1', page: 'science-wt3.html', probe: true },
+  { key: 'hub_hindi_wt3_v1', page: 'hindi-wt3.html', probe: true },
+  { key: 'hub_eng_midterm_v1', page: 'english-midterm.html', get: sessions },
   { key: 'sstMidQuest_v1', page: 'sst-midterm.html', get: sessions },
-  { key: 'champ_maths_midterm_v1', page: 'maths-midterm.html', get: sessions },
-  { key: 'champ_english_wt3_v1', page: 'english-wt3.html', get: () => {
+  { key: 'hub_maths_midterm_v1', page: 'maths-midterm.html', get: sessions },
+  { key: 'hub_english_wt3_v1', page: 'english-wt3.html', get: () => {
     const t = {}, q = {};
     Object.keys(BANK).forEach(k => { t[k] = BANK[k].name; BANK[k].qs.forEach(i => { q[qid(i)] = [k, i.q === 'Pick the correct spelling.' ? 'Spelling' : i.q, i.o[i.a]]; }); });
     return { t, q };
   } },
-  { key: 'champ_sst_wt3_v1', page: 'sst-wt3.html', get: () => {
+  { key: 'hub_sst_wt3_v1', page: 'sst-wt3.html', get: () => {
     const q = {}; let list = null;
     [() => QUESTIONS, () => QUIZ_QUESTIONS, () => QUESTION_BANK, () => QUIZ_BANK].forEach(f => { try { list = list || f(); } catch (e) {} });
     list.forEach(i => { q[i.id] = [i.chapter, i.q, Array.isArray(i.answer) ? i.answer[0] : i.answer]; });
     return { t: { ch7: 'Water', ch8: 'Minerals', ch9: 'Ch 9 (bonus)' }, q };
   } },
-  { key: 'champ_cs_midterm_v1', page: 'computer-science-midterm.html', get: () => {
+  { key: 'hub_cs_midterm_v1', page: 'computer-science-midterm.html', get: () => {
     const t = {}, q = {};
     Object.keys(CH).forEach(k => { t[k] = CH[k].name; });
     Q.forEach((i, n) => { q[n] = [i.ch, i.q, i.o && typeof i.a === 'number' ? i.o[i.a] : i.a]; });
     return { t, q };
   } },
-  { key: 'champ_eng_v1', page: 'englishquest.html', get: () => {
+  { key: 'hub_eng_v1', page: 'englishquest.html', get: () => {
     const q = {}, banks = { adj: ADJ, degf: DEG, degs: DEG, neg: NEG, zoo: ZOO, comp: COMP };
     Object.keys(banks).forEach(k => banks[k].forEach((x, n) => {
       const b = buildById(k + ':' + n) || {};
@@ -45,7 +45,7 @@ const JOBS = [
     }));
     return { t: { adj: 'Adjectives', deg: 'Degrees of comparison', neg: 'Negative sentences', zoo: 'L-4 Zoo', comp: 'Comprehension' }, q };
   } },
-  { key: 'champ_maths_daily_v1', page: 'maths-daily.html', get: () => {
+  { key: 'hub_maths_daily_v1', page: 'maths-daily.html', get: () => {
     const c = {}, t = {}, tip = {};
     CHAPTERS.forEach(x => { c[x.id] = x.name; });
     SKILLS.forEach(s => { t[s.id] = [s.name, s.ch]; if (s.topic) tip[s.id] = s.topic.tip; });

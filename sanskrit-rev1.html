@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>संस्कृत-यात्रा</title>
+<script src="hub-id.js?v=20261227"></script>
 <style>
 :root{
   --bg:#ECEFFB; --bg2:#E2E6FA; --ink:#241F4E; --muted:#625E8A; --card:#FFFFFF; --line:#D6D9F2;
@@ -166,7 +168,7 @@ var EXAM_Y = 2026, EXAM_M = 9, EXAM_D = 28;   // Monday 28 Sep 2026
 var STORE_KEY = 'hub_sanskrit_rev1_v1';
 var DAILY_GOAL = 150, LEVEL_XP = 150;
 var TITLES = ['नई छात्रा','छात्रा','चतुर छात्रा','विदुषी','पण्डिता','संस्कृत-रानी'];
-var KID = 'चैंपियन';
+var KID = (window.HubId && HubId.known()) || 'चैंपियन';
 
 /* ---------------- rng ---------------- */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -323,7 +325,7 @@ var SCENES = [
   {pic:'👩‍🏫 👧 👦 📖 ✍️ 🚪 ⌚', cap:'कक्षा का चित्र', nouns:['शिक्षिका','बालिका','बालः','पुस्तकम्','द्वारम्','घटिका'], verbs:['पठति','लिखति','वदति','हसति','पश्यति','चिन्तयति']}
 ];
 
-var PRAISE = ['शाबाश!','उत्तमम्! (बहुत बढ़िया)','साधु! साधु!','वाह चैंपियन!','एकदम सही!','तुम तो पण्डिता हो!'];
+var PRAISE = ['शाबाश!','उत्तमम्! (बहुत बढ़िया)','साधु! साधु!','वाह '+KID+'!','एकदम सही!','तुम तो पण्डिता हो!'];
 var OOPS = ['कोई बात नहीं, अब याद रहेगा!','अरे! यह वाला ध्यान से देखो।','गलती से ही सीखते हैं!'];
 
 /* ---------------- question builders ---------------- */

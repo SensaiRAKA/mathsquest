@@ -4,6 +4,19 @@ Static site: single-file HTML quests, no build step, deployed to GitHub Pages
 from `main` by `.github/workflows/deploy-pages.yml`. Live URL:
 https://sensairaka.github.io/mathsquest/
 
+## Privacy (this repo and the site are public)
+
+- Never write the child's name, school (or its initials), town, teachers or any
+  parent's full name in a file, commit message or branch name. "Class 4" is fine.
+- Her name lives on her own devices. Ask for it at run time:
+  `var KID = window.HubId ? HubId.name() : "Champ";` in script, or
+  `<span data-kid>Champ</span>` in markup. `HubId.own()` gives "Name's ".
+- Handoff files often arrive with her name in greetings, in storage keys and in
+  the name of the sync object, and with the school in a footer. Convert them
+  before the first commit: `HubId.name()`, `hub_<subject>_v1`, `HubSync`, no
+  school line. Then search the diff for the name and the school, ignoring case.
+- Every page carries `<meta name="robots" content="noindex">`.
+
 ## Shipping a module (handoff zips, new quests, index changes)
 
 This is zero-impact work on a personal study site. Always take it all the way live:
@@ -32,8 +45,12 @@ This is zero-impact work on a personal study site. Always take it all the way li
   (copy a whole `{id, icon, name, note, items}` block and give it a
   `border-left-color` rule); otherwise do not restructure the page.
 - Every quest that should sync across devices loads, in `<head>`, in this order:
-  the two Firebase compat SDK scripts, `firebase-config.js`, then `sync.js`.
-  A quest with only `sync.js` silently runs local-only - add the missing tags.
+  `hub-id.js` (before any other script), the two Firebase compat SDK scripts,
+  `firebase-config.js`, then `sync.js`. A quest with only `sync.js` silently runs
+  local-only - add the missing tags. The three local files carry the same
+  `?v=YYYYMMDD` on every page: copy it from another quest, and when one of those
+  files changes, raise it on all pages at once, so a cached old copy is never
+  paired with a new page.
 - The parent dashboard (`parent-dashboard.html`, not linked from the hub) finds
   modules on its own: it reads `index.html`'s `GROUPS` on every load, reads each
   new page once for its `sync.js` tag and its `STORE_KEY` / `STORAGE_KEY` / `KEY`
@@ -75,10 +92,12 @@ This is zero-impact work on a personal study site. Always take it all the way li
   Run `node tools/build-topics.js` after adding or renaming a topic.
 - The dashboard's last section shows Godawari's HANA Learning Hub, a separate app
   (repo Godawaris-Learning-Hub, `js/usage.js` writes the data). It uses its own
-  `progress/HANA-...` document, so it never mixes with Champ's data or totals.
-- Each quest owns one localStorage key (`champ_<subject>_v1` style). Confirm
-  it is unused by any other file before shipping.
-- Do not touch other quests, `sync.js`, or `firebase-config.js` when adding a module.
+  `progress/HANA-...` document, so it never mixes with the child's data or totals.
+- Each quest owns one localStorage key (`hub_<subject>_v1` style). Confirm
+  it is unused by any other file before shipping. Keys that started with a name
+  were renamed on 27 Dec 2026; `hub-id.js` carries the old saves over and leaves
+  the old ones on the device. Do not add new quests to its `QUESTS` list.
+- Do not touch other quests, `hub-id.js`, `sync.js`, or `firebase-config.js` when adding a module.
 - Verify with the handoff's own suites if provided (`node qa.js`, `node soak.js`,
   need `npm i jsdom` in a scratch dir), plus a Playwright walk of the module's
   tabs at 390px using the preinstalled Chromium.

@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>English W.T.-III Quest - Mrs Tubbs</title>
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <style>
 :root{--bg:#fff8ec;--ink:#2b2140;--card:#ffffff;--line:#e9dcc6;--pri:#6c3fd1;--pri2:#4d2aa3;--ok:#1f9d55;--okbg:#e4f7ea;--bad:#d64545;--badbg:#fdeaea;--gold:#f5a623;--mute:#6f6787}
 *{box-sizing:border-box}
@@ -241,7 +243,7 @@ slips: {name: "Notebook slips", icon: "", hidden: true, qs: [
 };
 /*BANK_END*/
 var ROUND = 10;
-var STORE_KEY = "champ_english_wt3_v1";
+var STORE_KEY = "hub_english_wt3_v1";
 var WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 var PLAN = [
 {date: "2026-11-11", title: "Story and word meanings", parts: [["story", 10], ["words", 8], ["fix", 6]], task: "Write the meanings of snore, trout, rustling and weasel. Then make one sentence with each word."},
@@ -272,7 +274,7 @@ function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S));
 function today() { var d = new Date(); function p(n) { return (n < 10 ? "0" : "") + n; } return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
 function save() {
   S.t = Date.now(); S.lastPlayed = today(); saveLocal();
-  if (typeof ChampSync !== "undefined") { try { ChampSync.push(STORE_KEY, S); } catch (err) {} }
+  if (typeof HubSync !== "undefined") { try { HubSync.push(STORE_KEY, S); } catch (err) {} }
 }
 function $(id) { return document.getElementById(id); }
 function shuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -408,15 +410,15 @@ $("taskdone").addEventListener("click", function () {
 drawHome();
 
 /* Study Hub cross-device sync (no-op when firebase or sync.js is absent) */
-if (typeof ChampSync !== "undefined" && ChampSync.init()) {
-  try { ChampSync.attachUI(); } catch (err) {}
-  ChampSync.pull(STORE_KEY).then(function (remote) {
+if (typeof HubSync !== "undefined" && HubSync.init()) {
+  try { HubSync.attachUI(); } catch (err) {}
+  HubSync.pull(STORE_KEY).then(function (remote) {
     if (remote && typeof remote === "object" && (remote.t || 0) > (S.t || 0)) {
       S = normalize(remote); saveLocal();
       if (!$("home").classList.contains("hide")) { drawHome(); }
     }
-    ChampSync.arm();
-    try { ChampSync.push(STORE_KEY, S); } catch (err) {}
+    HubSync.arm();
+    try { HubSync.push(STORE_KEY, S); } catch (err) {}
   });
 }
 </script>

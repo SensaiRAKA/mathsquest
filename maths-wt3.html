@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex">
+  <script src="hub-id.js?v=20261227"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
-  <script src="sync.js"></script>
+  <script src="firebase-config.js?v=20261227"></script>
+  <script src="sync.js?v=20261227"></script>
   <title>MathsQuest: WT-3 Expedition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -566,7 +568,7 @@
     /* =========================================================================
        1. STATE & LOCALSTORAGE PERSISTENCE
        ========================================================================= */
-    const STORAGE_KEY = 'champ_maths_wt3_v1';
+    const STORAGE_KEY = 'hub_maths_wt3_v1';
 
     const defaultState = {
       xp: 0,
@@ -601,7 +603,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-      if (typeof ChampSync !== 'undefined') { try { ChampSync.push(STORAGE_KEY, state); } catch (e) {} }
+      if (typeof HubSync !== 'undefined') { try { HubSync.push(STORAGE_KEY, state); } catch (e) {} }
       updateDashboard();
     }
 
@@ -1790,16 +1792,16 @@
       switchTab('revision');
 
       /* Study Hub cross-device sync (no-op when firebase/sync.js are absent) */
-      if (typeof ChampSync !== 'undefined' && ChampSync.init()) {
-        try { ChampSync.attachUI(); } catch (e) {}
-        ChampSync.pull(STORAGE_KEY).then(function (remote) {
+      if (typeof HubSync !== 'undefined' && HubSync.init()) {
+        try { HubSync.attachUI(); } catch (e) {}
+        HubSync.pull(STORAGE_KEY).then(function (remote) {
           if (remote && typeof remote === 'object' && (remote.t || 0) > (state.t || 0)) {
             state = { ...defaultState, ...remote, mockBest: { ...defaultState.mockBest, ...(remote.mockBest || {}) } };
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
             updateDashboard();
           }
-          ChampSync.arm();
-          try { ChampSync.push(STORAGE_KEY, state); } catch (e) {}
+          HubSync.arm();
+          try { HubSync.push(STORAGE_KEY, state); } catch (e) {}
         });
       }
     };

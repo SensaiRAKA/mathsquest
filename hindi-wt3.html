@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <title>शब्दों का शतक · Hindi W.T.-III</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -293,7 +295,7 @@ table.diff td{width:50%}
 <div class="toast" id="toast" hidden></div>
 <script>
 /* ================= CONTENT BANK =================
-   Source: School Class IV Hindi, Unit III (2026-27) booklet pp 99-105 and her notebook (7-27 Oct 2026),
+   Source: school Class IV Hindi, Unit III (2026-27) booklet pp 99-105 and her notebook (7-27 Oct 2026),
    audited 30 Oct 2026. Booklet p 98 (khand ka, pra.1) and the Cricket lesson pages were not in the scan:
    the unseen passages (p6) are original practice passages and the lesson drills use only booklet + notebook facts.
    Ids are stable (mistake bank keys). slip = her real mistake (shown after she answers).
@@ -892,16 +894,16 @@ var ART = (function(){
 (function(){
 'use strict';
 /* ---------------- config ---------------- */
-var STORE_KEY = 'champ_hindi_wt3_v1';
-var DB_PATH = 'progress/champ_hindi_wt3';
+var STORE_KEY = 'hub_hindi_wt3_v1';
+var DB_PATH = 'progress/hub_hindi_wt3';
 var LEVEL_XP = 150;
 var TITLES = ['नन्ही खिलाड़ी','फील्डर','गेंदबाज़','बल्लेबाज़','ऑलराउंडर','कप्तान','शतकवीर'];
-var KID = 'चैंपियन';
+var KID = (window.HubId && HubId.known()) || 'चैंपियन';
 var EXAM_Y = 2026, EXAM_M = 10, EXAM_D = 2;          /* Monday 2 Nov 2026 (month is 0-based) */
 var DAYS = ['2026-10-31','2026-11-01','2026-11-02'];
 var DAYN = ['शनि','रवि','सोम'];
 var LBL = ['अ','ब','स','द','य','र'];
-var PRAISE = ['शाबाश!','छक्का! 🏏','चौका! एकदम सही!','बहुत बढ़िया, चैंपियन!','कमाल कर दिया!','सही जवाब!'];
+var PRAISE = ['शाबाश!','छक्का! 🏏','चौका! एकदम सही!','बहुत बढ़िया, '+KID+'!','कमाल कर दिया!','सही जवाब!'];
 var OOPS = ['अरे! कोई बात नहीं, अब याद रखना।','लगभग! सही उत्तर देखो।','अच्छी कोशिश! इसे ध्यान से पढ़ो।'];
 var GUNA = 'गुणवाचक विशेषण', SANKHYA = 'संख्यावाचक विशेषण';
 
@@ -1228,7 +1230,7 @@ function flush(){
     if(e && (e.code==='invalid_argument' || e.code==='revoked' || e.code==='not_granted')){ SYNC.ref=null; SYNC.status = lsOK?'device':'memory'; }
   }).then(function(){ SYNC.writing=false; paintSync(); if(SYNC.pending){ SYNC.pending=false; flush(); } });
 }
-function save(){ S.t = nowMs(); saveLocal(); if(typeof ChampSync!=='undefined'){ try{ ChampSync.push(STORE_KEY, S); }catch(e){} } if(!SYNC.ref && SYNC.status!=='cloud') SYNC.status = lsOK?'device':'memory'; if(SYNC.ref){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(flush, 1500); } }
+function save(){ S.t = nowMs(); saveLocal(); if(typeof HubSync!=='undefined'){ try{ HubSync.push(STORE_KEY, S); }catch(e){} } if(!SYNC.ref && SYNC.status!=='cloud') SYNC.status = lsOK?'device':'memory'; if(SYNC.ref){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(flush, 1500); } }
 function initCloud(){
   var c = window.claude;
   if(!c || typeof c.use!=='function') return;
@@ -1952,12 +1954,12 @@ render();
 setTimeout(initCloud, 0);
 
 /* Study Hub cross-device sync (GitHub Pages build loads firebase + sync.js; absent elsewhere = no-op) */
-if(typeof ChampSync!=='undefined' && ChampSync.init()){
-  try{ ChampSync.attachUI(); }catch(e){}
-  ChampSync.pull(STORE_KEY).then(function(remote){
+if(typeof HubSync!=='undefined' && HubSync.init()){
+  try{ HubSync.attachUI(); }catch(e){}
+  HubSync.pull(STORE_KEY).then(function(remote){
     if(remote && typeof remote==='object' && (remote.t||0) > (S.t||0)){ S = normalize(remote); saveLocal(); if(V.name!=='quiz') render(); }
-    ChampSync.arm();
-    try{ ChampSync.push(STORE_KEY, S); }catch(e){}
+    HubSync.arm();
+    try{ HubSync.push(STORE_KEY, S); }catch(e){}
   });
 }
 

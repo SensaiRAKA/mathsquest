@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
 <title>English Mid-Term Quest - Class IV</title>
+<script src="hub-id.js?v=20261227"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=20261227"></script>
+<script src="sync.js?v=20261227"></script>
 <style>
 :root{
   --bg:#0f1b2d; --bg2:#16263f; --card:#1d3251; --card2:#24406a;
@@ -200,14 +202,14 @@ details.pass p{font-size:15.5px;line-height:1.6;margin:8px 0}
 <script>
 "use strict";
 /* ==========================================================================
-   ENGLISH MID-TERM QUEST - Class IV, School
+   ENGLISH MID-TERM QUEST - Class IV
    Mid-term on Thursday 24 Sept 2026. 3-day plan: Mon evening, Tue, Wed.
    Sources: Revision Assignment-I booklet, Model Test Paper, L-6 notebook,
    textbook pages (Ali Baba p36-41, Zoo p54-57, Avoidable Talk p85-88).
    Single file. Tap-only. localStorage isolated. No alert/confirm.
    ========================================================================== */
 
-var KEY = "champ_eng_midterm_v1";
+var KEY = "hub_eng_midterm_v1";
 
 /* ---------- helpers to build questions ---------- */
 function M(q, opts, ai, why){ return {t:"mcq", q:q, o:opts, a:ai, why:why||""}; }
@@ -583,7 +585,7 @@ function load(){
 function save(){
   S.updatedAt = Date.now();
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
-  if(typeof ChampSync!=="undefined"){ ChampSync.push(KEY, S); }
+  if(typeof HubSync!=="undefined"){ HubSync.push(KEY, S); }
 }
 function dayKey(d){ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function todayStr(){ return dayKey(new Date()); }
@@ -689,10 +691,10 @@ function home(){
   clearTimer();
   var L = levelInfo();
   var h = '<h1>English Mid-Term Quest &#127775;</h1>'+
-    '<p class="sub">Class IV English - School.<br>'+
+    '<p class="sub">Class IV English.<br>'+
     'Exam on <b>Thursday 24 September</b>. 8 quests over 3 days.</p>';
 
-  h += '<div class="howto"><b>How to use this, Champ:</b><ol>'+
+  h += '<div class="howto"><b>How to use this, '+(window.HubId?HubId.name():"Champ")+':</b><ol>'+
     '<li>Do the quests in order, from top to bottom.</li>'+
     '<li>Purple <span class="tag2">BOOK / NOTEBOOK</span> cards are real work on paper. Read or write for real, then tick each step.</li>'+
     '<li>For written answers, say or write your answer FIRST, then peek at the model and mark yourself honestly.</li>'+
@@ -1166,15 +1168,15 @@ var BOOT_STAMP = S.updatedAt || 0;
 home();
 
 /* cross-device sync (optional, no-op if firebase-config.js is empty or blocked) */
-if(typeof ChampSync!=="undefined" && ChampSync.init()){
-  try{ ChampSync.attachUI(); }catch(e){}
-  ChampSync.pull(KEY).then(function(remote){
+if(typeof HubSync!=="undefined" && HubSync.init()){
+  try{ HubSync.attachUI(); }catch(e){}
+  HubSync.pull(KEY).then(function(remote){
     if(remote && (remote.updatedAt||0) > BOOT_STAMP){
       for(var k in remote){ if(Object.prototype.hasOwnProperty.call(remote,k)) S[k]=remote[k]; }
       if(!R || R.ended) home();
     }
-    ChampSync.arm();
-    ChampSync.push(KEY, S);
+    HubSync.arm();
+    HubSync.push(KEY, S);
   });
 }
 </script>

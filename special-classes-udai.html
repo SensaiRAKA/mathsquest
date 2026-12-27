@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>Special Classes - UDAI Test Series</title>
+<script src="hub-id.js?v=20261227"></script>
 <style>
 :root{
   --night:#151238;
@@ -608,7 +610,7 @@ function home(){
   V.retest=null;
   touchStreak();
   var acc=S.answered?Math.round(S.correct/S.answered*100):0;
-  var h=sky(greet()+", Champ","The sun rises with your accuracy. Right now it is at "+acc+"%.",Math.min(acc,100));
+  var h=sky(greet()+", "+(window.HubId?HubId.name():"Champ"),"The sun rises with your accuracy. Right now it is at "+acc+"%.",Math.min(acc,100));
   h+='<div class="stat"><div><div class="n mono">'+(S.stars||0)+'</div><div class="l">Stars</div></div>'+
      '<div><div class="n mono">'+(S.streak||0)+'</div><div class="l">Day streak</div></div>'+
      '<div><div class="n mono">'+acc+'%</div><div class="l">Accuracy</div></div></div>';
